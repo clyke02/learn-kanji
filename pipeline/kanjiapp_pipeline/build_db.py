@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from .checks import run_checks
-from .distractors import build_distractors
+from .distractors import build_distractors, plain_reading
 from .examples import kanji_examples
 from .kana import has_kanji, kata_to_hira, to_romaji
 from .kanjidic import KanjiInfo, parse_kanjidic
@@ -41,7 +41,7 @@ CREATE TABLE vocab_kanji(vocab_id TEXT NOT NULL REFERENCES vocab, pos INTEGER NO
 CREATE TABLE kanji_example(literal TEXT NOT NULL REFERENCES kanji, rank INTEGER NOT NULL,
   vocab_id TEXT NOT NULL REFERENCES vocab, PRIMARY KEY(literal, rank));
 CREATE TABLE vocab_distractor(vocab_id TEXT NOT NULL REFERENCES vocab, kind TEXT NOT NULL CHECK(kind IN('baca','tulis')),
-  rank INTEGER NOT NULL, text TEXT NOT NULL, PRIMARY KEY(vocab_id, kind, rank), UNIQUE(vocab_id, kind, text));
+  rank INTEGER NOT NULL, text TEXT NOT NULL, romaji TEXT NOT NULL DEFAULT '', PRIMARY KEY(vocab_id, kind, rank), UNIQUE(vocab_id, kind, text));
 CREATE VIRTUAL TABLE kanji_fts USING fts5(literal UNINDEXED, meaning_id, meaning_en, kana, romaji,
   tokenize="unicode61 remove_diacritics 2");
 CREATE VIRTUAL TABLE vocab_fts USING fts5(id UNINDEXED, written, reading, romaji, meaning_id, meaning_en,
@@ -189,8 +189,9 @@ def _write(conn: sqlite3.Connection, d: PipelineData, tr: dict[str, Translation]
         conn.executemany("INSERT INTO kanji_example VALUES(?,?,?)", [(k, r, vid) for r, vid in enumerate(vids, start=1)])
     for vid, sets in d.distractors.items():
         for kind in ("baca", "tulis"):
-            conn.executemany("INSERT INTO vocab_distractor VALUES(?,?,?,?)",
-                             [(vid, kind, r, text) for r, text in enumerate(sets[kind], start=1)])
+            conn.executemany("INSERT INTO vocab_distractor VALUES(?,?,?,?,?)", [
+                (vid, kind, r, text, to_romaji(plain_reading(text)) if kind == "baca" else "")
+                for r, text in enumerate(sets[kind], start=1)])
 
 
 def build_content_db(out_path: Path, raw_dir: Path, translations_dir: Path, content_version: int) -> BuildResult:

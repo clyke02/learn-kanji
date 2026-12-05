@@ -6,6 +6,8 @@ import pytest
 from make_fixtures import LEVELS, write_all
 from kanjiapp_pipeline.build_db import build_content_db, load_pipeline_data, todo_entries
 from kanjiapp_pipeline.checks import run_checks
+from kanjiapp_pipeline.distractors import plain_reading
+from kanjiapp_pipeline.kana import to_romaji
 from kanjiapp_pipeline.translations import TranslationError
 
 
@@ -98,6 +100,14 @@ def test_build_writes_examples_and_distractors(tmp_path, fixtures, tr_fixture):
     assert c.execute("select kind, count(*) from vocab_distractor where vocab_id='体|からだ' group by kind "
                      "order by kind").fetchall() == [("baca", 3), ("tulis", 3)]
     assert "Kosakata tanpa meaning_id" in r.report_md
+
+
+def test_distractor_romaji(tmp_path, fixtures, tr_fixture):
+    build_content_db(tmp_path / "c.db", fixtures, tr_fixture, 1)
+    rows = sqlite3.connect(tmp_path / "c.db").execute("SELECT kind, text, romaji FROM vocab_distractor").fetchall()
+    assert rows
+    assert all(r == to_romaji(plain_reading(t)) and r for k, t, r in rows if k == "baca")
+    assert all(r == "" for k, _, r in rows if k == "tulis")
 
 
 def test_checks_catch_bad_rows(tmp_path, fixtures, tr_fixture):
