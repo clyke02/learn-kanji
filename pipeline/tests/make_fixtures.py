@@ -1,0 +1,69 @@
+"""Membuat file sumber mini (format sama dengan aslinya) untuk test."""
+import gzip
+import json
+import zipfile
+from pathlib import Path
+
+# literal: (strokes, freq, grade, on, kun, meanings)
+KANJI = {
+    "休": (6, 642, 1, ["キュウ"], ["やす.む", "やす.まる", "やす.める"], ["rest", "day off", "retire", "sleep"]),
+    "木": (4, 317, 1, ["ボク", "モク"], ["き", "こ-"], ["tree", "wood"]),
+    "体": (7, 88, 2, ["タイ", "テイ"], ["からだ", "かたち"], ["body", "substance"]),
+    "本": (5, 10, 1, ["ホン"], ["もと"], ["book", "present", "main"]),
+    "学": (8, 63, 1, ["ガク"], ["まな.ぶ"], ["study", "learning"]),
+    "校": (10, 294, 1, ["コウ", "キョウ"], [], ["exam", "school"]),
+    "時": (10, 16, 2, ["ジ"], ["とき", "-どき"], ["time", "hour"]),
+    "大": (3, 7, 1, ["ダイ", "タイ"], ["おお-", "おお.きい", "おお.いに"], ["large", "big"]),
+    "人": (2, 5, 1, ["ジン", "ニン"], ["ひと", "-り", "-と"], ["person"]),
+}
+KRAD = ["休 : 化 木", "木 : 木", "体 : 木 一 化", "本 : 一 木", "学 : ツ 冖 子",
+        "校 : 亠 父 木", "時 : 寸 土 日", "大 : 大", "人 : 人"]
+LEVELS = {"休": 5, "木": 5, "体": 4, "本": 5, "学": 5, "校": 5, "時": 5, "大": 5, "人": 5}
+N5_CSV = """expression,reading,meaning,tags,guid
+足; 脚,あし,"leg, foot",JLPT JLPT_N5,a1
+いい; よい,いい; よい,good,JLPT JLPT_N5,a2
+行く,いく; ゆく,to go,JLPT JLPT_N5,a3
+～円,～えん,yen,JLPT JLPT_N5,a4
+結婚,けっこん (する),marriage,JLPT JLPT_N5,a5
+会う,あう,"to meet, to see",JLPT JLPT_N5,a6
+じゃ; じゃあ,じゃ; じゃあ,well then,JLPT JLPT_N5,a7
+休む,やすむ,to rest,JLPT JLPT_N5,a8
+"""
+N4_CSV = """expression,reading,meaning,tags,guid
+会う,あう,"to meet, to see",JLPT JLPT_N4,b1
+体,からだ,body,JLPT JLPT_N4,b2
+"""
+
+
+def _kanjidic_xml(kanji: dict) -> str:
+    parts = ['<?xml version="1.0" encoding="UTF-8"?>\n<kanjidic2>']
+    for lit, (strokes, freq, grade, on, kun, meanings) in kanji.items():
+        rd = "".join(f'<reading r_type="ja_on">{r}</reading>' for r in on)
+        rd += "".join(f'<reading r_type="ja_kun">{r}</reading>' for r in kun)
+        rd += '<reading r_type="pinyin">x</reading>'
+        mn = "".join(f"<meaning>{m}</meaning>" for m in meanings) + '<meaning m_lang="fr">fr</meaning>'
+        parts.append(
+            f"<character><literal>{lit}</literal><misc><grade>{grade}</grade>"
+            f"<stroke_count>{strokes}</stroke_count><stroke_count>{strokes + 1}</stroke_count>"
+            f"<freq>{freq}</freq></misc><reading_meaning><rmgroup>{rd}{mn}</rmgroup>"
+            f"<nanori>なのり</nanori></reading_meaning></character>"
+        )
+    parts.append("</kanjidic2>")
+    return "\n".join(parts)
+
+
+def write_all(d: Path, kanji: dict = KANJI, levels: dict = LEVELS) -> Path:
+    d.mkdir(parents=True, exist_ok=True)
+    with gzip.open(d / "kanjidic2.xml.gz", "wt", encoding="utf-8") as f:
+        f.write(_kanjidic_xml(kanji))
+    with zipfile.ZipFile(d / "kradzip.zip", "w") as z:
+        z.writestr("kradfile", ("# comment\n" + "\n".join(KRAD) + "\n").encode("euc-jp"))
+    data = {k: {"jlpt_new": v, "wk_level": 1, "wk_meanings": ["X"]} for k, v in levels.items()}
+    data["鬱"] = {"jlpt_new": None}
+    data["一"] = {"jlpt_new": 1}
+    (d / "kanji.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    (d / "n5.csv").write_text(N5_CSV, encoding="utf-8")
+    (d / "n4.csv").write_text(N4_CSV, encoding="utf-8")
+    (d / "n3.csv").write_text("expression,reading,meaning,tags,guid\n", encoding="utf-8")
+    (d / "n2.csv").write_text("expression,reading,meaning,tags,guid\n", encoding="utf-8")
+    return d
