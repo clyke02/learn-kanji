@@ -1,11 +1,11 @@
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'app/app_env.dart';
 import 'app/dependencies.dart';
 import 'app/kanji_app.dart';
+import 'app/restart.dart';
 import 'core/theme/theme.dart';
 import 'core/widgets/state_views.dart';
 import 'data/db/content_installer.dart';
@@ -18,7 +18,7 @@ Future<void> main() async {
 
 /// Pasang konten, buka DB, daftarkan dependensi, lalu jalankan aplikasi. Dipanggil lagi setelah restore.
 Future<void> start() async {
-  Get.reset();
+  await resetApp();
   try {
     final dir = await getApplicationSupportDirectory();
     final version = int.parse((await rootBundle.loadString('assets/content_version.txt')).trim());
