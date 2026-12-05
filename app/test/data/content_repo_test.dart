@@ -77,4 +77,41 @@ void main() {
       expect(r, isA<List<KanjiDetail>>());
     });
   }
+
+  test('vocab 一|いち: arti satu, kanji [一], pengecoh baca いつ/にち/いく, tulis 了/三/上', () async {
+    final d = (await repo.vocab('一|いち', user: u))!;
+    expect(d.entry.written, '一');
+    expect(d.entry.reading, 'いち');
+    expect(d.entry.romaji, 'ichi');
+    expect(d.entry.meaning, 'satu');
+    expect(d.entry.level, 5);
+    expect(d.entry.inPath, isTrue);
+    expect(d.entry.edited, isFalse);
+    expect(d.kanji.map((k) => k.literal), ['一']);
+    expect(d.bacaDistractors.map((x) => x.text), ['いつ', 'にち', 'いく']);
+    expect(d.bacaDistractors.first.romaji, 'itsu');
+    expect(d.tulisDistractors.map((x) => x.text), ['了', '三', '上']);
+    expect(d.baca, isNull);
+    expect(d.tulis, isNull);
+  });
+
+  test('examples 休: 休み|やすみ, 休む|やすむ, 夏休み|なつやすみ', () async {
+    final ex = await repo.examples('休', user: u);
+    expect(ex.map((e) => e.id), ['休み|やすみ', '休む|やすむ', '夏休み|なつやすみ']);
+  });
+
+  test('override arti dan bacaan kosakata tampil, edited true, romaji kosong', () async {
+    await u.saveVocabNote(const VocabNote(vocabId: '一|いち', meaningOverride: 'satu buah', readingOverride: 'いつ'));
+    final d = (await repo.vocab('一|いち', user: u))!;
+    expect(d.entry.meaning, 'satu buah');
+    expect(d.entry.reading, 'いつ');
+    expect(d.originalReading, 'いち');
+    expect(d.entry.romaji, '');
+    expect(d.entry.edited, isTrue);
+    expect(d.note!.readingOverride, 'いつ');
+  });
+
+  test('vocab ID tidak dikenal → null', () async {
+    expect(await repo.vocab('運転|うんてんする', user: u), isNull);
+  });
 }

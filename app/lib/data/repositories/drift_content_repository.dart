@@ -196,4 +196,67 @@ class DriftContentRepository implements ContentRepository {
     }
     return out.take(limit).toList();
   }
+  static const _vocabCols = 'v.id, v.written, v.reading, v.romaji, v.level, v.meaning_en, v.meaning_id, '
+      'v.perlu_cek, v.in_path, n.meaning_override AS mo, n.reading_override AS ro';
+  static const _vocabFrom = 'FROM content.vocab v LEFT JOIN vocab_notes n ON n.vocab_id = v.id';
+
+  VocabEntry _entry(QueryRow r) {
+    final mo = r.readNullable<String>('mo'), ro = r.readNullable<String>('ro');
+    final id = r.readNullable<String>('meaning_id');
+    return VocabEntry(
+      id: r.read<String>('id'),
+      written: r.read<String>('written'),
+      reading: ro ?? r.read<String>('reading'),
+      romaji: ro == null ? r.read<String>('romaji') : '',
+      meaning: mo ?? (id?.isNotEmpty == true ? id! : r.read<String>('meaning_en')),
+      meaningEn: r.read<String>('meaning_en'),
+      level: r.read<int>('level'),
+      inPath: r.read<int>('in_path') == 1,
+      perluCek: r.read<int>('perlu_cek') == 1,
+      edited: mo != null || ro != null,
+    );
+  }
+
+  @override
+  Future<VocabDetail?> vocab(String id, {required UserRepository user}) async {
+    final r = await db.customSelect('SELECT $_vocabCols $_vocabFrom WHERE v.id = ?',
+        variables: [Variable.withString(id)], readsFrom: {db.vocabNotes}).getSingleOrNull();
+    if (r == null) return null;
+    final kanji = await db.customSelect(
+      'SELECT vk.literal AS l, COALESCE(kn.meaning_override, NULLIF(k.meaning_id, \'\'), k.meaning_en, \'\') AS m '
+      'FROM content.vocab_kanji vk LEFT JOIN content.kanji k ON k.literal = vk.literal '
+      'LEFT JOIN kanji_notes kn ON kn.literal = vk.literal WHERE vk.vocab_id = ? ORDER BY vk.pos',
+      variables: [Variable.withString(id)],
+      readsFrom: {db.kanjiNotes},
+    ).get();
+    final distractors = await db.customSelect(
+      'SELECT kind, text, romaji FROM content.vocab_distractor WHERE vocab_id = ? ORDER BY kind, rank',
+      variables: [Variable.withString(id)],
+    ).get();
+    List<Distractor> of(String kind) => [
+          for (final d in distractors)
+            if (d.read<String>('kind') == kind) (text: d.read<String>('text'), romaji: d.read<String>('romaji')),
+        ];
+    return VocabDetail(
+      entry: _entry(r),
+      originalReading: r.read<String>('reading'),
+      kanji: [for (final k in kanji) (literal: k.read<String>('l'), meaning: k.read<String>('m'))],
+      baca: await user.card(CardState.vocabCardId(CardKind.baca, id)),
+      tulis: await user.card(CardState.vocabCardId(CardKind.tulis, id)),
+      note: await user.vocabNote(id),
+      bacaDistractors: of('baca'),
+      tulisDistractors: of('tulis'),
+    );
+  }
+
+  @override
+  Future<List<VocabEntry>> examples(String literal, {required UserRepository user}) async {
+    final rows = await db.customSelect(
+      'SELECT $_vocabCols FROM content.kanji_example e JOIN content.vocab v ON v.id = e.vocab_id '
+      'LEFT JOIN vocab_notes n ON n.vocab_id = v.id WHERE e.literal = ? ORDER BY e.rank',
+      variables: [Variable.withString(literal)],
+      readsFrom: {db.vocabNotes},
+    ).get();
+    return [for (final r in rows) _entry(r)];
+  }
 }

@@ -15,4 +15,11 @@ abstract interface class ContentRepository {
 
   /// Hasil yang cocok lewat bacaan utama didahulukan, lalu `learn_order`.
   Future<List<KanjiDetail>> search(String input, {required UserRepository user, int limit = 50});
+
+  /// Kata dengan arti/bacaan hasil edit, kanji penyusun, status kartu, dan pengecoh. Null kalau ID tidak ada.
+  Future<VocabDetail?> vocab(String id, {required UserRepository user});
+
+  /// Contoh kosakata untuk kanji ini (maksimal 3, dari pipeline), urut peringkat.
+  Future<List<VocabEntry>> examples(String literal, {required UserRepository user});
+
 }
