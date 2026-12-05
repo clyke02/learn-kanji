@@ -22,13 +22,13 @@ _U_TO_I = {"う": "い", "く": "き", "ぐ": "ぎ", "す": "し", "つ": "ち",
 Candidates = dict[str, dict[str, list[tuple[str, str]]]]
 
 
-def _base(reading: str, kind: str) -> str:
+def reading_base(reading: str, kind: str) -> str:
     stem = reading.split(".", 1)[0] if kind == "kun" else reading
     return kata_to_hira(stem.replace("-", ""))
 
 
 def reading_variants(reading: str, kind: str) -> set[str]:
-    base = _base(reading, kind)
+    base = reading_base(reading, kind)
     if not base:
         return set()
     forms = {base}
@@ -99,10 +99,10 @@ def _pick(matches: list[tuple[str, str]], seg: str, follow: str) -> list[tuple[s
     fitting = []
     for kind, orig in matches:
         oku = _okurigana(orig) if kind == "kun" else ""
-        absorbed = len(seg) > len(_base(orig, kind))  # okurigana ikut di segmen (入口)
+        absorbed = len(seg) > len(reading_base(orig, kind))  # okurigana ikut di segmen (入口)
         if not oku or absorbed or follow.startswith(oku):
             fitting.append((kind, orig))
-    exact = [m for m in fitting if _base(m[1], m[0]) == seg]
+    exact = [m for m in fitting if reading_base(m[1], m[0]) == seg]
     pool = exact or fitting
     with_oku = [m for m in pool if m[0] == "kun" and _okurigana(m[1]) and follow.startswith(_okurigana(m[1]))]
     if with_oku:
