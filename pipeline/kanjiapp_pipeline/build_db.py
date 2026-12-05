@@ -2,11 +2,13 @@
 import json
 import re
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
 from .checks import run_checks
+from .distractors import build_distractors
+from .examples import kanji_examples
 from .kana import has_kanji, kata_to_hira, to_romaji
 from .kanjidic import KanjiInfo, parse_kanjidic
 from .krad import RADICAL_NAMES_EN, display_component, parse_kradfile
@@ -56,6 +58,8 @@ class PipelineData:
     similar: dict[str, list[str]]
     vocab: list[Vocab]
     vocab_order: list[str]
+    examples: dict[str, list[str]] = field(default_factory=dict)            # literal -> vocab_id
+    distractors: dict[str, dict[str, list[str]]] = field(default_factory=dict)  # vocab_id -> baca/tulis
 
 
 @dataclass
@@ -93,13 +97,16 @@ def load_pipeline_data(raw_dir: Path) -> PipelineData:
                 seen.append(d)
         components[k] = seen
     component_en = {c: _component_en(c, all_kanji) for cs in components.values() for c in cs}
-    return PipelineData(
+    d = PipelineData(
         kanji=kanji, levels=levels, missing=missing, order=order,
         components=components, component_en=component_en,
         primary=primary_readings(kanji, vocab, all_kanji=all_kanji),
         similar=similar_kanji(levels, krad, kanji, order),
         vocab=vocab, vocab_order=vocab_order(vocab, levels, order),
     )
+    d.examples = kanji_examples(d)
+    d.distractors = build_distractors(d)
+    return d
 
 
 def _primary_text(d: PipelineData, k: str) -> str:

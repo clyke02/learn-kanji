@@ -1,7 +1,9 @@
 import pytest
 
-from make_fixtures import KANJI
-from kanjiapp_pipeline.distractors import pick, reading_mutations, reading_swaps
+from make_fixtures import KANJI, LEVELS, write_all
+from kanjiapp_pipeline.build_db import load_pipeline_data
+from kanjiapp_pipeline.distractors import (build_distractors, nearest_kanji_swaps, pick, reading_mutations,
+                                           reading_swaps, writing_swaps)
 from kanjiapp_pipeline.kanjidic import KanjiInfo
 from kanjiapp_pipeline.readings import build_candidates
 
@@ -40,3 +42,42 @@ def test_pick():
     assert pick([["a", "b"], ["c"], ["d", "e"]], [], {"b"}) == ["a", "c", "d"]
     assert pick([["x", "x"], []], ["y", "z", "w"], set()) == ["x", "y", "z"]
     assert pick([[]], ["y"], set()) == ["y"]
+
+
+def test_writing_swaps_and_nearest():
+    out = writing_swaps("学校", "がっこう", CANDS, {"学": ["字"], "校": ["柱"]}, {"がっ": ["学"], "こう": ["校", "高", "工"]})
+    assert out == ["字校", "学柱", "学高", "学工"]
+    assert nearest_kanji_swaps("大きい", ["木", "人", "大", "本"]) == ["本きい", "人きい", "木きい"]
+
+
+EXTRA = {5: "人,ひと,person,JLPT JLPT_N5,x1\n人,にん,counter for people,JLPT JLPT_N5,x2\n"
+            "本,もと,origin,JLPT JLPT_N5,x3\n元,もと,origin,JLPT JLPT_N5,x4\n"
+            "～本,～ほん,counter for long objects,JLPT JLPT_N5,x5\n大人,おとな,adult,JLPT JLPT_N5,x6\n"}
+
+
+@pytest.fixture
+def dis(tmp_path):
+    kanji = dict(KANJI, 元=(4, 192, 2, ["ゲン", "ガン"], ["もと"], ["origin"]))
+    raw = write_all(tmp_path / "raw", kanji=kanji, levels=dict(LEVELS, 元=5), extra=EXTRA)
+    return build_distractors(load_pipeline_data(raw))
+
+
+def test_never_a_valid_answer(dis):
+    assert "にん" not in dis["人|ひと"]["baca"] and "ひと" not in dis["人|にん"]["baca"]
+    assert "元" not in dis["本|もと"]["tulis"] and "本" not in dis["元|もと"]["tulis"]
+
+
+def test_three_distinct_each(dis):
+    for vid, x in dis.items():
+        for kind in ("baca", "tulis"):
+            assert len(x[kind]) == 3 == len(set(x[kind])), (vid, kind, x[kind])
+
+
+def test_tilde_kept(dis):
+    assert not {"～ぼん", "～ぽん"} & set(dis["～本|～ほん"]["baca"])
+    assert all(r.startswith("～") and r[1:] and all("\u3041" <= ch <= "\u309f" for ch in r[1:]) for r in dis["～本|～ほん"]["baca"])
+    assert all(w.startswith("～") for w in dis["～本|～ほん"]["tulis"])
+
+
+def test_unaligned_word_uses_fallback(dis):
+    assert len(dis["大人|おとな"]["baca"]) == 3 and len(dis["大人|おとな"]["tulis"]) == 3
