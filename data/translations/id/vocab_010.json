@@ -1,0 +1,1002 @@
+[
+ {
+  "id": "vocab:同様|どうよう",
+  "meaning_id": "sama, serupa",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:様々|さまざま",
+  "meaning_id": "bermacam-macam",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:様子|ようす",
+  "meaning_id": "keadaan, tampang",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:王様|おうさま",
+  "meaning_id": "raja",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:上達|じょうたつ",
+  "meaning_id": "kemajuan (kemampuan)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:発達|はったつ",
+  "meaning_id": "perkembangan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:達する|たっする",
+  "meaning_id": "mencapai",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:配達|はいたつ",
+  "meaning_id": "pengantaran",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:程度|ていど",
+  "meaning_id": "tingkat, kadar",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:過程|かてい",
+  "meaning_id": "proses",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:熱中|ねっちゅう",
+  "meaning_id": "keasyikan, tergila-gila",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:宿|やど",
+  "meaning_id": "penginapan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:信頼|しんらい",
+  "meaning_id": "kepercayaan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:頼る|たよる",
+  "meaning_id": "bergantung pada, mengandalkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:感覚|かんかく",
+  "meaning_id": "indra, rasa",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:覚ます|さます",
+  "meaning_id": "membangunkan, menyadarkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:覚める|さめる",
+  "meaning_id": "terbangun, sadar",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:許す|ゆるす",
+  "meaning_id": "mengizinkan, memaafkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:抜く|ぬく",
+  "meaning_id": "mencabut, menghilangkan, melewati",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:抜ける|ぬける",
+  "meaning_id": "lepas, rontok, terlewat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:便|びん",
+  "meaning_id": "penerbangan, pengiriman",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:便り|たより",
+  "meaning_id": "kabar, surat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:留める|とめる",
+  "meaning_id": "mengencangkan, menahan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:留学|りゅうがく",
+  "meaning_id": "belajar di luar negeri",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:罪|つみ",
+  "meaning_id": "dosa, kejahatan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:努力|どりょく",
+  "meaning_id": "usaha keras",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:精々|せいぜい",
+  "meaning_id": "paling-paling, sebisa mungkin",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:精神|せいしん",
+  "meaning_id": "jiwa, mental",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:散らす|ちらす",
+  "meaning_id": "menyebarkan, menghamburkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:散る|ちる",
+  "meaning_id": "berguguran, tersebar",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:冷静|れいせい",
+  "meaning_id": "tenang",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:婚約|こんやく",
+  "meaning_id": "pertunangan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:喜び|よろこび",
+  "meaning_id": "kegembiraan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:絶対|ぜったい",
+  "meaning_id": "pasti, mutlak",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:不幸|ふこう",
+  "meaning_id": "kemalangan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:幸い|さいわい",
+  "meaning_id": "untunglah, kebahagiaan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:幸せ|しあわせ",
+  "meaning_id": "bahagia, kebahagiaan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:幸福|こうふく",
+  "meaning_id": "kebahagiaan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:幸運|こううん",
+  "meaning_id": "keberuntungan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:押える|おさえる",
+  "meaning_id": "menahan, menekan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:倒す|たおす",
+  "meaning_id": "merobohkan, mengalahkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:倒産|とうさん",
+  "meaning_id": "kebangkrutan (perusahaan)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:面倒|めんどう",
+  "meaning_id": "merepotkan, mengurus",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:上等|じょうとう",
+  "meaning_id": "kelas satu, bagus sekali",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:平等|びょうどう",
+  "meaning_id": "kesetaraan, setara",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:等しい|ひとしい",
+  "meaning_id": "sama, setara",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:老い|おい",
+  "meaning_id": "usia tua",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:老人|ろうじん",
+  "meaning_id": "orang tua, lansia",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:作曲|さっきょく",
+  "meaning_id": "komposisi musik",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:支払|しはらい",
+  "meaning_id": "pembayaran",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:支払う|しはらう",
+  "meaning_id": "membayar",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:勤め|つとめ",
+  "meaning_id": "pekerjaan, dinas",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:通勤|つうきん",
+  "meaning_id": "pulang-pergi kerja",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:遅れ|おくれ",
+  "meaning_id": "keterlambatan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:居間|いま",
+  "meaning_id": "ruang keluarga",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:招く|まねく",
+  "meaning_id": "mengundang",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:困難|こんなん",
+  "meaning_id": "kesulitan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:欠く|かく",
+  "meaning_id": "kekurangan, gompal",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:欠ける|かける",
+  "meaning_id": "kurang, gompal",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:欠席|けっせき",
+  "meaning_id": "absen, tidak hadir",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:欠点|けってん",
+  "meaning_id": "kekurangan, kelemahan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:資本|しほん",
+  "meaning_id": "modal",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:資格|しかく",
+  "meaning_id": "kualifikasi, syarat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:次々|つぎつぎ",
+  "meaning_id": "berturut-turut",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:次ぐ|つぐ",
+  "meaning_id": "menyusul, menempati urutan berikutnya",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:変更|へんこう",
+  "meaning_id": "perubahan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:更に|さらに",
+  "meaning_id": "lebih lagi, selanjutnya",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:時刻|じこく",
+  "meaning_id": "waktu, jam",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:深刻|しんこく",
+  "meaning_id": "serius, gawat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:遅刻|ちこく",
+  "meaning_id": "terlambat (datang)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:賛成|さんせい",
+  "meaning_id": "setuju",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:抱える|かかえる",
+  "meaning_id": "mendekap, menanggung",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:抱く|いだく",
+  "meaning_id": "memeluk, menyimpan (perasaan)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:抱く|だく",
+  "meaning_id": "memeluk",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:犯人|はんにん",
+  "meaning_id": "pelaku kejahatan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:犯罪|はんざい",
+  "meaning_id": "kejahatan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:恐らく|おそらく",
+  "meaning_id": "barangkali, mungkin",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:恐れる|おそれる",
+  "meaning_id": "takut",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:恐ろしい|おそろしい",
+  "meaning_id": "mengerikan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:休息|きゅうそく",
+  "meaning_id": "istirahat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:息|いき",
+  "meaning_id": "napas",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:戻す|もどす",
+  "meaning_id": "mengembalikan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:願い|ねがい",
+  "meaning_id": "permohonan, keinginan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:願う|ねがう",
+  "meaning_id": "memohon, berharap",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:絵画|かいが",
+  "meaning_id": "lukisan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:引越し|ひっこし",
+  "meaning_id": "pindahan rumah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:越える|こえる",
+  "meaning_id": "melewati, melampaui",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:越す|こす",
+  "meaning_id": "melewati, pindah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:食欲|しょくよく",
+  "meaning_id": "nafsu makan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:痛み|いたみ",
+  "meaning_id": "rasa sakit",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:苦痛|くつう",
+  "meaning_id": "penderitaan, rasa sakit",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:頭痛|ずつう",
+  "meaning_id": "sakit kepala",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:笑い|わらい",
+  "meaning_id": "tawa",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:笑顔|えがお",
+  "meaning_id": "wajah tersenyum",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:お互い|おたがい",
+  "meaning_id": "saling, satu sama lain",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:互い|たがい",
+  "meaning_id": "saling, satu sama lain",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:束|たば",
+  "meaning_id": "ikat, berkas",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:似合う|にあう",
+  "meaning_id": "cocok, serasi",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:真似|まね",
+  "meaning_id": "tiruan, meniru",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:列|れつ",
+  "meaning_id": "barisan, antrean",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:列車|れっしゃ",
+  "meaning_id": "kereta api",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:迷う|まよう",
+  "meaning_id": "bingung, tersesat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:迷子|まいご",
+  "meaning_id": "anak hilang",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:夢中|むちゅう",
+  "meaning_id": "asyik, tergila-gila",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:閉じる|とじる",
+  "meaning_id": "menutup (mata, buku)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:暮らし|くらし",
+  "meaning_id": "kehidupan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:暮らす|くらす",
+  "meaning_id": "hidup, tinggal",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:暮れ|くれ",
+  "meaning_id": "akhir tahun, senja",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:酒|さけ",
+  "meaning_id": "sake, minuman keras",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:悲しむ|かなしむ",
+  "meaning_id": "bersedih",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:お目に掛かる|おめにかかる",
+  "meaning_id": "bertemu (merendah)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:見掛ける|みかける",
+  "meaning_id": "melihat sekilas",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:到着|とうちゃく",
+  "meaning_id": "kedatangan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:暗記|あんき",
+  "meaning_id": "hafalan, menghafal",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:強盗|ごうとう",
+  "meaning_id": "perampokan, perampok",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:吸収|きゅうしゅう",
+  "meaning_id": "penyerapan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:呼吸|こきゅう",
+  "meaning_id": "pernapasan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:太陽|たいよう",
+  "meaning_id": "matahari",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:陽気|ようき",
+  "meaning_id": "ceria, cuaca",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:誤り|あやまり",
+  "meaning_id": "kesalahan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:誤解|ごかい",
+  "meaning_id": "salah paham",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:水洗|すいせん",
+  "meaning_id": "siram air (toilet)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:慣らす|ならす",
+  "meaning_id": "membiasakan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:慣行|かんこう",
+  "meaning_id": "kebiasaan, adat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:礼|れい",
+  "meaning_id": "terima kasih, hormat, membungkuk",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:貧しい|まずしい",
+  "meaning_id": "miskin",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:怒り|いかり",
+  "meaning_id": "kemarahan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:泳ぎ|およぎ",
+  "meaning_id": "renang",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:疲れ|つかれ",
+  "meaning_id": "kelelahan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:鳴らす|ならす",
+  "meaning_id": "membunyikan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:腹|はら",
+  "meaning_id": "perut",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:煙|けむり",
+  "meaning_id": "asap",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:居眠り|いねむり",
+  "meaning_id": "tertidur (sambil duduk)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:恐怖|きょうふ",
+  "meaning_id": "ketakutan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:最中|さいちゅう",
+  "meaning_id": "sedang, di tengah-tengah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:最終|さいしゅう",
+  "meaning_id": "terakhir",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:最高|さいこう",
+  "meaning_id": "tertinggi, terbaik",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:取り上げる|とりあげる",
+  "meaning_id": "mengangkat (topik), menyita",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:取れる|とれる",
+  "meaning_id": "lepas, bisa diambil",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:受け取る|うけとる",
+  "meaning_id": "menerima",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:職|しょく",
+  "meaning_id": "pekerjaan, jabatan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:職業|しょくぎょう",
+  "meaning_id": "profesi, pekerjaan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:頂上|ちょうじょう",
+  "meaning_id": "puncak",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:才能|さいのう",
+  "meaning_id": "bakat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:偶|たま",
+  "meaning_id": "jarang, sesekali",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:偶々|たまたま",
+  "meaning_id": "kebetulan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:偶然|ぐうぜん",
+  "meaning_id": "kebetulan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:偉大|いだい",
+  "meaning_id": "agung, hebat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:党|とう",
+  "meaning_id": "partai",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:野党|やとう",
+  "meaning_id": "partai oposisi",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:協力|きょうりょく",
+  "meaning_id": "kerja sama",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:協調|きょうちょう",
+  "meaning_id": "kerja sama, keselarasan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:協議|きょうぎ",
+  "meaning_id": "musyawarah, perundingan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:区別|くべつ",
+  "meaning_id": "pembedaan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:地区|ちく",
+  "meaning_id": "distrik, kawasan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:県|けん",
+  "meaning_id": "prefektur",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:建設|けんせつ",
+  "meaning_id": "pembangunan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:設備|せつび",
+  "meaning_id": "fasilitas, peralatan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:設計|せっけい",
+  "meaning_id": "rancangan, desain",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:政府|せいふ",
+  "meaning_id": "pemerintah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:調査|ちょうさ",
+  "meaning_id": "survei, penyelidikan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:委員|いいん",
+  "meaning_id": "anggota komite",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:軍|ぐん",
+  "meaning_id": "tentara, pasukan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:団体|だんたい",
+  "meaning_id": "organisasi, rombongan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:集団|しゅうだん",
+  "meaning_id": "kelompok",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:革|かわ",
+  "meaning_id": "kulit (samakan)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:勢い|いきおい",
+  "meaning_id": "kekuatan, momentum",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:加減|かげん",
+  "meaning_id": "takaran, penyesuaian",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:減らす|へらす",
+  "meaning_id": "mengurangi",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:減る|へる",
+  "meaning_id": "berkurang",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:減少|げんしょう",
+  "meaning_id": "penurunan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:再び|ふたたび",
+  "meaning_id": "sekali lagi",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:税|ぜい",
+  "meaning_id": "pajak",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:税金|ぜいきん",
+  "meaning_id": "pajak",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:営業|えいぎょう",
+  "meaning_id": "usaha, penjualan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:経営|けいえい",
+  "meaning_id": "manajemen, pengelolaan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:予防|よぼう",
+  "meaning_id": "pencegahan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:消防|しょうぼう",
+  "meaning_id": "pemadam kebakaran",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:防ぐ|ふせぐ",
+  "meaning_id": "mencegah, melindungi",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:候補|こうほ",
+  "meaning_id": "calon, kandidat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:国境|こっきょう",
+  "meaning_id": "perbatasan negara",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:境|さかい",
+  "meaning_id": "batas",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:指導|しどう",
+  "meaning_id": "bimbingan, pengarahan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:述べる|のべる",
+  "meaning_id": "menyatakan, menguraikan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:州|しゅう",
+  "meaning_id": "negara bagian, provinsi",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:対象|たいしょう",
+  "meaning_id": "sasaran, objek",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:現象|げんしょう",
+  "meaning_id": "fenomena",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:象|ぞう",
+  "meaning_id": "gajah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:地域|ちいき",
+  "meaning_id": "wilayah, daerah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:担当|たんとう",
+  "meaning_id": "penanggung jawab, bertugas",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:水準|すいじゅん",
+  "meaning_id": "tingkat, standar",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:辺り|あたり",
+  "meaning_id": "sekitar",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:技師|ぎし",
+  "meaning_id": "insinyur, teknisi",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:演技|えんぎ",
+  "meaning_id": "akting, penampilan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:最低|さいてい",
+  "meaning_id": "terendah, terburuk",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:回復|かいふく",
+  "meaning_id": "pemulihan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:移動|いどう",
+  "meaning_id": "perpindahan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:個々|ここ",
+  "meaning_id": "masing-masing",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:個人|こじん",
+  "meaning_id": "individu, pribadi",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:課|か",
+  "meaning_id": "seksi, bagian, pelajaran",
+  "perlu_cek": false
+ }
+]
