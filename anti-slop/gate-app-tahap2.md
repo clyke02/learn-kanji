@@ -10,8 +10,8 @@ Layar yang diperiksa (disentuh Task 6–11): sesi kosakata (pengenalan kata, pil
 |---|---|---|---|---|
 | 1 | HIGH | R-03 | Kepala detail kanji (kotak 140 + contoh tulisan tangan + "Bentuk tulisan tangan") meluap 221 px di layar 320 dp dengan teks 1,3×. Ditemukan oleh test layout baru. | Diperbaiki: kolom kanan dibungkus `Flexible`, keterangan turun baris. Test `layout_test` merah lalu hijau. |
 | 2 | MEDIUM | 10.4 (target 48 dp) | Kolom grafik 14 hari hanya sekitar 22 dp lebar, jadi memilih hari lewat ketukan butuh presisi. | Diperbaiki: grafik bisa digeser (scrub) dengan jari, selain diketuk. Test `progress_test` merah lalu hijau. |
-| 3 | LOW | R-39 | `VocabTile` (dan `KanjiResultTile` dari tahap 1) memakai `InkWell` tanpa peran tombol eksplisit. Label terbaca dari teksnya. | Ditunda, tidak menghalangi. |
-| 4 | LOW | R-32 | Grafik tidak bisa dipilih per hari dengan keyboard/pembaca layar. Pembaca layar mendapat ringkasan total dan rata-rata. | Ditunda, tidak menghalangi (aplikasi Android sentuh). |
+| 3 | LOW | R-39 | `VocabTile` (dan `KanjiResultTile` dari tahap 1) memakai `InkWell` tanpa peran tombol eksplisit. Label terbaca dari teksnya. | Diperbaiki setelah gate: keduanya dibungkus `Semantics(button: true)`. Test `dictionary_test` merah lalu hijau. |
+| 4 | LOW | R-32 | Grafik tidak bisa dipilih per hari dengan keyboard/pembaca layar. Pembaca layar mendapat ringkasan total dan rata-rata. | Diperbaiki setelah gate: panah kiri/kanan memindah hari, garis tepi tinta di kolom terpilih saat fokus, dan pembaca layar bisa menggeser hari seperti slider. Test `progress_test` merah lalu hijau. |
 
 ## Blok 1: Hard Gate
 
@@ -54,4 +54,4 @@ Layar yang diperiksa (disentuh Task 6–11): sesi kosakata (pengenalan kata, pil
 
 ## Hasil
 
-PASS setelah temuan 1 dan 2 diperbaiki. Temuan 3 dan 4 (LOW) dicatat untuk tahap berikutnya.
+PASS setelah temuan 1 dan 2 diperbaiki. Temuan 3 dan 4 (LOW) juga sudah diperbaiki setelah gate.
