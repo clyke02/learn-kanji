@@ -1,9 +1,10 @@
-"""CLI: python -X utf8 -m kanjiapp_pipeline {fetch|todo|build}"""
+"""CLI: python -X utf8 -m kanjiapp_pipeline {fetch|todo|build|fonts|app}"""
 import argparse
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
+from .app_assets import export_app_assets
 from .build_db import build_content_db, load_pipeline_data, todo_entries
 from .fonts import build_fonts, charset, kanji_charset
 from .sources import fetch_all
@@ -42,11 +43,15 @@ def _build() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="kanjiapp_pipeline")
-    p.add_argument("command", choices=["fetch", "todo", "build", "fonts"])
+    p.add_argument("command", choices=["fetch", "todo", "build", "fonts", "app"])
     args = p.parse_args(argv)
     try:
         if args.command == "fetch":
             fetch_all(RAW)
+            return 0
+        if args.command == "app":
+            for f in export_app_assets(BUILD, ROOT / "app"):
+                print(f"{f.relative_to(ROOT)}: {f.stat().st_size:,} byte")
             return 0
         if args.command == "fonts":
             db = BUILD / "content.db"

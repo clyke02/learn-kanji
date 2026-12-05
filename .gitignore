@@ -5,3 +5,8 @@ pipeline/.venv/
 data/translations/todo/
 __pycache__/
 .pytest_cache/
+# hasil `python -m kanjiapp_pipeline app` (dibuat ulang dari build/)
+app/assets/content.db
+app/assets/content_version.txt
+app/assets/fonts/
+app/assets/licenses/
