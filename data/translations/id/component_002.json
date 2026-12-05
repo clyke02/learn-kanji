@@ -1,0 +1,102 @@
+[
+ {
+  "id": "component:隶",
+  "meaning_id": "menangkap",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:麻",
+  "meaning_id": "rami",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:虍",
+  "meaning_id": "harimau",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:屮",
+  "meaning_id": "tunas",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:久",
+  "meaning_id": "lama",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:香",
+  "meaning_id": "harum",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:巨",
+  "meaning_id": "raksasa",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:骨",
+  "meaning_id": "tulang",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:片",
+  "meaning_id": "sepotong",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:毛",
+  "meaning_id": "bulu",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:辰",
+  "meaning_id": "naga (zodiak)",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:臣",
+  "meaning_id": "abdi",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:尢",
+  "meaning_id": "pincang",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:屯",
+  "meaning_id": "berkumpul",
+  "perlu_cek": true
+ },
+ {
+  "id": "component:瓦",
+  "meaning_id": "genteng",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:缶",
+  "meaning_id": "kaleng, guci",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:麦",
+  "meaning_id": "gandum",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:鼻",
+  "meaning_id": "hidung",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:血",
+  "meaning_id": "darah",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:玄",
+  "meaning_id": "gelap, misterius",
+  "perlu_cek": false
+ }
+]

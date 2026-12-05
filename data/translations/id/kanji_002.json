@@ -1,0 +1,1002 @@
+[
+ {
+  "id": "kanji:風",
+  "meaning_id": "angin, gaya",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:紙",
+  "meaning_id": "kertas",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:黒",
+  "meaning_id": "hitam",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:花",
+  "meaning_id": "bunga",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:春",
+  "meaning_id": "musim semi",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:赤",
+  "meaning_id": "merah",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:青",
+  "meaning_id": "biru, hijau",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:館",
+  "meaning_id": "gedung, balai",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:屋",
+  "meaning_id": "rumah, toko, atap",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:色",
+  "meaning_id": "warna",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:走",
+  "meaning_id": "berlari",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:起",
+  "meaning_id": "bangun, terjadi",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:秋",
+  "meaning_id": "musim gugur",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:夏",
+  "meaning_id": "musim panas",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:習",
+  "meaning_id": "belajar, berlatih",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:駅",
+  "meaning_id": "stasiun",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:洋",
+  "meaning_id": "samudra, gaya Barat",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:旅",
+  "meaning_id": "perjalanan, bepergian",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:服",
+  "meaning_id": "pakaian",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:夕",
+  "meaning_id": "senja, petang",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:多",
+  "meaning_id": "banyak",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:死",
+  "meaning_id": "mati, kematian",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:夜",
+  "meaning_id": "malam",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:借",
+  "meaning_id": "meminjam",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:曜",
+  "meaning_id": "hari dalam seminggu",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:飲",
+  "meaning_id": "minum",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:肉",
+  "meaning_id": "daging",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:貸",
+  "meaning_id": "meminjamkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:堂",
+  "meaning_id": "aula, balai",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:鳥",
+  "meaning_id": "burung",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:飯",
+  "meaning_id": "nasi, makanan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:勉",
+  "meaning_id": "berusaha keras",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:冬",
+  "meaning_id": "musim dingin",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:昼",
+  "meaning_id": "siang",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:茶",
+  "meaning_id": "teh",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:弟",
+  "meaning_id": "adik laki-laki",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:牛",
+  "meaning_id": "sapi",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:物",
+  "meaning_id": "benda, barang",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:特",
+  "meaning_id": "khusus",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:魚",
+  "meaning_id": "ikan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:兄",
+  "meaning_id": "kakak laki-laki",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:犬",
+  "meaning_id": "anjing",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:妹",
+  "meaning_id": "adik perempuan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:姉",
+  "meaning_id": "kakak perempuan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:漢",
+  "meaning_id": "Tiongkok (Han)",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:政",
+  "meaning_id": "politik, pemerintahan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:民",
+  "meaning_id": "rakyat, bangsa",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:連",
+  "meaning_id": "membawa serta, menghubungkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:対",
+  "meaning_id": "terhadap, lawan, pasangan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:部",
+  "meaning_id": "bagian, departemen",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:合",
+  "meaning_id": "cocok, menyatukan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:市",
+  "meaning_id": "kota, pasar",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:内",
+  "meaning_id": "dalam",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:相",
+  "meaning_id": "saling, bersama",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:定",
+  "meaning_id": "menetapkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:回",
+  "meaning_id": "kali, berputar",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:選",
+  "meaning_id": "memilih",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:米",
+  "meaning_id": "beras, Amerika",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:実",
+  "meaning_id": "kenyataan, buah",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:関",
+  "meaning_id": "hubungan, gerbang",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:決",
+  "meaning_id": "memutuskan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:表",
+  "meaning_id": "permukaan, tabel, menyatakan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:戦",
+  "meaning_id": "perang, pertempuran",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:経",
+  "meaning_id": "melewati, mengelola",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:調",
+  "meaning_id": "menyelidiki, nada",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:化",
+  "meaning_id": "berubah, menjadi",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:当",
+  "meaning_id": "mengenai, tepat",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:約",
+  "meaning_id": "janji, kira-kira",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:首",
+  "meaning_id": "leher",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:法",
+  "meaning_id": "hukum, cara",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:性",
+  "meaning_id": "sifat, jenis kelamin",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:要",
+  "meaning_id": "perlu, inti",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:制",
+  "meaning_id": "sistem, aturan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:治",
+  "meaning_id": "memerintah, menyembuhkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:務",
+  "meaning_id": "tugas",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:成",
+  "meaning_id": "menjadi, berhasil",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:期",
+  "meaning_id": "periode, masa",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:都",
+  "meaning_id": "ibu kota, kota besar",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:和",
+  "meaning_id": "damai, gaya Jepang",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:機",
+  "meaning_id": "mesin, kesempatan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:平",
+  "meaning_id": "datar, damai",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:加",
+  "meaning_id": "menambah, ikut",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:受",
+  "meaning_id": "menerima",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:続",
+  "meaning_id": "berlanjut, melanjutkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:進",
+  "meaning_id": "maju",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:数",
+  "meaning_id": "angka, jumlah",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:記",
+  "meaning_id": "mencatat",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:初",
+  "meaning_id": "pertama, awal",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:指",
+  "meaning_id": "jari, menunjuk",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:権",
+  "meaning_id": "hak, kekuasaan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:支",
+  "meaning_id": "cabang, mendukung",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:産",
+  "meaning_id": "melahirkan, produksi",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:点",
+  "meaning_id": "titik, nilai",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:報",
+  "meaning_id": "laporan, kabar",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:済",
+  "meaning_id": "selesai, melunasi",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:活",
+  "meaning_id": "hidup, aktif",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:原",
+  "meaning_id": "asal, padang",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:共",
+  "meaning_id": "bersama",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:得",
+  "meaning_id": "mendapat, untung",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:解",
+  "meaning_id": "memecahkan, mengurai",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:交",
+  "meaning_id": "bergaul, bersilangan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:予",
+  "meaning_id": "sebelumnya",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:向",
+  "meaning_id": "menghadap, ke arah",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:勝",
+  "meaning_id": "menang",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:面",
+  "meaning_id": "wajah, permukaan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:告",
+  "meaning_id": "memberitahu, mengumumkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:反",
+  "meaning_id": "anti, menentang",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:判",
+  "meaning_id": "menilai, cap",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:認",
+  "meaning_id": "mengakui",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:参",
+  "meaning_id": "ikut, berkunjung",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:利",
+  "meaning_id": "untung, manfaat",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:組",
+  "meaning_id": "kelompok, merakit",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:信",
+  "meaning_id": "percaya",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:在",
+  "meaning_id": "berada, ada",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:件",
+  "meaning_id": "perkara, hal",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:側",
+  "meaning_id": "sisi",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:引",
+  "meaning_id": "menarik",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:求",
+  "meaning_id": "meminta, mencari",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:所",
+  "meaning_id": "tempat",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:昨",
+  "meaning_id": "kemarin, lalu",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:論",
+  "meaning_id": "argumen, teori",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:官",
+  "meaning_id": "pejabat, pemerintah",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:増",
+  "meaning_id": "bertambah",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:係",
+  "meaning_id": "petugas, hubungan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:感",
+  "meaning_id": "perasaan, merasa",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:情",
+  "meaning_id": "perasaan, keadaan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:投",
+  "meaning_id": "melempar",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:示",
+  "meaning_id": "menunjukkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:際",
+  "meaning_id": "saat, tepi",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:変",
+  "meaning_id": "berubah, aneh",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:打",
+  "meaning_id": "memukul",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:直",
+  "meaning_id": "langsung, memperbaiki",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:両",
+  "meaning_id": "kedua, keduanya",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:式",
+  "meaning_id": "upacara, cara, rumus",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:果",
+  "meaning_id": "buah, hasil",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:容",
+  "meaning_id": "isi, wujud",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:必",
+  "meaning_id": "pasti",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:演",
+  "meaning_id": "pertunjukan, memerankan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:歳",
+  "meaning_id": "umur, tahun",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:争",
+  "meaning_id": "bersaing, bertengkar",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:談",
+  "meaning_id": "berbincang",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:能",
+  "meaning_id": "kemampuan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:位",
+  "meaning_id": "pangkat, posisi, kira-kira",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:置",
+  "meaning_id": "menaruh",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:流",
+  "meaning_id": "mengalir, aliran",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:格",
+  "meaning_id": "status, tingkat",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:疑",
+  "meaning_id": "ragu, curiga",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:過",
+  "meaning_id": "melewati, berlebihan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:局",
+  "meaning_id": "biro, kantor",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:放",
+  "meaning_id": "melepaskan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:常",
+  "meaning_id": "biasa, selalu",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:状",
+  "meaning_id": "keadaan, surat",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:与",
+  "meaning_id": "memberi",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:供",
+  "meaning_id": "menyediakan, menemani",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:役",
+  "meaning_id": "peran, tugas",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:構",
+  "meaning_id": "menyusun, sikap",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:割",
+  "meaning_id": "membagi, persentase",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:費",
+  "meaning_id": "biaya",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:付",
+  "meaning_id": "menempel, melekatkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:由",
+  "meaning_id": "alasan, sebab",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:説",
+  "meaning_id": "penjelasan, teori",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:難",
+  "meaning_id": "sulit, kesulitan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:優",
+  "meaning_id": "unggul, lembut",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:夫",
+  "meaning_id": "suami",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:収",
+  "meaning_id": "memperoleh, menyimpan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:断",
+  "meaning_id": "memutus, menolak",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:石",
+  "meaning_id": "batu",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:確",
+  "meaning_id": "pasti, memastikan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:違",
+  "meaning_id": "berbeda, salah",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:消",
+  "meaning_id": "menghapus, mematikan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:神",
+  "meaning_id": "dewa, jiwa",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:番",
+  "meaning_id": "giliran, nomor",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:規",
+  "meaning_id": "aturan, standar",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:術",
+  "meaning_id": "teknik, keahlian",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:備",
+  "meaning_id": "menyiapkan, perlengkapan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:宅",
+  "meaning_id": "rumah, kediaman",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:害",
+  "meaning_id": "kerugian, bahaya",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:配",
+  "meaning_id": "membagikan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:警",
+  "meaning_id": "memperingatkan, polisi",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:育",
+  "meaning_id": "membesarkan, tumbuh",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:席",
+  "meaning_id": "kursi, tempat duduk",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:訪",
+  "meaning_id": "berkunjung",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:乗",
+  "meaning_id": "naik (kendaraan)",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:残",
+  "meaning_id": "sisa, tertinggal",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:想",
+  "meaning_id": "gagasan, membayangkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:声",
+  "meaning_id": "suara",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:念",
+  "meaning_id": "pikiran, perhatian",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:助",
+  "meaning_id": "menolong",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:労",
+  "meaning_id": "kerja keras, susah payah",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:例",
+  "meaning_id": "contoh",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:然",
+  "meaning_id": "demikian, keadaan",
+  "perlu_cek": true
+ },
+ {
+  "id": "kanji:限",
+  "meaning_id": "batas, membatasi",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:追",
+  "meaning_id": "mengejar",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:商",
+  "meaning_id": "dagang, berjualan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:葉",
+  "meaning_id": "daun",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:伝",
+  "meaning_id": "menyampaikan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:働",
+  "meaning_id": "bekerja",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:形",
+  "meaning_id": "bentuk",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:景",
+  "meaning_id": "pemandangan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:落",
+  "meaning_id": "jatuh",
+  "perlu_cek": false
+ }
+]

@@ -1,0 +1,1002 @@
+[
+ {
+  "id": "kanji:日",
+  "meaning_id": "hari, matahari, Jepang",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:一",
+  "meaning_id": "satu",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:国",
+  "meaning_id": "negara",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:人",
+  "meaning_id": "orang",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:年",
+  "meaning_id": "tahun",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:大",
+  "meaning_id": "besar",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:十",
+  "meaning_id": "sepuluh",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:二",
+  "meaning_id": "dua",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:中",
+  "meaning_id": "dalam, tengah",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:長",
+  "meaning_id": "panjang, kepala (pemimpin)",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:三",
+  "meaning_id": "tiga",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:行",
+  "meaning_id": "pergi, melakukan, baris",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:見",
+  "meaning_id": "melihat, pandangan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:月",
+  "meaning_id": "bulan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:後",
+  "meaning_id": "belakang, sesudah",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:前",
+  "meaning_id": "depan, sebelum",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:生",
+  "meaning_id": "hidup, lahir, mentah",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:五",
+  "meaning_id": "lima",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:間",
+  "meaning_id": "antara, jarak, ruang",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:上",
+  "meaning_id": "atas, naik",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:四",
+  "meaning_id": "empat",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:今",
+  "meaning_id": "sekarang",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:金",
+  "meaning_id": "emas, uang",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:九",
+  "meaning_id": "sembilan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:入",
+  "meaning_id": "masuk, memasukkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:高",
+  "meaning_id": "tinggi, mahal",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:円",
+  "meaning_id": "lingkaran, yen",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:子",
+  "meaning_id": "anak",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:学",
+  "meaning_id": "belajar, ilmu",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:外",
+  "meaning_id": "luar",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:八",
+  "meaning_id": "delapan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:六",
+  "meaning_id": "enam",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:下",
+  "meaning_id": "bawah, turun",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:気",
+  "meaning_id": "semangat, perasaan, udara",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:小",
+  "meaning_id": "kecil",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:七",
+  "meaning_id": "tujuh",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:山",
+  "meaning_id": "gunung",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:出",
+  "meaning_id": "keluar",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:話",
+  "meaning_id": "berbicara, cerita",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:女",
+  "meaning_id": "perempuan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:北",
+  "meaning_id": "utara",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:午",
+  "meaning_id": "tengah hari",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:書",
+  "meaning_id": "menulis",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:名",
+  "meaning_id": "nama, terkenal",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:川",
+  "meaning_id": "sungai",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:千",
+  "meaning_id": "seribu",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:水",
+  "meaning_id": "air",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:半",
+  "meaning_id": "setengah",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:男",
+  "meaning_id": "laki-laki",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:西",
+  "meaning_id": "barat",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:語",
+  "meaning_id": "bahasa, kata",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:土",
+  "meaning_id": "tanah, bumi",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:時",
+  "meaning_id": "waktu, jam",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:先",
+  "meaning_id": "depan, lebih dulu",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:木",
+  "meaning_id": "pohon, kayu",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:本",
+  "meaning_id": "buku, asal, utama",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:東",
+  "meaning_id": "timur",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:来",
+  "meaning_id": "datang, berikutnya",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:聞",
+  "meaning_id": "mendengar, bertanya",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:食",
+  "meaning_id": "makan, makanan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:車",
+  "meaning_id": "mobil, kendaraan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:何",
+  "meaning_id": "apa",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:南",
+  "meaning_id": "selatan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:万",
+  "meaning_id": "sepuluh ribu",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:白",
+  "meaning_id": "putih",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:百",
+  "meaning_id": "seratus",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:天",
+  "meaning_id": "langit, surga",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:母",
+  "meaning_id": "ibu",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:毎",
+  "meaning_id": "setiap",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:火",
+  "meaning_id": "api",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:右",
+  "meaning_id": "kanan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:読",
+  "meaning_id": "membaca",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:友",
+  "meaning_id": "teman",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:左",
+  "meaning_id": "kiri",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:休",
+  "meaning_id": "istirahat, libur",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:父",
+  "meaning_id": "ayah",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:校",
+  "meaning_id": "sekolah",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:雨",
+  "meaning_id": "hujan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:電",
+  "meaning_id": "listrik",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:会",
+  "meaning_id": "bertemu, pertemuan, perkumpulan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:社",
+  "meaning_id": "perusahaan, kuil Shinto",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:発",
+  "meaning_id": "berangkat, memancarkan, mulai",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:者",
+  "meaning_id": "orang (yang melakukan)",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:地",
+  "meaning_id": "tanah, bumi, tempat",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:業",
+  "meaning_id": "pekerjaan, usaha, industri",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:方",
+  "meaning_id": "arah, cara, orang (sopan)",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:場",
+  "meaning_id": "tempat",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:立",
+  "meaning_id": "berdiri, mendirikan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:新",
+  "meaning_id": "baru",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:開",
+  "meaning_id": "membuka",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:手",
+  "meaning_id": "tangan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:力",
+  "meaning_id": "tenaga, kekuatan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:代",
+  "meaning_id": "mengganti, zaman, biaya",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:明",
+  "meaning_id": "terang, jelas",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:動",
+  "meaning_id": "bergerak, gerakan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:目",
+  "meaning_id": "mata, urutan ke-",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:自",
+  "meaning_id": "diri sendiri",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:言",
+  "meaning_id": "berkata, kata",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:理",
+  "meaning_id": "alasan, logika",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:体",
+  "meaning_id": "tubuh, badan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:田",
+  "meaning_id": "sawah",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:主",
+  "meaning_id": "tuan, utama",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:題",
+  "meaning_id": "judul, topik",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:不",
+  "meaning_id": "tidak, bukan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:作",
+  "meaning_id": "membuat",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:用",
+  "meaning_id": "keperluan, menggunakan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:通",
+  "meaning_id": "melewati, lalu lintas",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:度",
+  "meaning_id": "derajat, kali",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:強",
+  "meaning_id": "kuat",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:公",
+  "meaning_id": "umum, publik",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:持",
+  "meaning_id": "memegang, memiliki",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:野",
+  "meaning_id": "padang, lapangan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:以",
+  "meaning_id": "dengan, mulai dari",
+  "perlu_cek": true
+ },
+ {
+  "id": "kanji:家",
+  "meaning_id": "rumah, keluarga, ahli",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:世",
+  "meaning_id": "dunia, generasi",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:安",
+  "meaning_id": "murah, tenang, aman",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:心",
+  "meaning_id": "hati, pikiran",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:思",
+  "meaning_id": "berpikir",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:界",
+  "meaning_id": "dunia, batas",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:教",
+  "meaning_id": "mengajar",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:文",
+  "meaning_id": "kalimat, tulisan, sastra",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:元",
+  "meaning_id": "asal, awal, mantan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:院",
+  "meaning_id": "lembaga, institusi",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:重",
+  "meaning_id": "berat, penting",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:近",
+  "meaning_id": "dekat",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:考",
+  "meaning_id": "memikirkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:画",
+  "meaning_id": "gambar, goresan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:海",
+  "meaning_id": "laut",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:売",
+  "meaning_id": "menjual",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:道",
+  "meaning_id": "jalan, cara",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:集",
+  "meaning_id": "mengumpulkan, berkumpul",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:計",
+  "meaning_id": "mengukur, rencana",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:私",
+  "meaning_id": "saya, pribadi",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:朝",
+  "meaning_id": "pagi",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:運",
+  "meaning_id": "membawa, nasib",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:終",
+  "meaning_id": "selesai, berakhir",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:広",
+  "meaning_id": "luas, lebar",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:住",
+  "meaning_id": "tinggal, bermukim",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:真",
+  "meaning_id": "benar, sejati",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:有",
+  "meaning_id": "ada, memiliki",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:口",
+  "meaning_id": "mulut",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:同",
+  "meaning_id": "sama",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:事",
+  "meaning_id": "hal, perkara",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:員",
+  "meaning_id": "anggota, pegawai",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:問",
+  "meaning_id": "pertanyaan, masalah",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:京",
+  "meaning_id": "ibu kota",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:知",
+  "meaning_id": "tahu, pengetahuan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:別",
+  "meaning_id": "berpisah, lain",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:使",
+  "meaning_id": "menggunakan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:品",
+  "meaning_id": "barang, mutu",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:始",
+  "meaning_id": "mulai",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:台",
+  "meaning_id": "alas, satuan hitung mesin dan kendaraan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:少",
+  "meaning_id": "sedikit",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:町",
+  "meaning_id": "kota kecil",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:料",
+  "meaning_id": "biaya, bahan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:工",
+  "meaning_id": "kerajinan, konstruksi",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:建",
+  "meaning_id": "membangun",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:空",
+  "meaning_id": "langit, kosong",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:急",
+  "meaning_id": "terburu-buru, mendadak",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:止",
+  "meaning_id": "berhenti",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:正",
+  "meaning_id": "benar, tepat",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:送",
+  "meaning_id": "mengirim, mengantar",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:切",
+  "meaning_id": "memotong",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:転",
+  "meaning_id": "berputar, berpindah",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:研",
+  "meaning_id": "mengasah, meneliti",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:足",
+  "meaning_id": "kaki, cukup",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:究",
+  "meaning_id": "meneliti",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:楽",
+  "meaning_id": "senang, mudah, musik",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:着",
+  "meaning_id": "memakai (baju), tiba",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:店",
+  "meaning_id": "toko",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:病",
+  "meaning_id": "sakit, penyakit",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:質",
+  "meaning_id": "mutu, sifat, zat",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:待",
+  "meaning_id": "menunggu",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:試",
+  "meaning_id": "mencoba, ujian",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:族",
+  "meaning_id": "suku, keluarga",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:銀",
+  "meaning_id": "perak",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:早",
+  "meaning_id": "cepat, awal",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:映",
+  "meaning_id": "memantulkan, proyeksi",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:親",
+  "meaning_id": "orang tua, akrab",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:験",
+  "meaning_id": "menguji, efek",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:英",
+  "meaning_id": "Inggris, unggul",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:医",
+  "meaning_id": "dokter, pengobatan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:仕",
+  "meaning_id": "melayani, bekerja",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:去",
+  "meaning_id": "pergi, berlalu",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:味",
+  "meaning_id": "rasa",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:写",
+  "meaning_id": "menyalin, memotret",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:字",
+  "meaning_id": "huruf, aksara",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:答",
+  "meaning_id": "jawaban, menjawab",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:音",
+  "meaning_id": "suara, bunyi",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:意",
+  "meaning_id": "maksud, pikiran",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:注",
+  "meaning_id": "menuang, memperhatikan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:帰",
+  "meaning_id": "pulang",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:古",
+  "meaning_id": "tua, lama",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:歌",
+  "meaning_id": "lagu, bernyanyi",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:買",
+  "meaning_id": "membeli",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:悪",
+  "meaning_id": "buruk, jahat",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:図",
+  "meaning_id": "gambar, peta, bagan",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:週",
+  "meaning_id": "minggu (pekan)",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:室",
+  "meaning_id": "ruangan, kamar",
+  "perlu_cek": false
+ },
+ {
+  "id": "kanji:歩",
+  "meaning_id": "berjalan, langkah",
+  "perlu_cek": false
+ }
+]

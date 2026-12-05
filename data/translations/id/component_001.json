@@ -1,0 +1,1002 @@
+[
+ {
+  "id": "component:日",
+  "meaning_id": "matahari, hari",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:一",
+  "meaning_id": "satu",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:王",
+  "meaning_id": "raja",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:囗",
+  "meaning_id": "kotak (pagar keliling)",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:丶",
+  "meaning_id": "titik",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:人",
+  "meaning_id": "orang",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:ノ",
+  "meaning_id": "goresan miring",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:干",
+  "meaning_id": "kering, perisai",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:乞",
+  "meaning_id": "meminta",
+  "perlu_cek": true
+ },
+ {
+  "id": "component:大",
+  "meaning_id": "besar",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:十",
+  "meaning_id": "sepuluh",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:二",
+  "meaning_id": "dua",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:｜",
+  "meaning_id": "garis tegak",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:口",
+  "meaning_id": "mulut",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:長",
+  "meaning_id": "panjang",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:行",
+  "meaning_id": "pergi",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:彳",
+  "meaning_id": "langkah",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:見",
+  "meaning_id": "melihat",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:目",
+  "meaning_id": "mata",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:儿",
+  "meaning_id": "kaki (manusia)",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:月",
+  "meaning_id": "bulan, daging",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:夂",
+  "meaning_id": "langkah pelan",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:幺",
+  "meaning_id": "benang kecil",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:刂",
+  "meaning_id": "pisau",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:丷",
+  "meaning_id": "tanduk",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:生",
+  "meaning_id": "hidup",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:五",
+  "meaning_id": "lima",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:門",
+  "meaning_id": "gerbang",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:卜",
+  "meaning_id": "ramalan",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:金",
+  "meaning_id": "emas, logam",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:ハ",
+  "meaning_id": "delapan (bentuk ハ)",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:九",
+  "meaning_id": "sembilan",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:入",
+  "meaning_id": "masuk",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:高",
+  "meaning_id": "tinggi",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:亠",
+  "meaning_id": "tutup",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:冂",
+  "meaning_id": "kotak terbalik",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:子",
+  "meaning_id": "anak",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:⺌",
+  "meaning_id": "kecil",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:冖",
+  "meaning_id": "tudung",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:夕",
+  "meaning_id": "senja",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:气",
+  "meaning_id": "uap, napas",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:小",
+  "meaning_id": "kecil",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:乙",
+  "meaning_id": "kail, kedua",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:匕",
+  "meaning_id": "sendok",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:山",
+  "meaning_id": "gunung",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:凵",
+  "meaning_id": "wadah terbuka",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:言",
+  "meaning_id": "kata, berbicara",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:舌",
+  "meaning_id": "lidah",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:女",
+  "meaning_id": "perempuan",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:爿",
+  "meaning_id": "bilah kayu",
+  "perlu_cek": true
+ },
+ {
+  "id": "component:聿",
+  "meaning_id": "kuas",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:川",
+  "meaning_id": "sungai",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:水",
+  "meaning_id": "air",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:田",
+  "meaning_id": "sawah",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:力",
+  "meaning_id": "tenaga",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:西",
+  "meaning_id": "barat",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:土",
+  "meaning_id": "tanah",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:寸",
+  "meaning_id": "ukuran (jengkal)",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:木",
+  "meaning_id": "pohon",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:米",
+  "meaning_id": "beras",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:耳",
+  "meaning_id": "telinga",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:食",
+  "meaning_id": "makan",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:車",
+  "meaning_id": "kendaraan",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:亻",
+  "meaning_id": "orang",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:亅",
+  "meaning_id": "kait",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:白",
+  "meaning_id": "putih",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:母",
+  "meaning_id": "ibu",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:毋",
+  "meaning_id": "jangan",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:火",
+  "meaning_id": "api",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:士",
+  "meaning_id": "pria terpelajar, samurai",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:又",
+  "meaning_id": "tangan, lagi",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:工",
+  "meaning_id": "kerajinan",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:父",
+  "meaning_id": "ayah",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:雨",
+  "meaning_id": "hujan",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:厶",
+  "meaning_id": "pribadi",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:礻",
+  "meaning_id": "altar, roh",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:癶",
+  "meaning_id": "langkah kaki",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:耂",
+  "meaning_id": "tua",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:也",
+  "meaning_id": "juga (klasik)",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:羊",
+  "meaning_id": "domba",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:耒",
+  "meaning_id": "bajak",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:方",
+  "meaning_id": "arah",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:勿",
+  "meaning_id": "jangan",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:立",
+  "meaning_id": "berdiri",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:斤",
+  "meaning_id": "kapak",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:辛",
+  "meaning_id": "pedas, pahit",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:廾",
+  "meaning_id": "dua tangan",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:手",
+  "meaning_id": "tangan",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:弋",
+  "meaning_id": "pasak",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:里",
+  "meaning_id": "desa",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:自",
+  "meaning_id": "diri sendiri",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:貝",
+  "meaning_id": "kerang, uang",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:疋",
+  "meaning_id": "kaki, gulungan kain",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:頁",
+  "meaning_id": "kepala, halaman",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:用",
+  "meaning_id": "menggunakan",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:辶",
+  "meaning_id": "jalan, gerakan",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:マ",
+  "meaning_id": "bentuk マ",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:广",
+  "meaning_id": "atap miring",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:弓",
+  "meaning_id": "busur",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:虫",
+  "meaning_id": "serangga",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:扌",
+  "meaning_id": "tangan",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:矛",
+  "meaning_id": "tombak",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:宀",
+  "meaning_id": "atap",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:豕",
+  "meaning_id": "babi",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:世",
+  "meaning_id": "dunia, generasi",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:心",
+  "meaning_id": "hati",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:攵",
+  "meaning_id": "memukul",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:文",
+  "meaning_id": "tulisan",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:元",
+  "meaning_id": "asal",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:阝",
+  "meaning_id": "desa, bukit",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:勹",
+  "meaning_id": "membungkus",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:氵",
+  "meaning_id": "air",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:首",
+  "meaning_id": "leher, kepala",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:隹",
+  "meaning_id": "burung kecil",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:禾",
+  "meaning_id": "padi, tanaman biji-bijian",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:糸",
+  "meaning_id": "benang",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:ヨ",
+  "meaning_id": "tangan (bentuk ヨ)",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:矢",
+  "meaning_id": "anak panah",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:品",
+  "meaning_id": "barang",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:斗",
+  "meaning_id": "takaran",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:廴",
+  "meaning_id": "langkah panjang",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:穴",
+  "meaning_id": "lubang",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:止",
+  "meaning_id": "berhenti",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:刀",
+  "meaning_id": "pedang, pisau",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:石",
+  "meaning_id": "batu",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:足",
+  "meaning_id": "kaki",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:冫",
+  "meaning_id": "es",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:疒",
+  "meaning_id": "penyakit",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:艮",
+  "meaning_id": "berhenti, keras",
+  "perlu_cek": true
+ },
+ {
+  "id": "component:馬",
+  "meaning_id": "kuda",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:灬",
+  "meaning_id": "api",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:艹",
+  "meaning_id": "rumput",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:匚",
+  "meaning_id": "kotak terbuka samping",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:竹",
+  "meaning_id": "bambu",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:音",
+  "meaning_id": "bunyi",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:巾",
+  "meaning_id": "kain",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:欠",
+  "meaning_id": "menguap, kurang",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:罒",
+  "meaning_id": "jaring",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:至",
+  "meaning_id": "sampai",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:風",
+  "meaning_id": "angin",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:几",
+  "meaning_id": "meja kecil",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:氏",
+  "meaning_id": "marga",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:黒",
+  "meaning_id": "hitam",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:赤",
+  "meaning_id": "merah",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:青",
+  "meaning_id": "biru",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:尸",
+  "meaning_id": "tubuh, mayat",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:色",
+  "meaning_id": "warna",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:巴",
+  "meaning_id": "pusaran",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:走",
+  "meaning_id": "berlari",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:已",
+  "meaning_id": "sudah",
+  "perlu_cek": true
+ },
+ {
+  "id": "component:羽",
+  "meaning_id": "bulu sayap",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:卩",
+  "meaning_id": "cap, berlutut",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:歹",
+  "meaning_id": "tulang",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:肉",
+  "meaning_id": "daging",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:鳥",
+  "meaning_id": "burung",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:厂",
+  "meaning_id": "tebing",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:免",
+  "meaning_id": "bebas, lolos",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:牛",
+  "meaning_id": "sapi",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:魚",
+  "meaning_id": "ikan",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:犬",
+  "meaning_id": "anjing",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:ユ",
+  "meaning_id": "bentuk ユ",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:衣",
+  "meaning_id": "pakaian",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:戈",
+  "meaning_id": "tombak berkait",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:忄",
+  "meaning_id": "hati",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:甘",
+  "meaning_id": "manis",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:爪",
+  "meaning_id": "cakar",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:衤",
+  "meaning_id": "pakaian",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:支",
+  "meaning_id": "cabang, menopang",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:斉",
+  "meaning_id": "setara, rapi",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:角",
+  "meaning_id": "tanduk, sudut",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:面",
+  "meaning_id": "wajah",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:彡",
+  "meaning_id": "bulu, hiasan",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:戸",
+  "meaning_id": "pintu",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:冊",
+  "meaning_id": "buku, berkas",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:殳",
+  "meaning_id": "senjata tongkat",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:示",
+  "meaning_id": "menunjukkan, altar",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:谷",
+  "meaning_id": "lembah",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:韋",
+  "meaning_id": "kulit samak",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:釆",
+  "meaning_id": "memisahkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:酉",
+  "meaning_id": "kendi sake",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:豆",
+  "meaning_id": "kacang",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:非",
+  "meaning_id": "bukan",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:黄",
+  "meaning_id": "kuning",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:井",
+  "meaning_id": "sumur",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:飛",
+  "meaning_id": "terbang",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:皮",
+  "meaning_id": "kulit",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:舛",
+  "meaning_id": "berlawanan",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:無",
+  "meaning_id": "tidak ada",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:亡",
+  "meaning_id": "hilang, mati",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:滴",
+  "meaning_id": "tetes",
+  "perlu_cek": true
+ },
+ {
+  "id": "component:舟",
+  "meaning_id": "perahu",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:犭",
+  "meaning_id": "binatang",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:彑",
+  "meaning_id": "kepala babi",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:皿",
+  "meaning_id": "piring",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:及",
+  "meaning_id": "mencapai",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:歯",
+  "meaning_id": "gigi",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:比",
+  "meaning_id": "membandingkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:髟",
+  "meaning_id": "rambut panjang",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:革",
+  "meaning_id": "kulit olahan",
+  "perlu_cek": false
+ },
+ {
+  "id": "component:禸",
+  "meaning_id": "jejak",
+  "perlu_cek": false
+ }
+]
