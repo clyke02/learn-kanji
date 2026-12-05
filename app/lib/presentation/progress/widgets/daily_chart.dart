@@ -7,8 +7,9 @@ import '../../../core/utils/date_format.dart';
 
 typedef DayCount = ({DateTime day, int reviews});
 
-/// Batang tinta jumlah penilaian per hari, 14 hari. Satu seri, jadi tanpa legenda; ketuk kolom
-/// untuk melihat angka harinya. Pembaca layar mendapat total dan rata-rata.
+/// Batang tinta jumlah penilaian per hari, 14 hari. Satu seri, jadi tanpa legenda; ketuk atau geser
+/// jari di atas grafik untuk melihat angka harinya (kolom sempit, jadi tidak perlu ketukan presisi).
+/// Pembaca layar mendapat total dan rata-rata.
 class DailyChart extends StatefulWidget {
   const DailyChart(this.days, {super.key});
 
@@ -42,18 +43,21 @@ class _DailyChartState extends State<DailyChart> {
         container: true,
         label: _summary,
         child: ExcludeSemantics(
-          child: LayoutBuilder(
-            builder: (context, box) => GestureDetector(
+          child: LayoutBuilder(builder: (context, box) {
+            void pick(double dx) => setState(
+                  () => _selected = (dx / (box.maxWidth / days.length)).floor().clamp(0, days.length - 1),
+                );
+            return GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTapDown: (t) => setState(
-                () => _selected = (t.localPosition.dx / (box.maxWidth / days.length)).floor().clamp(0, days.length - 1),
-              ),
+              onTapDown: (t) => pick(t.localPosition.dx),
+              onHorizontalDragStart: (d) => pick(d.localPosition.dx),
+              onHorizontalDragUpdate: (d) => pick(d.localPosition.dx),
               child: CustomPaint(
                 size: Size(box.maxWidth, _height),
                 painter: _BarsPainter(days, _selected, ink: context.kc.ink, line: context.kc.line),
               ),
-            ),
-          ),
+            );
+          }),
         ),
       ),
       const SizedBox(height: 4),

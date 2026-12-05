@@ -2,7 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kanji_app/data/db/database.dart';
 import 'package:kanji_app/data/repositories/drift_user_repository.dart';
 import 'package:kanji_app/domain/entities/entities.dart';
+import 'package:kanji_app/domain/services/srs.dart';
+import 'package:kanji_app/presentation/kanji_detail/kanji_detail_screen.dart';
 import 'package:kanji_app/presentation/session/session_screen.dart';
+import 'package:kanji_app/presentation/vocab_detail/vocab_detail_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/pump_app.dart';
@@ -23,7 +26,65 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   }
 
+  Future<void> setMode(WidgetTester tester, AppThemeMode mode) => tester.runAsync(() async {
+        final u = DriftUserRepository(db);
+        await u.saveSettings((await u.settings())
+          ..themeMode = mode
+          ..reminderMinutes = 19 * 60);
+      });
+
+  /// Gulir setiap daftar yang tampil sampai bawah supaya semua barisnya ikut dibangun.
+  Future<void> scrollToEnd(WidgetTester tester) async {
+    for (var i = 0; i < 4; i++) {
+      await tester.drag(find.byType(ListView).last, const Offset(0, -600), warnIfMissed: false);
+      await settle(tester);
+    }
+  }
+
   for (final mode in [AppThemeMode.light, AppThemeMode.dark]) {
+    testWidgets('detail kosakata, detail kanji, kamus, progres, pengingat muat di layar kecil (${mode.name})',
+        (tester) async {
+      smallPhone(tester);
+      await setMode(tester, mode);
+      await tester.runAsync(() async {
+        final srs = Srs(fuzz: false), u = DriftUserRepository(db);
+        for (var d = 0; d < 14; d++) {
+          final at = DateTime(2026, 11, 22 + d, 9);
+          final c = srs.newCard('kanji:休', at.toUtc());
+          await u.recordReview(srs.review(c, Grade.ingat, at).card, Grade.ingat, at: at, durationMs: 1, isFirst: true);
+        }
+      });
+      await pumpScreen(tester, db, const VocabDetailScreen('行っていらっしゃい|いっていらっしゃい'), clock: () => now);
+      await scrollToEnd(tester);
+      expect(find.text('Edit arti dan bacaan'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await pumpScreen(tester, db, const KanjiDetailScreen('休'), clock: () => now);
+      await scrollToEnd(tester);
+      expect(find.text('Contoh kosakata'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await pumpApp(tester, db, clock: () => now);
+      await tester.tap(find.text('辞'));
+      await settle(tester);
+      await tester.enterText(find.byType(TextField), '休');
+      await settle(tester);
+      expect(find.text('Kosakata'), findsOneWidget);
+      await scrollToEnd(tester);
+
+      await tester.tap(find.text('進'));
+      await settle(tester);
+      expect(find.text('Ulangan 14 hari terakhir'), findsOneWidget);
+      await scrollToEnd(tester);
+
+      await tester.tap(find.text('学'));
+      await settle(tester);
+      await tester.tap(find.text('Pengaturan'));
+      await settle(tester);
+      expect(find.text('19.00'), findsOneWidget);
+      expect(find.text('Matikan'), findsOneWidget);
+    });
+
     testWidgets('semua tab dan pengaturan muat di layar kecil (${mode.name})', (tester) async {
       smallPhone(tester);
       await tester.runAsync(() async {

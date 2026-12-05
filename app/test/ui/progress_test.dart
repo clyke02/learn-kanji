@@ -48,6 +48,12 @@ void main() {
     expect(find.text('22/11'), findsOneWidget);
     expect(find.text('5/12'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('4 ulangan dalam 14 hari terakhir')), findsOneWidget);
+    // Default hari ini; geser jari ke kiri sepanjang grafik memilih hari pertama tanpa perlu ketukan presisi.
+    expect(find.text('Sabtu, 5 Des: 3 ulangan'), findsOneWidget);
+    final chart = find.byType(CustomPaint).last;
+    await tester.dragFrom(tester.getCenter(chart), Offset(-tester.getSize(chart).width, 0));
+    await settle(tester);
+    expect(find.text('Minggu, 22 Nov: 0 ulangan'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Kosakata').first, 200,
         scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first);
     expect(find.text('0 diperkenalkan · 0 dikuasai · 510 total'), findsOneWidget);

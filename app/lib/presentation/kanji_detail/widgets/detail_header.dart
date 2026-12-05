@@ -15,11 +15,14 @@ class DetailHeader extends StatelessWidget {
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           GenkoBox(d.literal, size: 140),
           const SizedBox(width: 20),
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            GenkoBox(d.literal, size: 64, fontFamily: handFont),
-            const SizedBox(height: 6),
-            Text('Bentuk tulisan tangan', style: context.smallStyle),
-          ]),
+          // Flexible: di layar 320 dp dengan teks besar, keterangan turun baris, bukan meluap.
+          Flexible(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              GenkoBox(d.literal, size: 64, fontFamily: handFont),
+              const SizedBox(height: 6),
+              Text('Bentuk tulisan tangan', style: context.smallStyle),
+            ]),
+          ),
         ]),
         const SizedBox(height: 12),
         Text('N${d.level} · ${d.strokes} coretan', style: context.mutedStyle.copyWith(fontSize: 14)),
