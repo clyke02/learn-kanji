@@ -69,6 +69,11 @@ class ContentRepo {
     };
   }
 
+  Future<String> contentVersion() async {
+    final r = await db.customSelect("SELECT value FROM content.meta WHERE key = 'content_version'").getSingleOrNull();
+    return r?.read<String>('value') ?? '-';
+  }
+
   Future<Map<int, int>> levelTotals() async {
     final rows = await db.customSelect('SELECT level, COUNT(*) AS n FROM content.kanji GROUP BY level ORDER BY level DESC').get();
     return {for (final r in rows) r.read<int>('level'): r.read<int>('n')};

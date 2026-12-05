@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data/content_repo.dart';
@@ -58,10 +60,30 @@ final todayProvider = FutureProvider<TodayData>((ref) async {
   );
 });
 
+typedef ProgressData = ({Map<int, LevelProgress> levels, int reviewsToday});
+
+final progressProvider = FutureProvider<ProgressData>((ref) async {
+  final now = ref.watch(clockProvider)();
+  return (
+    levels: await ref.watch(contentRepoProvider).levelProgress(),
+    reviewsToday: await ref.watch(userRepoProvider).reviewsOn(now),
+  );
+});
+
+/// Lokasi data aplikasi dan cara membuka ulang DB (dipakai setelah restore). Diisi di `main`.
+class AppEnv {
+  const AppEnv({required this.dir, required this.restart});
+  final Directory dir;
+  final Future<void> Function() restart;
+}
+
+final appEnvProvider = Provider<AppEnv>((ref) => throw UnimplementedError('appEnvProvider belum diisi'));
+
 /// Muat ulang semua data turunan setelah progres berubah.
 void refreshAll(WidgetRef ref) {
   ref.invalidate(settingsProvider);
   ref.invalidate(todayProvider);
+  ref.invalidate(progressProvider);
 }
 
 typedef DetailData = ({KanjiDetail? detail, bool queued});

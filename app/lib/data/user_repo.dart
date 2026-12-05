@@ -178,6 +178,17 @@ class UserRepo {
     return [for (final r in rows) r.read<String>('literal')];
   }
 
+  /// Jumlah penilaian yang dicatat pada hari lokal itu.
+  Future<int> reviewsOn(DateTime localDay) async {
+    final n = db.reviewLogs.id.count();
+    return (db.selectOnly(db.reviewLogs)
+          ..addColumns([n])
+          ..where(db.reviewLogs.reviewedAt.isBiggerOrEqualValue(startOfDay(localDay)) &
+              db.reviewLogs.reviewedAt.isSmallerThanValue(startOfNextDay(localDay))))
+        .map((r) => r.read(n)!)
+        .getSingle();
+  }
+
   /// Waktu pertama kali tiap pelajaran tertunda dilihat.
   Future<Map<String, DateTime>> pendingSeenAt() async {
     final rows = await db.select(db.pendingLessons).get();

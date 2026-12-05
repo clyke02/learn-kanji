@@ -28,7 +28,13 @@ Future<void> start() async {
     );
     final db = AppDatabase(openExecutor(userDb: File('${dir.path}/user.db'), contentDb: content));
     await db.customSelect('SELECT 1 FROM content.kanji LIMIT 1').get();
-    runApp(ProviderScope(overrides: [databaseProvider.overrideWithValue(db)], child: const KanjiApp()));
+    runApp(ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        appEnvProvider.overrideWithValue(AppEnv(dir: dir, restart: start)),
+      ],
+      child: const KanjiApp(),
+    ));
   } catch (_) {
     runApp(MaterialApp(
       theme: buildTheme(Brightness.light),

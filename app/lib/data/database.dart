@@ -81,8 +81,10 @@ class SettingsTable extends Table {
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
+  static const currentSchemaVersion = 1;
+
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => currentSchemaVersion;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(onCreate: (m) => m.createAll());
