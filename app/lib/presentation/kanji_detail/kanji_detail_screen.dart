@@ -5,13 +5,15 @@ import '../../core/theme/theme.dart';
 import '../../core/widgets/async_state_view.dart';
 import '../../core/widgets/controller_scope.dart';
 import '../../core/widgets/state_views.dart';
+import '../../core/utils/navigation.dart';
+import '../shared/widgets/edit_meaning_dialog.dart';
 import '../shared/widgets/kanji_answer.dart';
+import '../vocab_detail/vocab_detail_screen.dart';
 import 'kanji_detail_controller.dart';
 import 'widgets/detail_header.dart';
-import 'widgets/edit_kanji_dialog.dart';
+import 'widgets/example_vocab.dart';
 import 'widgets/other_readings_tile.dart';
 import 'widgets/similar_kanji.dart';
-import '../../core/utils/navigation.dart';
 
 class KanjiDetailScreen extends StatelessWidget {
   const KanjiDetailScreen(this.literal, {super.key});
@@ -42,7 +44,7 @@ class _DetailBody extends StatelessWidget {
   final DetailData x;
 
   Future<void> _edit(BuildContext context) async {
-    final r = await EditKanjiDialog.show(context, meaning: x.detail!.meaning, reading: c.shownReadings);
+    final r = await EditMeaningDialog.show(context, meaning: x.detail!.meaning, reading: c.shownReadings);
     if (r != null) await c.applyEdit(r);
   }
 
@@ -90,6 +92,10 @@ class _DetailBody extends StatelessWidget {
             )
           else
             FilledButton(onPressed: c.enqueue, child: const Text('Tambahkan ke hafalan')),
+        ],
+        if (x.examples.isNotEmpty) ...[
+          const SizedBox(height: 32),
+          ExampleVocab(x.examples, onOpen: (e) => context.push<void>(VocabDetailScreen(e.id))),
         ],
       ],
     );

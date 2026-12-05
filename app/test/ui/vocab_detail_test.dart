@@ -1,0 +1,74 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kanji_app/data/db/database.dart';
+import 'package:kanji_app/presentation/kanji_detail/kanji_detail_screen.dart';
+import 'package:kanji_app/presentation/vocab_detail/vocab_detail_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../support/pump_app.dart';
+import '../support/test_db.dart';
+
+void main() {
+  late AppDatabase db;
+  Finder list() => find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
+  final now = DateTime(2026, 12, 5, 10);
+  setUp(() async => db = await openTestDb());
+  tearDown(() async => db.close());
+
+  testWidgets('detail 休む: bacaan やすむ, arti, kanji 休, status belum dipelajari', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpScreen(tester, db, const VocabDetailScreen('休む|やすむ'), clock: () => now);
+    expect(find.textContaining('やすむ'), findsWidgets);
+    expect(find.textContaining('yasumu'), findsOneWidget);
+    expect(find.text('beristirahat, libur, absen'), findsOneWidget);
+    expect(find.text('N5'), findsOneWidget);
+    expect(find.text('Baca: belum dipelajari'), findsOneWidget);
+    expect(find.text('Tulis: belum dipelajari'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(RegExp('^Kanji 休')));
+    await settle(tester);
+    await tester.scrollUntilVisible(find.text('Tambahkan ke hafalan'), 200, scrollable: list());
+    expect(find.text('Tambahkan ke hafalan'), findsOneWidget, reason: 'detail kanji 休 terbuka');
+    semantics.dispose();
+  });
+
+  testWidgets('edit arti kosakata: tersimpan, tanda diedit, Kembalikan menghapus', (tester) async {
+    await pumpScreen(tester, db, const VocabDetailScreen('休む|やすむ'), clock: () => now);
+    await tester.tap(find.text('Edit arti dan bacaan'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField).first, 'rehat');
+    await tester.tap(find.text('Simpan'));
+    await settle(tester);
+    expect(find.text('rehat'), findsOneWidget);
+    expect(find.text('diedit'), findsOneWidget);
+    await tester.tap(find.text('Edit arti dan bacaan'));
+    await settle(tester);
+    await tester.tap(find.text('Kembalikan asli'));
+    await settle(tester);
+    expect(find.text('beristirahat, libur, absen'), findsOneWidget);
+    expect(find.text('diedit'), findsNothing);
+  });
+
+  testWidgets('kata di luar jalur belajar diberi label dan tanpa status kartu', (tester) async {
+    await pumpScreen(tester, db, const VocabDetailScreen('暑い|あつい'), clock: () => now);
+    expect(find.text('di luar jalur belajar'), findsOneWidget);
+    expect(find.text('Kata ini hanya ada di kamus, tidak masuk jalur belajar.'), findsOneWidget);
+    expect(find.textContaining('Baca:'), findsNothing);
+  });
+
+  testWidgets('ID kata tidak dikenal: pesan tidak ditemukan', (tester) async {
+    await pumpScreen(tester, db, const VocabDetailScreen('運転|うんてんする'), clock: () => now);
+    expect(find.text('Kata ini tidak ada di data aplikasi.'), findsOneWidget);
+  });
+
+  testWidgets('detail kanji 休 menampilkan tiga contoh dan membuka detail kosakata', (tester) async {
+    await pumpScreen(tester, db, const KanjiDetailScreen('休'), clock: () => now);
+    await tester.scrollUntilVisible(find.text('休む'), 200, scrollable: list());
+    for (final w in ['休み', '休む', '夏休み']) {
+      expect(find.text(w), findsOneWidget, reason: w);
+    }
+    await tester.ensureVisible(find.text('休む'));
+    await settle(tester);
+    await tester.tap(find.text('休む'));
+    await settle(tester);
+    expect(find.text('Baca: belum dipelajari'), findsOneWidget);
+  });
+}

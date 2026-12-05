@@ -7,12 +7,10 @@ import '../../core/utils/data_changes.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/repositories/content_repository.dart';
 import '../../domain/repositories/user_repository.dart';
-import '../../domain/services/srs.dart';
+import '../shared/card_status.dart';
+import '../shared/widgets/edit_meaning_dialog.dart';
 
-typedef DetailData = ({KanjiDetail? detail, bool queued, bool romaji});
-
-/// Hasil dialog edit arti dan bacaan.
-typedef EditResult = ({bool reset, String meaning, String reading});
+typedef DetailData = ({KanjiDetail? detail, List<VocabEntry> examples, bool queued, bool romaji});
 
 class KanjiDetailController extends GetxController with AsyncLoader {
   KanjiDetailController(this.literal);
@@ -55,6 +53,7 @@ class KanjiDetailController extends GetxController with AsyncLoader {
         }
         return (
           detail: d,
+          examples: d == null ? const <VocabEntry>[] : await _content.examples(literal, user: _user),
           queued: (await _user.priorityQueue()).contains(literal),
           romaji: (await _user.settings()).romaji,
         );
@@ -96,11 +95,5 @@ class KanjiDetailController extends GetxController with AsyncLoader {
     await load();
   }
 
-  String statusText(KanjiDetail d) {
-    final card = d.card;
-    if (card == null) return 'Belum dipelajari';
-    if (Srs.isMastered(card)) return 'Dikuasai';
-    final left = card.card.due.difference(_clock.now().toUtc());
-    return left <= Duration.zero ? 'Sedang dipelajari · jatuh tempo' : 'Sedang dipelajari · berikutnya ${formatInterval(left)}';
-  }
+  String statusText(KanjiDetail d) => capitalize(cardStatusText(d.card, _clock.now()));
 }

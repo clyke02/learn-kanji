@@ -12,12 +12,17 @@ void main() {
   setUp(() async => db = await openTestDb());
   tearDown(() async => db.close());
 
+  Finder detailList() => find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
+
   Future<void> tapScrolled(WidgetTester tester, String text) async {
-    final list = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
-    await tester.scrollUntilVisible(find.text(text), 200, scrollable: list);
+    await tester.scrollUntilVisible(find.text(text), 200, scrollable: detailList());
     await tester.tap(find.text(text));
     await settle(tester);
   }
+
+  /// Gulir kembali ke atas sampai [text] terlihat (arti ada di bagian atas detail).
+  Future<void> showScrolled(WidgetTester tester, String text) =>
+      tester.scrollUntilVisible(find.text(text), -200, scrollable: detailList());
 
   Future<void> openKyu(WidgetTester tester) async {
     await pumpScreen(tester, db, const DictionaryScreen());
@@ -45,11 +50,13 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, 'Arti'), 'rehat');
     await tester.tap(find.text('Simpan'));
     await settle(tester);
+    await showScrolled(tester, 'rehat');
     expect(find.text('rehat'), findsOneWidget);
     expect(find.text('diedit'), findsOneWidget);
     await tapScrolled(tester, 'Edit arti dan bacaan');
     await tester.tap(find.text('Kembalikan asli'));
     await settle(tester);
+    await showScrolled(tester, 'istirahat, libur');
     expect(find.text('istirahat, libur'), findsOneWidget);
     expect(find.text('diedit'), findsNothing);
   });
