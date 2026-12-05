@@ -45,3 +45,9 @@ def test_parse_vocab_strips_suru_from_noun_reading(tmp_path):
     v = {x.id: x for x in parse_vocab({4: tmp_path / "n4.csv", 3: tmp_path / "n3.csv"})}
     assert set(v) == {"運転|うんてん", "愛する|あいする"}
     assert v["運転|うんてん"].level == 4
+
+
+def test_parse_vocab_keeps_suru_reading_of_okurigana_verb(tmp_path):
+    header = "expression,reading,meaning,tags,guid\n"
+    (tmp_path / "n2.csv").write_text(header + "擦る,こする,to rub,JLPT,a\n", encoding="utf-8")
+    assert [x.id for x in parse_vocab({2: tmp_path / "n2.csv"})] == ["擦る|こする"]
