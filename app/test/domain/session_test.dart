@@ -1,19 +1,19 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kanji_app/data/content_repo.dart';
-import 'package:kanji_app/data/database.dart';
-import 'package:kanji_app/data/user_repo.dart';
-import 'package:kanji_app/domain/models.dart';
-import 'package:kanji_app/domain/session.dart';
-import 'package:kanji_app/domain/srs.dart';
+import 'package:kanji_app/data/repositories/drift_content_repository.dart';
+import 'package:kanji_app/data/db/database.dart';
+import 'package:kanji_app/data/repositories/drift_user_repository.dart';
+import 'package:kanji_app/domain/entities/entities.dart';
+import 'package:kanji_app/domain/services/session_engine.dart';
+import 'package:kanji_app/domain/services/srs.dart';
 
 import '../support/test_db.dart';
 
 void main() {
   late AppDatabase db;
-  late UserRepo user;
-  late ContentRepo content;
+  late DriftUserRepository user;
+  late DriftContentRepository content;
   var now = DateTime(2026, 12, 5, 10);
   final srs = Srs(fuzz: false);
 
@@ -30,8 +30,8 @@ void main() {
 
   setUp(() async {
     db = await openTestDb();
-    user = UserRepo(db);
-    content = ContentRepo(db);
+    user = DriftUserRepository(db);
+    content = DriftContentRepository(db);
     now = DateTime(2026, 12, 5, 10);
   });
   tearDown(() => db.close());

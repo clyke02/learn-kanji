@@ -1,0 +1,53 @@
+import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/state/async_state.dart';
+import '../../core/utils/data_changes.dart';
+import '../../domain/entities/entities.dart';
+import '../../domain/repositories/content_repository.dart';
+import '../../domain/repositories/user_repository.dart';
+
+class DictionaryController extends GetxController {
+  final UserRepository _user = Get.find();
+  final ContentRepository _content = Get.find();
+  final DataChanges _changes = Get.find();
+
+  final input = TextEditingController();
+  final query = ''.obs;
+
+  /// Null selama belum ada yang diketik.
+  final results = Rxn<AsyncState<List<KanjiDetail>>>();
+
+  @override
+  void onInit() {
+    super.onInit();
+    debounce(query, (_) => search(), time: const Duration(milliseconds: 200));
+    // Status dan arti bisa berubah di detail atau sesi; segarkan hasil yang sedang tampil.
+    ever(_changes.version, (_) {
+      if (query.value.trim().isNotEmpty) search();
+    });
+  }
+
+  @override
+  void onClose() {
+    input.dispose();
+    super.onClose();
+  }
+
+  void onChanged(String text) => query.value = text;
+
+  Future<void> search() async {
+    final q = query.value.trim();
+    if (q.isEmpty) {
+      results.value = null;
+      return;
+    }
+    results.value ??= const AsyncLoading();
+    try {
+      final found = await _content.search(q, user: _user);
+      if (q == query.value.trim()) results.value = AsyncData(found);
+    } catch (e) {
+      results.value = AsyncFailure(e);
+    }
+  }
+}

@@ -1,20 +1,23 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kanji_app/app.dart';
-import 'package:kanji_app/data/database.dart';
-import 'package:kanji_app/providers.dart';
-import 'package:kanji_app/ui/theme.dart';
+import 'package:get/get.dart';
+import 'package:kanji_app/app/dependencies.dart';
+import 'package:kanji_app/app/kanji_app.dart';
+import 'package:kanji_app/core/theme/theme.dart';
+import 'package:kanji_app/core/utils/clock.dart';
+import 'package:kanji_app/data/db/database.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Pasang aplikasi penuh dengan DB test dan jam tetap.
+/// Daftarkan dependensi GetX dengan DB test dan jam tetap; dibersihkan otomatis setelah test.
+void registerTestDependencies(AppDatabase db, {DateTime Function()? clock}) {
+  Get.reset();
+  registerDependencies(db: db, clock: Clock(clock));
+  addTearDown(Get.reset);
+}
+
+/// Pasang aplikasi penuh.
 Future<void> pumpApp(WidgetTester tester, AppDatabase db, {DateTime Function()? clock}) async {
-  await tester.pumpWidget(ProviderScope(
-    overrides: [
-      databaseProvider.overrideWithValue(db),
-      if (clock != null) clockProvider.overrideWithValue(clock),
-    ],
-    child: const KanjiApp(),
-  ));
+  registerTestDependencies(db, clock: clock);
+  await tester.pumpWidget(KanjiApp(key: UniqueKey()));
   await settle(tester);
 }
 
@@ -26,22 +29,17 @@ Future<void> settle(WidgetTester tester) async {
   }
 }
 
-/// Pasang satu layar di dalam MaterialApp bertema, dengan DB test.
+/// Pasang satu layar (dibuka dari layar "buka") di dalam MaterialApp bertema.
 Future<void> pumpScreen(WidgetTester tester, AppDatabase db, Widget screen, {DateTime Function()? clock}) async {
-  await tester.pumpWidget(ProviderScope(
-    overrides: [
-      databaseProvider.overrideWithValue(db),
-      if (clock != null) clockProvider.overrideWithValue(clock),
-    ],
-    child: MaterialApp(
-      theme: buildTheme(Brightness.light),
-      home: Builder(
-        builder: (context) => Scaffold(
-          body: Center(
-            child: TextButton(
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen)),
-              child: const Text('buka'),
-            ),
+  registerTestDependencies(db, clock: clock);
+  await tester.pumpWidget(MaterialApp(
+    theme: buildTheme(Brightness.light),
+    home: Builder(
+      builder: (context) => Scaffold(
+        body: Center(
+          child: TextButton(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen)),
+            child: const Text('buka'),
           ),
         ),
       ),

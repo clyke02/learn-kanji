@@ -1,20 +1,20 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kanji_app/data/content_repo.dart';
-import 'package:kanji_app/data/database.dart';
-import 'package:kanji_app/data/user_repo.dart';
-import 'package:kanji_app/domain/models.dart';
-import 'package:kanji_app/domain/search_query.dart';
+import 'package:kanji_app/data/repositories/drift_content_repository.dart';
+import 'package:kanji_app/data/db/database.dart';
+import 'package:kanji_app/data/repositories/drift_user_repository.dart';
+import 'package:kanji_app/domain/entities/entities.dart';
+import 'package:kanji_app/domain/services/search_query.dart';
 
 import '../support/test_db.dart';
 
 void main() {
   late AppDatabase db;
-  late ContentRepo repo;
-  late UserRepo u;
+  late DriftContentRepository repo;
+  late DriftUserRepository u;
   setUp(() async {
     db = await openTestDb();
-    repo = ContentRepo(db);
-    u = UserRepo(db);
+    repo = DriftContentRepository(db);
+    u = DriftUserRepository(db);
   });
   tearDown(() => db.close());
 

@@ -1,9 +1,8 @@
-import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fsrs/fsrs.dart' as fsrs;
-import 'package:kanji_app/data/database.dart';
-import 'package:kanji_app/data/user_repo.dart';
-import 'package:kanji_app/domain/models.dart';
+import 'package:kanji_app/data/db/database.dart';
+import 'package:kanji_app/data/repositories/drift_user_repository.dart';
+import 'package:kanji_app/domain/entities/entities.dart';
 
 import '../support/test_db.dart';
 
@@ -16,10 +15,10 @@ CardState cs(String id, {fsrs.State state = fsrs.State.review, required DateTime
 
 void main() {
   late AppDatabase db;
-  late UserRepo repo;
+  late DriftUserRepository repo;
   setUp(() async {
     db = await openTestDb();
-    repo = UserRepo(db);
+    repo = DriftUserRepository(db);
   });
   tearDown(() => db.close());
 
@@ -78,15 +77,15 @@ void main() {
 
   test('settings default lalu tersimpan', () async {
     final s = await repo.settings();
-    expect((s.newPerDay, s.romaji, s.brakeLimit, s.themeMode, s.lastBackupAt), (15, true, 200, ThemeMode.system, null));
+    expect((s.newPerDay, s.romaji, s.brakeLimit, s.themeMode, s.lastBackupAt), (15, true, 200, AppThemeMode.system, null));
     await repo.saveSettings(s
       ..newPerDay = 10
       ..romaji = false
       ..brakeLimit = 0
-      ..themeMode = ThemeMode.dark
+      ..themeMode = AppThemeMode.dark
       ..lastBackupAt = DateTime(2026, 12, 5, 10));
     final t = await repo.settings();
-    expect((t.newPerDay, t.romaji, t.brakeLimit, t.themeMode, t.lastBackupAt), (10, false, 0, ThemeMode.dark, DateTime(2026, 12, 5, 10)));
+    expect((t.newPerDay, t.romaji, t.brakeLimit, t.themeMode, t.lastBackupAt), (10, false, 0, AppThemeMode.dark, DateTime(2026, 12, 5, 10)));
   });
 
   test('avgDurations null kalau log < 50, lalu rata-rata nyata', () async {

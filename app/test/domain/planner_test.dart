@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kanji_app/data/content_repo.dart';
-import 'package:kanji_app/data/user_repo.dart';
-import 'package:kanji_app/domain/models.dart';
-import 'package:kanji_app/domain/planner.dart';
-import 'package:kanji_app/domain/srs.dart';
+import 'package:kanji_app/data/repositories/drift_content_repository.dart';
+import 'package:kanji_app/data/repositories/drift_user_repository.dart';
+import 'package:kanji_app/domain/entities/entities.dart';
+import 'package:kanji_app/domain/services/planner.dart';
+import 'package:kanji_app/domain/services/srs.dart';
 
 import '../support/test_db.dart';
 
@@ -28,9 +28,9 @@ void main() {
         const Duration(seconds: 120));
   });
 
-  group('ContentRepo', () {
+  group('DriftContentRepository', () {
     test('kanji baru: pending, lalu prioritas, lalu urutan belajar; mulai dari 日', () async {
-      final r = ContentRepo(await openTestDb());
+      final r = DriftContentRepository(await openTestDb());
       expect(await r.nextNewKanji(3, priority: [], pending: []), ['日', '一', '国']);
       expect(await r.nextNewKanji(3, priority: ['休'], pending: ['木']), ['木', '休', '日']);
       await r.db.close();
@@ -38,7 +38,7 @@ void main() {
 
     test('kanji yang sudah punya kartu, duplikat, dan kanji di luar content dilewati', () async {
       final db = await openTestDb();
-      final r = ContentRepo(db), u = UserRepo(db);
+      final r = DriftContentRepository(db), u = DriftUserRepository(db);
       final card = Srs(fuzz: false).newCard('kanji:日', DateTime.utc(2026, 12, 5));
       await u.recordReview(card, Grade.ingat, at: DateTime(2026, 12, 5), durationMs: 1, isFirst: true);
       expect(await r.nextNewKanji(3, priority: ['鬱', '一', '日'], pending: ['一']), ['一', '国', '人']);
@@ -47,7 +47,7 @@ void main() {
     });
 
     test('total per level', () async {
-      final r = ContentRepo(await openTestDb());
+      final r = DriftContentRepository(await openTestDb());
       expect(await r.levelTotals(), {5: 79, 4: 166, 3: 367, 2: 367});
       await r.db.close();
     });

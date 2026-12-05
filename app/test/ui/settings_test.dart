@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kanji_app/data/database.dart';
-import 'package:kanji_app/data/user_repo.dart';
-import 'package:kanji_app/domain/models.dart';
-import 'package:kanji_app/domain/srs.dart';
+import 'package:kanji_app/data/db/database.dart';
+import 'package:kanji_app/data/repositories/drift_user_repository.dart';
+import 'package:kanji_app/domain/entities/entities.dart';
+import 'package:kanji_app/domain/services/srs.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/pump_app.dart';
@@ -24,7 +24,7 @@ void main() {
       await settle(tester);
     }
     expect(find.text('10'), findsOneWidget);
-    expect((await tester.runAsync(() => UserRepo(db).settings()))!.newPerDay, 10);
+    expect((await tester.runAsync(() => DriftUserRepository(db).settings()))!.newPerDay, 10);
     await tester.pageBack();
     await settle(tester);
     expect(find.textContaining('+ 10 kanji baru'), findsOneWidget);
@@ -42,8 +42,8 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Mati').last);
     await settle(tester);
-    final s = (await tester.runAsync(() => UserRepo(db).settings()))!;
-    expect((s.romaji, s.themeMode, s.brakeLimit), (false, ThemeMode.dark, 0));
+    final s = (await tester.runAsync(() => DriftUserRepository(db).settings()))!;
+    expect((s.romaji, s.themeMode, s.brakeLimit), (false, AppThemeMode.dark, 0));
   });
 
   testWidgets('Progres: kosong lalu terisi', (tester) async {
@@ -53,7 +53,7 @@ void main() {
     expect(find.text('Belum ada kanji yang dipelajari.'), findsOneWidget);
 
     await tester.runAsync(() async {
-      final srs = Srs(fuzz: false), u = UserRepo(db);
+      final srs = Srs(fuzz: false), u = DriftUserRepository(db);
       final c = srs.newCard('kanji:日', now.toUtc());
       await u.recordReview(srs.review(c, Grade.ingat, now).card, Grade.ingat, at: now, durationMs: 1, isFirst: true);
     });

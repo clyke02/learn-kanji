@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kanji_app/data/content_installer.dart';
+import 'package:kanji_app/data/db/content_installer.dart';
 
 import '../support/test_db.dart';
 

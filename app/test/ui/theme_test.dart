@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kanji_app/ui/theme.dart';
+import 'package:kanji_app/core/theme/theme.dart';
 
 void main() {
   test('semua pasangan teks lolos WCAG AA di terang dan gelap', () {

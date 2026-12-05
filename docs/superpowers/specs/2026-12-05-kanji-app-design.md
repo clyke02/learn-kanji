@@ -56,7 +56,7 @@ Penanda: **[Rizky]** = diputuskan Rizky. **[Claude]** = keputusan Claude, boleh 
 | B | JSON di assets + Hive | Cepat mulai, tapi kamus tidak punya pencarian teks cepat, dan konten serta editan pengguna mudah tercampur | Ditolak |
 | C | Backend online (Firebase/Supabase) | Sinkron antar-HP, tapi butuh internet dan berlebihan untuk satu pengguna | Ditolak |
 
-SRS: **FSRS** dipilih, bukan SM-2, karena jumlah ulangan lebih sedikit untuk tingkat ingatan yang sama. State management: **Riverpod**. (Pendekatan A + FSRS + Riverpod adalah rekomendasi Claude yang diterima Rizky.)
+SRS: **FSRS** dipilih, bukan SM-2, karena jumlah ulangan lebih sedikit untuk tingkat ingatan yang sama. State management: **GetX** (controller + `Rx`/`Obx`, DI lewat `Get.put`/`Get.find`), dengan struktur clean architecture (`core` / `domain` / `data` / `presentation`). Awalnya Riverpod; diganti atas permintaan Rizky pada 2026-12-05. Navigasi tetap memakai `Navigator` karena `GetMaterialApp` belum cocok dengan `material_ui` di Flutter 3.50.
 
 ### 4.2 Terjemahan ke Indonesia
 

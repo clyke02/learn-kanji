@@ -1,0 +1,41 @@
+import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme/theme.dart';
+import '../dictionary/dictionary_screen.dart';
+import '../home/home_screen.dart';
+import '../progress/progress_screen.dart';
+import 'shell_controller.dart';
+
+/// Tiga tab: 学 Belajar, 辞 Kamus, 進 Progres.
+class Shell extends GetView<ShellController> {
+  const Shell({super.key});
+
+  @override
+  Widget build(BuildContext context) => Obx(() => Scaffold(
+        body: IndexedStack(
+          index: controller.index.value,
+          children: const [HomeScreen(), DictionaryScreen(), ProgressScreen()],
+        ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: controller.index.value,
+          onDestinationSelected: controller.select,
+          destinations: const [
+            NavigationDestination(icon: _TabGlyph('学'), label: 'Belajar'),
+            NavigationDestination(icon: _TabGlyph('辞'), label: 'Kamus'),
+            NavigationDestination(icon: _TabGlyph('進'), label: 'Progres'),
+          ],
+        ),
+      ));
+}
+
+/// Ikon tab berupa kanji; labelnya sudah dibacakan oleh NavigationDestination.
+class _TabGlyph extends StatelessWidget {
+  const _TabGlyph(this.char);
+
+  final String char;
+
+  @override
+  Widget build(BuildContext context) =>
+      ExcludeSemantics(child: Text(char, style: context.kanjiStyle(22, color: IconTheme.of(context).color)));
+}

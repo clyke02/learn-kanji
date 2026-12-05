@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kanji_app/data/database.dart';
-import 'package:kanji_app/data/user_repo.dart';
-import 'package:kanji_app/domain/models.dart';
-import 'package:kanji_app/domain/srs.dart';
-import 'package:kanji_app/ui/home_screen.dart';
+import 'package:kanji_app/data/db/database.dart';
+import 'package:kanji_app/data/repositories/drift_user_repository.dart';
+import 'package:kanji_app/domain/entities/entities.dart';
+import 'package:kanji_app/domain/services/srs.dart';
+import 'package:kanji_app/core/utils/date_format.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/pump_app.dart';
@@ -34,7 +34,7 @@ void main() {
 
   testWidgets('kuota habis: Belajar lagi besok nonaktif, Tambah 5 kanji ada', (tester) async {
     await tester.runAsync(() async {
-      final u = UserRepo(db), srs = Srs(fuzz: false);
+      final u = DriftUserRepository(db), srs = Srs(fuzz: false);
       for (final l in '日一国人年大十二中長出三時行見月後前生五'.split('').take(15)) {
         final c = srs.newCard(CardState.idFor(l), now.toUtc());
         await u.recordReview(srs.review(c, Grade.ingat, now).card, Grade.ingat, at: now, durationMs: 1, isFirst: true);
@@ -50,7 +50,7 @@ void main() {
 
   testWidgets('pengingat backup muncul setelah 14 hari', (tester) async {
     await tester.runAsync(() async {
-      final u = UserRepo(db), srs = Srs(fuzz: false);
+      final u = DriftUserRepository(db), srs = Srs(fuzz: false);
       final old = DateTime(2026, 11, 1, 9);
       final c = srs.newCard('kanji:日', old.toUtc());
       await u.recordReview(srs.review(c, Grade.mudah, old).card, Grade.mudah, at: old, durationMs: 1, isFirst: true);

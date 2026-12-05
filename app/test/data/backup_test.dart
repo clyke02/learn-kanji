@@ -2,11 +2,11 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kanji_app/data/backup.dart';
-import 'package:kanji_app/data/database.dart';
-import 'package:kanji_app/data/user_repo.dart';
-import 'package:kanji_app/domain/models.dart';
-import 'package:kanji_app/domain/srs.dart';
+import 'package:kanji_app/data/backup/backup.dart';
+import 'package:kanji_app/data/db/database.dart';
+import 'package:kanji_app/data/repositories/drift_user_repository.dart';
+import 'package:kanji_app/domain/entities/entities.dart';
+import 'package:kanji_app/domain/services/srs.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 void main() {
@@ -25,7 +25,7 @@ void main() {
   Future<void> addCard(AppDatabase db, String literal) async {
     final srs = Srs(fuzz: false);
     final c = srs.newCard(CardState.idFor(literal), now.toUtc());
-    await UserRepo(db).recordReview(srs.review(c, Grade.ingat, now).card, Grade.ingat, at: now, durationMs: 1, isFirst: true);
+    await DriftUserRepository(db).recordReview(srs.review(c, Grade.ingat, now).card, Grade.ingat, at: now, durationMs: 1, isFirst: true);
   }
 
   test('ekspor, validasi, lalu pulihkan memulihkan kartu', () async {
@@ -41,7 +41,7 @@ void main() {
     await addCard(phoneB, '日');
     await restoreBackup(backup, userDb: userB, closeDb: phoneB.close, now: now);
     phoneB = open(userB);
-    final repo = UserRepo(phoneB);
+    final repo = DriftUserRepository(phoneB);
     expect(await repo.card('kanji:休'), isNotNull);
     expect(await repo.card('kanji:日'), isNull);
     expect(dir.listSync().map((f) => f.uri.pathSegments.last), contains(startsWith('b.db.sebelum-restore-')));

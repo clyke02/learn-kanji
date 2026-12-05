@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kanji_app/data/database.dart';
-import 'package:kanji_app/data/user_repo.dart';
-import 'package:kanji_app/domain/models.dart';
-import 'package:kanji_app/ui/session_screen.dart';
+import 'package:kanji_app/data/db/database.dart';
+import 'package:kanji_app/data/repositories/drift_user_repository.dart';
+import 'package:kanji_app/domain/entities/entities.dart';
+import 'package:kanji_app/presentation/session/session_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/pump_app.dart';
@@ -10,11 +10,11 @@ import '../support/test_db.dart';
 
 void main() {
   late AppDatabase db;
-  late UserRepo user;
+  late DriftUserRepository user;
   final now = DateTime(2026, 12, 5, 10);
   setUp(() async {
     db = await openTestDb();
-    user = UserRepo(db);
+    user = DriftUserRepository(db);
   });
   tearDown(() async => db.close());
 

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fsrs/fsrs.dart' as fsrs;
-import 'package:kanji_app/domain/models.dart';
-import 'package:kanji_app/domain/srs.dart';
+import 'package:kanji_app/domain/entities/entities.dart';
+import 'package:kanji_app/domain/services/srs.dart';
 
 void main() {
   final t0 = DateTime.utc(2026, 12, 5, 7);

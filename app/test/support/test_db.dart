@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:drift/native.dart';
-import 'package:kanji_app/data/database.dart';
+import 'package:kanji_app/data/db/database.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 /// `content.db` asli (dari assets) disalin ke folder temp; `user.db` di memori.

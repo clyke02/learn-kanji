@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kanji_app/data/database.dart';
-import 'package:kanji_app/data/user_repo.dart';
-import 'package:kanji_app/ui/dictionary_screen.dart';
+import 'package:kanji_app/data/db/database.dart';
+import 'package:kanji_app/data/repositories/drift_user_repository.dart';
+import 'package:kanji_app/presentation/dictionary/dictionary_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/pump_app.dart';
@@ -58,7 +58,7 @@ void main() {
     await openKyu(tester);
     await tapScrolled(tester, 'Tambahkan ke hafalan');
     expect(find.text('Ada di antrean hafalan'), findsOneWidget);
-    expect(await tester.runAsync(() => UserRepo(db).priorityQueue()), ['休']);
+    expect(await tester.runAsync(() => DriftUserRepository(db).priorityQueue()), ['休']);
   });
 
   testWidgets('mnemonik tersimpan saat keluar dari detail', (tester) async {
@@ -69,6 +69,6 @@ void main() {
     await tester.enterText(field, 'orang bersandar di pohon');
     await tester.pageBack();
     await settle(tester);
-    expect((await tester.runAsync(() => UserRepo(db).note('休')))!.mnemonic, 'orang bersandar di pohon');
+    expect((await tester.runAsync(() => DriftUserRepository(db).note('休')))!.mnemonic, 'orang bersandar di pohon');
   });
 }
