@@ -54,9 +54,9 @@ class DictionaryController extends GetxController {
     }
     results.value ??= const AsyncLoading();
     try {
-      final kanji = _content.search(q, user: _user);
-      final vocab = _content.searchVocab(q, user: _user);
-      final found = DictionaryResults(kanji: await kanji, vocab: await vocab);
+      // Ditunggu bersama: kalau keduanya gagal, galat kedua tidak lolos sebagai galat async tak tertangani.
+      final (kanji, vocab) = await (_content.search(q, user: _user), _content.searchVocab(q, user: _user)).wait;
+      final found = DictionaryResults(kanji: kanji, vocab: vocab);
       if (q == query.value.trim()) results.value = AsyncData(found);
     } catch (e) {
       results.value = AsyncFailure(e);
