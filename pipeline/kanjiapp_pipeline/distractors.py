@@ -26,32 +26,43 @@ def _ok(m: str) -> bool:
     return all(m[i + 1] in SOKUON_NEXT for i, ch in enumerate(m[:-1]) if ch == "っ")
 
 
-def reading_mutations(h: str) -> list[str]:
-    """Mutasi bunyi satu langkah: dakuten, sokuon, vokal panjang, yōon (urut posisi, lalu jenis)."""
-    out: list[str] = []
+def reading_mutations(h: str, sokuon_insert: bool = True) -> list[str]:
+    """Mutasi bunyi satu langkah. Urut jenis (vokal panjang dibuang, sokuon, dakuten, yōon, vokal panjang
+    disisipkan), lalu posisi: kesalahan yang paling mirip soal JLPT didahulukan.
+
+    `sokuon_insert=False` untuk kata ber-okurigana: っ yang disisipkan di kata kun terdengar mustahil."""
+    removal, sokuon, voice, yoon, insert = [], [], [], [], []
     for i, ch in enumerate(h):
-        cands = [h[:i] + v + h[i + 1:] for v in _VOICE.get(ch, "")]
+        voice += [h[:i] + v + h[i + 1:] for v in _VOICE.get(ch, "")]
+        last = i == len(h) - 1
         if ch == "っ":
-            cands.append(h[:i] + h[i + 1:])
-        elif i > 0 and ch in SOKUON_NEXT and h[i - 1] not in "っん":
-            cands.append(h[:i] + "っ" + h[i:])
+            sokuon += [h[:i] + h[i + 1:], h[:i] + "つ" + h[i + 1:], h[:i] + "く" + h[i + 1:]]
+        elif ch in "つく" and 0 < i and not last and h[i + 1] in SOKUON_NEXT:
+            sokuon.append(h[:i] + "っ" + h[i + 1:])
+        elif sokuon_insert and 0 < i and not last and ch in SOKUON_NEXT and h[i - 1] not in "っんうい":
+            sokuon.append(h[:i] + "っ" + h[i:])
         if i > 0 and ((ch == "う" and _vowel(h[:i]) in ("o", "u")) or (ch == "い" and _vowel(h[:i]) == "e")):
-            cands.append(h[:i] + h[i + 1:])
+            removal.append(h[:i] + h[i + 1:])
         nxt = h[i + 1:i + 2]
-        if ch not in "っん" and nxt not in ("ゃ", "ゅ", "ょ"):
+        if ch not in "っん" and nxt not in ("ゃ", "ゅ", "ょ", "ん", "っ"):
             long = {"o": "う", "u": "う", "e": "い"}.get(_vowel(h[:i + 1]))
             if long and nxt != long:
-                cands.append(h[:i + 1] + long + h[i + 1:])
+                insert.append(h[:i + 1] + long + h[i + 1:])
         if ch in _YOON and i > 0 and h[i - 1] in _I_ROW:
-            cands.append(h[:i] + _YOON[ch] + h[i + 1:])
-        for m in cands:
-            if m != h and m not in out and _ok(m):
-                out.append(m)
+            yoon.append(h[:i] + _YOON[ch] + h[i + 1:])
+    out: list[str] = []
+    for m in removal + sokuon + voice + yoon + insert:
+        if m != h and m not in out and _ok(m):
+            out.append(m)
     return out
 
 
-def reading_swaps(written: str, reading: str, cands: Candidates, kanji: dict[str, KanjiInfo]) -> list[str]:
-    """Segmen satu kanji diganti dengan bacaan lain kanji itu (学校 がっこう -> がくこう)."""
+def reading_swaps(written: str, reading: str, cands: Candidates, kanji: dict[str, KanjiInfo],
+                  primary: dict[str, set[tuple[str, str]]] | None = None) -> list[str]:
+    """Segmen satu kanji diganti dengan bacaan lain kanji itu (学校 がっこう -> がくこう).
+
+    Hanya bacaan utama (kalau `primary` diberikan) supaya bacaan langka tidak jadi pengecoh yang
+    gampang ditebak, dan segmen on'yomi hanya diganti on'yomi lain."""
     segs = align(written, reading, cands)
     if segs is None:
         return []
@@ -67,12 +78,24 @@ def reading_swaps(written: str, reading: str, cands: Candidates, kanji: dict[str
             continue
         seg = seg_at[idx]
         info = kanji.get(ch)
-        for kind, readings in ((("on", info.on), ("kun", info.kun)) if info else ()):
-            for rd in readings:
-                base = reading_base(rd, kind)
-                cand = r[:j] + base + r[j + len(seg):]
-                if base and base != seg and cand not in out:
-                    out.append(cand)
+        allowed = (primary or {}).get(ch)
+        seg_is_on = {kind for kind, _ in cands.get(ch, {}).get(seg, [])} == {"on"}
+        follow = ""
+        for nxt in written[idx + 1:]:
+            if has_kanji(nxt) or nxt in TILDES:
+                break
+            follow += kata_to_hira(nxt)
+        swaps = [(kind, rd, r[:j] + reading_base(rd, kind) + r[j + len(seg):])
+                 for kind, readings in ((("on", info.on), ("kun", info.kun)) if info else ()) for rd in readings]
+        # bacaan kun lain yang okurigana-nya cocok dengan tulisan juga sah (開ける: あける dan ひらける)
+        valid = {cand for kind, rd, cand in swaps
+                 if kind == "kun" and "." in rd and follow.startswith(kata_to_hira(rd.split(".", 1)[1].replace("-", "")))}
+        for kind, rd, cand in swaps:
+            base = reading_base(rd, kind)
+            if (allowed and (kind, rd) not in allowed) or (seg_is_on and kind != "on"):
+                continue
+            if base and base != seg and cand not in out and cand not in valid:
+                out.append(cand)
         j += len(seg)
     return out
 
@@ -128,6 +151,23 @@ def writing_swaps(written: str, reading: str, cands: Candidates, similar: dict[s
     return out
 
 
+NEIGHBOR_LIMIT = 10
+
+
+def component_neighbors(components: dict[str, list[str]], strokes: dict[str, int],
+                        order: list[str]) -> dict[str, list[str]]:
+    """Kanji yang berbagi komponen (lebih longgar dari kanji mirip 6.4): urut komponen bersama terbanyak,
+    selisih coretan terkecil, lalu learn_order."""
+    pos = {k: i for i, k in enumerate(order)}
+    sets = {k: set(components.get(k, ())) for k in order}
+    out: dict[str, list[str]] = {}
+    for a in order:
+        scored = sorted((-len(sets[a] & sets[b]), abs(strokes[a] - strokes[b]), pos[b], b)
+                        for b in order if b != a and sets[a] & sets[b])
+        out[a] = [b for *_, b in scored[:NEIGHBOR_LIMIT]]
+    return out
+
+
 NEAREST_LIMIT = 20
 
 
@@ -147,6 +187,21 @@ def nearest_kanji_swaps(written: str, order: list[str]) -> list[str]:
     return out
 
 
+def similar_readings(h: str, pool: list[str], n: int) -> list[str]:
+    """Bacaan dari pool yang panjang dan bunyinya paling dekat (kana sama di posisi yang sama)."""
+    scored = []
+    for p, x in enumerate(pool):
+        if x != h and abs(len(x) - len(h)) <= 1:
+            scored.append((abs(len(x) - len(h)), -sum(a == b for a, b in zip(x, h)), p, x))
+    out: list[str] = []
+    for *_, x in sorted(scored):
+        if x not in out:
+            out.append(x)
+            if len(out) == n:
+                break
+    return out
+
+
 def plain_reading(reading: str) -> str:
     """Hiragana tanpa ～, untuk membandingkan bacaan."""
     return kata_to_hira("".join(ch for ch in reading if ch not in TILDES))
@@ -159,25 +214,14 @@ def build_distractors(d) -> dict[str, dict[str, list[str]]]:
     """{vocab_id: {"baca": [3], "tulis": [3]}} untuk setiap kata di jalur belajar."""
     cands = build_candidates(d.kanji)
     by_reading = homophone_index(cands, d.order)
+    neighbors = component_neighbors(d.components, {k: d.kanji[k].strokes for k in d.order}, d.order)
     readings_of: dict[str, set[str]] = {}
     writings_of: dict[str, set[str]] = {}
     for v in d.vocab:
         readings_of.setdefault(v.written, set()).add(plain_reading(v.reading))
         writings_of.setdefault(plain_reading(v.reading), set()).add(v.written)
     by_id = {v.id: v for v in d.vocab}
-    by_len: dict[int, list[str]] = {}
-    for vid in d.vocab_order:
-        h = plain_reading(by_id[vid].reading)
-        by_len.setdefault(len(h), []).append(h)
-
-    def fallback_readings(h: str) -> list[str]:
-        out: list[str] = []
-        for delta in range(0, max(by_len, default=0) + 1):
-            for n in dict.fromkeys((len(h) - delta, len(h) + delta)):
-                out += [x for x in by_len.get(n, []) if x != h and x not in out][:FALLBACK_LIMIT]
-            if len(out) >= FALLBACK_LIMIT:
-                break
-        return out
+    pool = [plain_reading(by_id[vid].reading) for vid in d.vocab_order]
 
     result: dict[str, dict[str, list[str]]] = {}
     for vid in d.vocab_order:
@@ -189,10 +233,12 @@ def build_distractors(d) -> dict[str, dict[str, list[str]]]:
         suf = v.reading[-1] if v.reading[-1] in TILDES else ""
         if pre and h:
             bad_baca |= {x + h[1:] for x in _VOICE.get(h[0], "")}  # ～本: ～ぼん/～ぽん juga sah
-        baca = pick([reading_swaps(v.written, v.reading, cands, d.kanji), reading_mutations(h)],
-                    fallback_readings(h), bad_baca)
+        kanji_only = all(has_kanji(ch) or ch in TILDES for ch in v.written)
+        baca = pick([reading_swaps(v.written, v.reading, cands, d.kanji, d.primary), reading_mutations(h, kanji_only)],
+                    similar_readings(h, pool, FALLBACK_LIMIT), bad_baca)
         bad_tulis = {v.written} | writings_of[h] | {x for x in variants if has_kanji(x)}
         tulis = pick([writing_swaps(v.written, v.reading, cands, d.similar, by_reading)],
-                     nearest_kanji_swaps(v.written, d.order), bad_tulis)
+                     writing_swaps(v.written, v.reading, cands, neighbors, {})
+                     + nearest_kanji_swaps(v.written, d.order), bad_tulis)
         result[vid] = {"baca": [pre + x + suf for x in baca], "tulis": tulis}
     return result

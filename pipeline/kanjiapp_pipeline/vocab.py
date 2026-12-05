@@ -30,6 +30,9 @@ def parse_vocab(paths: dict[int, Path]) -> list[Vocab]:
         with open(paths[level], encoding="utf-8", newline="") as f:
             for row in csv.DictReader(f):
                 writtens, readings = _split(row["expression"]), _split(row["reading"])
+                if writtens and not writtens[0].endswith("する"):
+                    # tanos kadang menulis kata benda する dengan bacaan berakhiran する (運転, うんてんする)
+                    readings = [r[:-2] if r.endswith("する") and len(r) > 2 else r for r in readings]
                 if not writtens or not readings or not has_kanji(writtens[0]):
                     continue
                 vid = f"{writtens[0]}|{readings[0]}"

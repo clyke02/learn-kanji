@@ -36,3 +36,12 @@ def test_vocab_cleaning(fixtures):
     assert v["会う|あう"].level == 5
     assert v["体|からだ"].level == 4
     assert not any(c in i for i in v for c in ("; ", "(", " "))
+
+
+def test_parse_vocab_strips_suru_from_noun_reading(tmp_path):
+    header = "expression,reading,meaning,tags,guid\n"
+    (tmp_path / "n4.csv").write_text(header + "運転,うんてんする,driving,JLPT,a\n愛する,あいする,to love,JLPT,b\n", encoding="utf-8")
+    (tmp_path / "n3.csv").write_text(header + "運転,うんてん,operation,JLPT,c\n", encoding="utf-8")
+    v = {x.id: x for x in parse_vocab({4: tmp_path / "n4.csv", 3: tmp_path / "n3.csv"})}
+    assert set(v) == {"運転|うんてん", "愛する|あいする"}
+    assert v["運転|うんてん"].level == 4

@@ -2,7 +2,8 @@ import pytest
 
 from make_fixtures import KANJI, LEVELS, write_all
 from kanjiapp_pipeline.build_db import load_pipeline_data
-from kanjiapp_pipeline.distractors import (build_distractors, nearest_kanji_swaps, pick, reading_mutations,
+from kanjiapp_pipeline.distractors import (build_distractors, component_neighbors, nearest_kanji_swaps, pick,
+                                           reading_mutations, similar_readings,
                                            reading_swaps, writing_swaps)
 from kanjiapp_pipeline.kanjidic import KanjiInfo
 from kanjiapp_pipeline.readings import build_candidates
@@ -34,7 +35,7 @@ def test_mutations_phonotactics():
 
 
 def test_reading_swaps():
-    assert reading_swaps("学校", "がっこう", CANDS, INFO) == ["がくこう", "まなこう", "がっきょう"]
+    assert reading_swaps("学校", "がっこう", CANDS, INFO) == ["がくこう", "がっきょう"]
     assert reading_swaps("大人", "おとな", CANDS, INFO) == []
 
 
@@ -81,3 +82,51 @@ def test_tilde_kept(dis):
 
 def test_unaligned_word_uses_fallback(dis):
     assert len(dis["大人|おとな"]["baca"]) == 3 and len(dis["大人|おとな"]["tulis"]) == 3
+
+
+def test_reading_swaps_on_segment_uses_on_readings_only():
+    assert reading_swaps("学校", "がっこう", CANDS, INFO, primary={}) == ["がくこう", "がっきょう"]
+    assert reading_swaps("休む", "やすむ", CANDS, INFO, primary={}) == ["きゅうむ"]  # segmen kun boleh diganti on
+
+
+def test_reading_swaps_primary_readings_only():
+    primary = {"大": {("on", "ダイ"), ("kun", "おお.きい")}}
+    assert reading_swaps("大きい", "おおきい", CANDS, INFO, primary=primary) == ["だいきい"]
+
+
+@pytest.mark.parametrize("h,bad", [("せんせい", "せいんせい"), ("でんち", "でいんち"), ("よっつ", "ようっつ")])
+def test_no_long_vowel_before_n_or_sokuon(h, bad):
+    assert bad not in reading_mutations(h)
+
+
+def test_mutations_removals_first():
+    assert reading_mutations("しゅうかん")[0] == "しゅかん"
+
+
+def test_component_neighbors():
+    comps = {"休": ["亻", "木"], "体": ["亻", "木", "一"], "本": ["一", "木"], "木": ["木"], "人": ["人"]}
+    strokes = {"休": 6, "体": 7, "本": 5, "木": 4, "人": 2}
+    assert component_neighbors(comps, strokes, ["木", "人", "本", "休", "体"])["休"] == ["体", "本", "木"]
+
+
+def test_sokuon_swaps_with_tsu_ku():
+    assert {"がつこう", "がくこう"} <= set(reading_mutations("がっこう"))
+
+
+@pytest.mark.parametrize("h,bad", [("はったつ", "はったっつ"), ("しゅうかい", "しゅうっかい"), ("かいせつ", "かいっせつ")])
+def test_no_unnatural_sokuon(h, bad):
+    assert bad not in reading_mutations(h)
+
+
+def test_no_sokuon_insert_for_okurigana_words():
+    assert not any("っ" in m for m in reading_mutations("おろす", sokuon_insert=False))
+
+
+def test_similar_readings():
+    assert similar_readings("えいわ", ["ひとつ", "でんき", "えいが", "えいご"], 2) == ["えいが", "えいご"]
+
+
+def test_kun_swap_with_matching_okurigana_is_valid_reading():
+    info = dict(INFO, 開=KanjiInfo("開", 12, None, 3, ("open",), ("カイ",), ("ひら.く", "ひら.ける", "あ.く", "あ.ける")))
+    out = reading_swaps("開ける", "あける", build_candidates(info), info)
+    assert "ひらける" not in out and "かいける" in out
