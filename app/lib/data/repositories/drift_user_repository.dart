@@ -139,6 +139,7 @@ class DriftUserRepository implements UserRepository {
       s.themeMode = AppThemeMode.values.firstWhere((t) => t.name == v, orElse: () => AppThemeMode.system);
     }
     if (m['lastBackupAt'] case final v?) s.lastBackupAt = DateTime.tryParse(v)?.toLocal();
+    if (m['reminderMinutes'] case final v?) s.reminderMinutes = int.tryParse(v);
     return s;
   }
 
@@ -150,11 +151,13 @@ class DriftUserRepository implements UserRepository {
           'brakeLimit': '${s.brakeLimit}',
           'themeMode': s.themeMode.name,
           if (s.lastBackupAt != null) 'lastBackupAt': s.lastBackupAt!.toUtc().toIso8601String(),
+          if (s.reminderMinutes != null) 'reminderMinutes': '${s.reminderMinutes}',
         };
         b.insertAllOnConflictUpdate(db.settingsTable, [
           for (final e in values.entries) SettingsTableCompanion.insert(key: e.key, value: e.value),
         ]);
         if (s.lastBackupAt == null) b.deleteWhere(db.settingsTable, (t) => t.key.equals('lastBackupAt'));
+        if (s.reminderMinutes == null) b.deleteWhere(db.settingsTable, (t) => t.key.equals('reminderMinutes'));
       });
 
   @override

@@ -9,4 +9,7 @@ class Settings {
   int brakeLimit = 200;
   AppThemeMode themeMode = AppThemeMode.system;
   DateTime? lastBackupAt;
+
+  /// Jam pengingat harian dalam menit sejak 00.00. Null = mati.
+  int? reminderMinutes;
 }

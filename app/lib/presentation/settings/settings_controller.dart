@@ -15,6 +15,7 @@ import '../../data/db/database.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/repositories/user_repository.dart';
 import '../../domain/services/planner.dart' show defaultNewSec;
+import '../../domain/services/reminders.dart';
 
 const brakeOptions = [0, 100, 150, 200, 300, 500];
 const minNewPerDay = 1, maxNewPerDay = 60;
@@ -23,6 +24,7 @@ class SettingsController extends GetxController with AsyncLoader {
   final UserRepository _user = Get.find();
   final Clock _clock = Get.find();
   final DataChanges _changes = Get.find();
+  final ReminderScheduler _reminders = Get.find();
 
   final state = Rx<AsyncState<Settings>>(const AsyncLoading());
 
@@ -63,6 +65,16 @@ class SettingsController extends GetxController with AsyncLoader {
   Future<void> setRomaji(bool v) => _change((s) => s.romaji = v);
   Future<void> setBrakeLimit(int v) => _change((s) => s.brakeLimit = v);
   Future<void> setThemeMode(AppThemeMode m) => _change((s) => s.themeMode = m);
+
+  /// Simpan jam pengingat (null = mati). Penjadwalan ulang berjalan lewat [DataChanges].
+  /// Mengembalikan pesan kalau izin notifikasi ditolak; pengingat tetap mati.
+  Future<String?> setReminder(int? minutes) async {
+    if (minutes != null && !await _reminders.requestPermission()) {
+      return 'Izin notifikasi ditolak. Aktifkan di pengaturan Android.';
+    }
+    await _change((s) => s.reminderMinutes = minutes);
+    return null;
+  }
 
   /// Buat backup lalu buka lembar bagikan. False kalau pengguna menutup lembar tanpa memilih.
   Future<bool> backup() async {

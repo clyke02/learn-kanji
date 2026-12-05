@@ -9,6 +9,7 @@ import 'settings_controller.dart';
 import 'widgets/backup_section.dart';
 import 'widgets/brake_limit_tile.dart';
 import 'widgets/new_per_day_stepper.dart';
+import 'widgets/reminder_tile.dart';
 import 'widgets/theme_mode_selector.dart';
 import '../../core/utils/navigation.dart';
 
@@ -32,6 +33,7 @@ class SettingsScreen extends GetView<SettingsController> {
                     minutes: controller.newCardMinutes(s.newPerDay),
                     onStep: controller.stepNewPerDay,
                   ),
+                  ReminderTile(minutes: s.reminderMinutes, onChanged: controller.setReminder),
                   SwitchListTile(
                     title: Text('Tampilkan romaji', style: context.bodyStyle),
                     value: s.romaji,

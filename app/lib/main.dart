@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -10,6 +11,7 @@ import 'core/theme/theme.dart';
 import 'core/widgets/state_views.dart';
 import 'data/db/content_installer.dart';
 import 'data/db/database.dart';
+import 'domain/services/reminders.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,6 +33,7 @@ Future<void> start() async {
     final db = AppDatabase(openExecutor(userDb: env.userDb, contentDb: content));
     await db.customSelect('SELECT 1 FROM content.kanji LIMIT 1').get();
     registerDependencies(db: db, env: env);
+    Get.find<ReminderService>().refresh().ignore();
     runApp(KanjiApp(key: UniqueKey())); // key baru: pohon widget dibangun ulang dengan controller baru
   } catch (_) {
     runApp(MaterialApp(

@@ -9,3 +9,7 @@ String formatTanggalPendek(DateTime d) => '${d.day}/${d.month}/${d.year}';
 
 /// Menit dibulatkan ke atas: 675 dtk → 12.
 int ceilMinutes(Duration d) => (d.inSeconds + 59) ~/ 60;
+
+/// Menit sejak 00.00 → "19.00".
+String formatClock(int minutes) =>
+    '${(minutes ~/ 60).toString().padLeft(2, '0')}.${(minutes % 60).toString().padLeft(2, '0')}';

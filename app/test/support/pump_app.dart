@@ -5,18 +5,22 @@ import 'package:kanji_app/app/kanji_app.dart';
 import 'package:kanji_app/core/theme/theme.dart';
 import 'package:kanji_app/core/utils/clock.dart';
 import 'package:kanji_app/data/db/database.dart';
+import 'package:kanji_app/domain/services/reminders.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Daftarkan dependensi GetX dengan DB test dan jam tetap; dibersihkan otomatis setelah test.
-void registerTestDependencies(AppDatabase db, {DateTime Function()? clock}) {
+import 'fake_reminders.dart';
+
+/// Daftarkan dependensi GetX dengan DB test, jam tetap, dan penjadwal pengingat palsu;
+/// dibersihkan otomatis setelah test.
+void registerTestDependencies(AppDatabase db, {DateTime Function()? clock, ReminderScheduler? reminders}) {
   Get.reset();
-  registerDependencies(db: db, clock: Clock(clock));
+  registerDependencies(db: db, clock: Clock(clock), reminders: reminders ?? FakeReminderScheduler());
   addTearDown(Get.reset);
 }
 
 /// Pasang aplikasi penuh.
-Future<void> pumpApp(WidgetTester tester, AppDatabase db, {DateTime Function()? clock}) async {
-  registerTestDependencies(db, clock: clock);
+Future<void> pumpApp(WidgetTester tester, AppDatabase db, {DateTime Function()? clock, ReminderScheduler? reminders}) async {
+  registerTestDependencies(db, clock: clock, reminders: reminders);
   await tester.pumpWidget(KanjiApp(key: UniqueKey()));
   await settle(tester);
 }

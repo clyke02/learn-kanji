@@ -5,6 +5,7 @@ import 'package:kanji_app/domain/entities/entities.dart';
 import 'package:kanji_app/domain/services/srs.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/fake_reminders.dart';
 import '../support/pump_app.dart';
 import '../support/test_db.dart';
 
@@ -44,6 +45,45 @@ void main() {
     expect(find.text('60'), findsOneWidget);
     final add = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.add));
     expect(add.onPressed, isNull);
+  });
+
+  Future<void> openSettings(WidgetTester tester, FakeReminderScheduler fake) async {
+    await pumpApp(tester, db, clock: () => now, reminders: fake);
+    await tester.tap(find.text('Pengaturan'));
+    await settle(tester);
+  }
+
+  testWidgets('pengingat: pilih jam, izin diterima, tampil 19.00', (tester) async {
+    final fake = FakeReminderScheduler();
+    await openSettings(tester, fake);
+    expect(find.text('Pengingat harian'), findsOneWidget);
+    expect(find.text('Mati'), findsWidgets);
+    await tester.tap(find.text('Pengingat harian'));
+    await settle(tester);
+    await tester.tap(find.text('Simpan'));
+    await settle(tester);
+    expect(find.text('19.00'), findsOneWidget);
+    expect((await tester.runAsync(() => DriftUserRepository(db).settings()))!.reminderMinutes, 19 * 60);
+    expect(fake.calls.last, isNotEmpty);
+    expect(fake.calls.last.first, DateTime(2026, 12, 5, 19));
+
+    await tester.tap(find.text('Matikan'));
+    await settle(tester);
+    expect(find.text('19.00'), findsNothing);
+    expect((await tester.runAsync(() => DriftUserRepository(db).settings()))!.reminderMinutes, isNull);
+    expect(fake.calls.last, isEmpty);
+  });
+
+  testWidgets('izin ditolak: pesan tampil, tetap Mati', (tester) async {
+    final fake = FakeReminderScheduler()..grant = false;
+    await openSettings(tester, fake);
+    await tester.tap(find.text('Pengingat harian'));
+    await settle(tester);
+    await tester.tap(find.text('Simpan'));
+    await settle(tester);
+    expect(find.text('Izin notifikasi ditolak. Aktifkan di pengaturan Android.'), findsOneWidget);
+    expect(find.text('19.00'), findsNothing);
+    expect((await tester.runAsync(() => DriftUserRepository(db).settings()))!.reminderMinutes, isNull);
   });
 
   testWidgets('romaji, batas rem, dan tema tersimpan', (tester) async {
