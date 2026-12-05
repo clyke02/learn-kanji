@@ -178,6 +178,12 @@ class UserRepo {
     return [for (final r in rows) r.read<String>('literal')];
   }
 
+  /// Waktu pertama kali tiap pelajaran tertunda dilihat.
+  Future<Map<String, DateTime>> pendingSeenAt() async {
+    final rows = await db.select(db.pendingLessons).get();
+    return {for (final r in rows) r.literal: r.seenAt};
+  }
+
   /// Rata-rata durasi nyata (detik). Null kalau log masih < 50.
   Future<({double reviewSec, double newSec})?> avgDurations() async {
     final r = await db.customSelect(
