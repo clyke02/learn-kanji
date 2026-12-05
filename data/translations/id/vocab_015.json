@@ -1,0 +1,1002 @@
+[
+ {
+  "id": "vocab:利害|りがい",
+  "meaning_id": "untung rugi, kepentingan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:気配|けはい",
+  "meaning_id": "tanda-tanda, gelagat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:配る|くばる",
+  "meaning_id": "membagikan, mengantarkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:警備|けいび",
+  "meaning_id": "penjagaan, keamanan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～席|～せき",
+  "meaning_id": "satuan hitung kursi",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:乗車|じょうしゃ",
+  "meaning_id": "naik kendaraan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:残らず|のこらず",
+  "meaning_id": "semuanya, tanpa kecuali",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:発想|はっそう",
+  "meaning_id": "ide, cara berpikir",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:空想|くうそう",
+  "meaning_id": "khayalan, fantasi",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:例える|たとえる",
+  "meaning_id": "mengumpamakan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:実例|じつれい",
+  "meaning_id": "contoh nyata",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:限り|かぎり",
+  "meaning_id": "batas, sejauh mungkin",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:限度|げんど",
+  "meaning_id": "batas",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:追いかける|おいかける",
+  "meaning_id": "mengejar",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:追加|ついか",
+  "meaning_id": "tambahan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:商店|しょうてん",
+  "meaning_id": "toko",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:商業|しょうぎょう",
+  "meaning_id": "perdagangan, bisnis",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:商社|しょうしゃ",
+  "meaning_id": "perusahaan dagang",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～商|～しょう",
+  "meaning_id": "pedagang ~",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:お手伝いさん|おてつだいさん",
+  "meaning_id": "pembantu rumah tangga",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:伝記|でんき",
+  "meaning_id": "biografi",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:図形|ずけい",
+  "meaning_id": "bangun, gambar (geometri)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:形式|けいしき",
+  "meaning_id": "bentuk, format",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:正方形|せいほうけい",
+  "meaning_id": "persegi",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:長方形|ちょうほうけい",
+  "meaning_id": "persegi panjang",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～形|～けい",
+  "meaning_id": "bentuk ~",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:落し物|おとしもの",
+  "meaning_id": "barang hilang",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:落着く|おちつく",
+  "meaning_id": "tenang, menetap",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:好き好き|すきずき",
+  "meaning_id": "soal selera",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:退ける|どける",
+  "meaning_id": "menyingkirkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:先頭|せんとう",
+  "meaning_id": "paling depan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～頭|～とう",
+  "meaning_id": "satuan hitung hewan besar",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:勝負|しょうぶ",
+  "meaning_id": "pertandingan, menang kalah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:過失|かしつ",
+  "meaning_id": "kelalaian, kesalahan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:月末|げつまつ",
+  "meaning_id": "akhir bulan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:末っ子|すえっこ",
+  "meaning_id": "anak bungsu",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:若々しい|わかわかしい",
+  "meaning_id": "awet muda",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:人命|じんめい",
+  "meaning_id": "nyawa manusia",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:命ずる|めいずる",
+  "meaning_id": "memerintahkan, mengangkat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:非～|ひ～",
+  "meaning_id": "non-~, tidak ~",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:観念|かんねん",
+  "meaning_id": "gagasan, konsep",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:一段と|いちだんと",
+  "meaning_id": "jauh lebih",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:深夜|しんや",
+  "meaning_id": "larut malam",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～港|～こう",
+  "meaning_id": "pelabuhan ~",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:呼び出す|よびだす",
+  "meaning_id": "memanggil",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:満員|まんいん",
+  "meaning_id": "penuh sesak",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:満点|まんてん",
+  "meaning_id": "nilai sempurna",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:勝敗|しょうはい",
+  "meaning_id": "menang kalah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:突き当たり|つきあたり",
+  "meaning_id": "ujung (jalan)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:突き当たる|つきあたる",
+  "meaning_id": "menabrak, mentok",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:通路|つうろ",
+  "meaning_id": "lorong, jalan lewat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:人文科学|じんぶんかがく",
+  "meaning_id": "ilmu humaniora",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:内科|ないか",
+  "meaning_id": "penyakit dalam",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:外科|げか",
+  "meaning_id": "bedah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:学科|がっか",
+  "meaning_id": "mata pelajaran, jurusan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:理科|りか",
+  "meaning_id": "ilmu pengetahuan alam",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:社会科学|しゃかいかがく",
+  "meaning_id": "ilmu sosial",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:自然科学|しぜんかがく",
+  "meaning_id": "ilmu alam",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～科|～か",
+  "meaning_id": "jurusan ~, famili ~",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:体積|たいせき",
+  "meaning_id": "volume",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:容積|ようせき",
+  "meaning_id": "kapasitas, volume",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:面積|めんせき",
+  "meaning_id": "luas",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:その他|そのほか",
+  "meaning_id": "selain itu, lainnya",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:客席|きゃくせき",
+  "meaning_id": "kursi penonton",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:客間|きゃくま",
+  "meaning_id": "ruang tamu",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:登場|とうじょう",
+  "meaning_id": "kemunculan, tampil",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:安易|あんい",
+  "meaning_id": "gampangan, mudah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:加速|かそく",
+  "meaning_id": "percepatan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:加速度|かそくど",
+  "meaning_id": "percepatan (fisika)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:早速|さっそく",
+  "meaning_id": "segera",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:時速|じそく",
+  "meaning_id": "kecepatan per jam",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:速力|そくりょく",
+  "meaning_id": "kecepatan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:存じる|ぞんじる",
+  "meaning_id": "tahu (merendah)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:存ずる|ぞんずる",
+  "meaning_id": "tahu (merendah)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:生存|せいぞん",
+  "meaning_id": "kelangsungan hidup",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:記号|きごう",
+  "meaning_id": "simbol, tanda",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～号|～ごう",
+  "meaning_id": "nomor ~, edisi ~",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:単数|たんすう",
+  "meaning_id": "tunggal",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:破く|やぶく",
+  "meaning_id": "merobek",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:下降|かこう",
+  "meaning_id": "penurunan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:以降|いこう",
+  "meaning_id": "sejak, sesudah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:捕える|とらえる",
+  "meaning_id": "menangkap",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:捕る|とる",
+  "meaning_id": "menangkap (ikan, hewan)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:危うい|あやうい",
+  "meaning_id": "berbahaya, gawat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:月給|げっきゅう",
+  "meaning_id": "gaji bulanan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:給与|きゅうよ",
+  "meaning_id": "gaji",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:苦心|くしん",
+  "meaning_id": "jerih payah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:苦情|くじょう",
+  "meaning_id": "keluhan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:出迎え|でむかえ",
+  "meaning_id": "penjemputan, penyambutan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:出迎える|でむかえる",
+  "meaning_id": "menjemput, menyambut",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～園|～えん",
+  "meaning_id": "taman ~",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:未満|みまん",
+  "meaning_id": "kurang dari",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:未～|み～",
+  "meaning_id": "belum ~",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:見舞う|みまう",
+  "meaning_id": "menjenguk",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:適確|てきかく",
+  "meaning_id": "tepat, akurat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:近寄る|ちかよる",
+  "meaning_id": "mendekat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:引っ込む|ひっこむ",
+  "meaning_id": "mundur, masuk ke dalam",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:思い込む|おもいこむ",
+  "meaning_id": "yakin, mengira",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:突っ込む|つっこむ",
+  "meaning_id": "menyerbu masuk, menusukkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:飛び込む|とびこむ",
+  "meaning_id": "melompat masuk, terjun",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:親類|しんるい",
+  "meaning_id": "sanak saudara",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:余る|あまる",
+  "meaning_id": "tersisa, berlebih",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:余所|よそ",
+  "meaning_id": "tempat lain",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:余計|よけい",
+  "meaning_id": "berlebihan, tidak perlu",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:国王|こくおう",
+  "meaning_id": "raja",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:王女|おうじょ",
+  "meaning_id": "putri raja",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:全力|ぜんりょく",
+  "meaning_id": "sekuat tenaga",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:全集|ぜんしゅう",
+  "meaning_id": "kumpulan karya lengkap",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:現に|げんに",
+  "meaning_id": "nyatanya, sungguh",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:現～|げん～",
+  "meaning_id": "~ saat ini",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:電球|でんきゅう",
+  "meaning_id": "bola lampu",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:交差|こうさ",
+  "meaning_id": "persilangan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:人差指|ひとさしゆび",
+  "meaning_id": "jari telunjuk",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:差し引き|さしひき",
+  "meaning_id": "potongan, selisih",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:差し支え|さしつかえ",
+  "meaning_id": "halangan, keberatan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:日差し|ひざし",
+  "meaning_id": "sinar matahari",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:物差し|ものさし",
+  "meaning_id": "penggaris, ukuran",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:美容|びよう",
+  "meaning_id": "kecantikan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:ご苦労様|ごくろうさま",
+  "meaning_id": "terima kasih atas kerja kerasnya",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:神様|かみさま",
+  "meaning_id": "tuhan, dewa",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:速達|そくたつ",
+  "meaning_id": "pos kilat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:先程|さきほど",
+  "meaning_id": "tadi",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:方程式|ほうていしき",
+  "meaning_id": "persamaan (matematika)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:日程|にってい",
+  "meaning_id": "jadwal",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:引き返す|ひきかえす",
+  "meaning_id": "kembali, balik arah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:夫妻|ふさい",
+  "meaning_id": "suami istri",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:背負う|せおう",
+  "meaning_id": "memikul, menggendong",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:加熱|かねつ",
+  "meaning_id": "pemanasan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:熱する|ねっする",
+  "meaning_id": "memanaskan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:薬品|やくひん",
+  "meaning_id": "obat-obatan, bahan kimia",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:薬局|やっきょく",
+  "meaning_id": "apotek",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:薬指|くすりゆび",
+  "meaning_id": "jari manis",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:険しい|けわしい",
+  "meaning_id": "terjal, keras",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:頼もしい|たのもしい",
+  "meaning_id": "dapat diandalkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:目覚し|めざまし",
+  "meaning_id": "jam weker",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:風船|ふうせん",
+  "meaning_id": "balon",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～船|～せん",
+  "meaning_id": "kapal ~",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:中途|ちゅうと",
+  "meaning_id": "di tengah jalan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:用途|ようと",
+  "meaning_id": "kegunaan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:便所|べんじょ",
+  "meaning_id": "kakus, WC",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:小便|しょうべん",
+  "meaning_id": "air seni, kencing",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:船便|ふなびん",
+  "meaning_id": "pos laut",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:書留|かきとめ",
+  "meaning_id": "surat tercatat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:留まる|とどまる",
+  "meaning_id": "tinggal, tetap di tempat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:留まる|とまる",
+  "meaning_id": "menempel, berhenti",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:留守番|るすばん",
+  "meaning_id": "jaga rumah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:努める|つとめる",
+  "meaning_id": "berusaha",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:散らかす|ちらかす",
+  "meaning_id": "menyerakkan, mengacak-acak",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:散らかる|ちらかる",
+  "meaning_id": "berserakan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:解散|かいさん",
+  "meaning_id": "pembubaran, bubar",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:静まる|しずまる",
+  "meaning_id": "menjadi tenang",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:浮かべる|うかべる",
+  "meaning_id": "mengapungkan, menampakkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:浮く|うく",
+  "meaning_id": "mengapung",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:浮ぶ|うかぶ",
+  "meaning_id": "terapung, terlintas di pikiran",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:絶えず|たえず",
+  "meaning_id": "terus-menerus",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:押さえる|おさえる",
+  "meaning_id": "menahan, menekan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:高等|こうとう",
+  "meaning_id": "tingkat tinggi",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:高等学校|こうとうがっこう",
+  "meaning_id": "SMA",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～等|～とう",
+  "meaning_id": "tingkat ~, kelas ~",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～等|～ら",
+  "meaning_id": "para ~, ~ dan lain-lain",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:曲げる|まげる",
+  "meaning_id": "membengkokkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:払い込む|はらいこむ",
+  "meaning_id": "menyetor, membayar",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:校庭|こうてい",
+  "meaning_id": "halaman sekolah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:出勤|しゅっきん",
+  "meaning_id": "berangkat kerja",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:住居|じゅうきょ",
+  "meaning_id": "tempat tinggal",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:雑音|ざつおん",
+  "meaning_id": "kebisingan, derau",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:資料|しりょう",
+  "meaning_id": "bahan, data",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:目次|もくじ",
+  "meaning_id": "daftar isi",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:更ける|ふける",
+  "meaning_id": "larut (malam)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:刻む|きざむ",
+  "meaning_id": "mencincang, mengukir",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:遠足|えんそく",
+  "meaning_id": "darmawisata",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:払い戻す|はらいもどす",
+  "meaning_id": "mengembalikan uang",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:お願いします|おねがいします",
+  "meaning_id": "tolong, mohon",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:絵の具|えのぐ",
+  "meaning_id": "cat (lukis)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:乗り越し|のりこし",
+  "meaning_id": "terlewat (stasiun)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:引っ越し|ひっこし",
+  "meaning_id": "pindah rumah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:追い越す|おいこす",
+  "meaning_id": "menyalip, mendahului",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:相互|そうご",
+  "meaning_id": "saling, timbal balik",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:真似る|まねる",
+  "meaning_id": "meniru",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:行列|ぎょうれつ",
+  "meaning_id": "antrean, arak-arakan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:探る|さぐる",
+  "meaning_id": "meraba, menyelidiki",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:逃がす|にがす",
+  "meaning_id": "melepaskan, membiarkan lolos",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:遊園地|ゆうえんち",
+  "meaning_id": "taman hiburan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:迷信|めいしん",
+  "meaning_id": "takhayul",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:閉会|へいかい",
+  "meaning_id": "penutupan (acara)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:酒場|さかば",
+  "meaning_id": "bar, kedai minum",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～酒|～しゅ",
+  "meaning_id": "minuman keras ~",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:お出掛け|おでかけ",
+  "meaning_id": "bepergian",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:切っ掛け|きっかけ",
+  "meaning_id": "pemicu, kesempatan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:呼び掛ける|よびかける",
+  "meaning_id": "menyerukan, mengimbau",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:引っ掛かる|ひっかかる",
+  "meaning_id": "tersangkut, terjebak",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:思い掛けない|おもいがけない",
+  "meaning_id": "tak terduga",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:見掛け|みかけ",
+  "meaning_id": "penampilan luar",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:話し掛ける|はなしかける",
+  "meaning_id": "mengajak bicara",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:通り掛かる|とおりかかる",
+  "meaning_id": "kebetulan lewat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:寝台|しんだい",
+  "meaning_id": "ranjang, tempat tidur",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:寝間着|ねまき",
+  "meaning_id": "piyama",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:昼寝|ひるね",
+  "meaning_id": "tidur siang",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:真っ暗|まっくら",
+  "meaning_id": "gelap gulita",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:盗難|とうなん",
+  "meaning_id": "pencurian",
+  "perlu_cek": false
+ }
+]
