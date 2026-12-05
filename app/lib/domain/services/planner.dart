@@ -5,6 +5,13 @@ import '../entities/entities.dart';
 const defaultReviewSec = 8.0;
 const defaultNewSec = 45.0;
 
+/// Kanji baru berhenti selama antrean kata terbuka yang belum dipelajari mencapai angka ini (spec 8.3).
+const vocabQueueLimit = 30;
+
+/// Kartu tulis terbuka setelah kartu baca kata yang sama mencapai stabilitas ini (hari, spec 8.2).
+const tulisUnlockStability = 7.0;
+
+
 class DayPlan {
   const DayPlan({required this.dueCount, required this.newQuota, required this.braked, required this.estimate});
 

@@ -31,8 +31,8 @@ void main() {
   group('DriftContentRepository', () {
     test('kanji baru: pending, lalu prioritas, lalu urutan belajar; mulai dari 日', () async {
       final r = DriftContentRepository(await openTestDb());
-      expect(await r.nextNewKanji(3, priority: [], pending: []), ['日', '一', '国']);
-      expect(await r.nextNewKanji(3, priority: ['休'], pending: ['木']), ['木', '休', '日']);
+      expect(await r.nextNewCards(3, priority: [], pending: []), ['kanji:日', 'kanji:一', 'kanji:国']);
+      expect(await r.nextNewCards(3, priority: ['休'], pending: ['kanji:木']), ['kanji:木', 'kanji:休', 'kanji:日']);
       await r.db.close();
     });
 
@@ -41,8 +41,10 @@ void main() {
       final r = DriftContentRepository(db), u = DriftUserRepository(db);
       final card = Srs(fuzz: false).newCard('kanji:日', DateTime.utc(2026, 12, 5));
       await u.recordReview(card, Grade.ingat, at: DateTime(2026, 12, 5), durationMs: 1, isFirst: true);
-      expect(await r.nextNewKanji(3, priority: ['鬱', '一', '日'], pending: ['一']), ['一', '国', '人']);
-      expect(await r.nextNewKanji(0, priority: [], pending: []), isEmpty);
+      // 日 sudah dikenal, jadi ～日 terbuka dan didahulukan sebelum kanji baru.
+      expect(await r.nextNewCards(3, priority: ['鬱', '一', '日'], pending: ['kanji:一']),
+          ['kanji:一', 'baca:～日|～にち', 'kanji:国']);
+      expect(await r.nextNewCards(0, priority: [], pending: []), isEmpty);
       await db.close();
     });
 

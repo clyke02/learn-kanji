@@ -177,10 +177,15 @@ class SessionEngine {
     final n = min(groupSize, _budget + _pending.length);
     final next = n == 0
         ? <String>[]
-        : await content.nextNewKanji(n, priority: await user.priorityQueue(), pending: List.of(_pending));
+        : [
+            // Sementara (Task 4): hanya kartu kanji; kartu kosakata menyusul di Task 5.
+            for (final id in await content.nextNewCards(n + 500,
+                priority: await user.priorityQueue(), pending: [for (final l in _pending) CardState.idFor(l)]))
+              if (CardState.kindOf(id) == CardKind.kanji) CardState.keyOf(id),
+          ].take(n).toList();
     // Pelajaran tertunda tidak memakai kuota; kanji baru hanya selama kuota masih ada.
     final group = <String>[];
-    // nextNewKanji mengisi dari pending lebih dulu; kalau ia kurang dari n atau sudah mengambil
+    // nextNewCards mengisi dari pending lebih dulu; kalau ia kurang dari n atau sudah mengambil
     // kanji non-pending, sisa pending pasti tidak valid (hilang dari content atau sudah punya kartu).
     final pendingExhausted = next.length < n || next.any((l) => !_pending.contains(l));
     for (final l in next) {

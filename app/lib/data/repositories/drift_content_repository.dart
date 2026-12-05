@@ -4,6 +4,7 @@ import '../../domain/entities/entities.dart';
 import '../../domain/repositories/content_repository.dart';
 import '../../domain/repositories/user_repository.dart';
 import '../../domain/services/search_query.dart';
+import '../../domain/services/planner.dart' show tulisUnlockStability, vocabQueueLimit;
 import '../../domain/services/srs.dart' show masteredStability;
 import '../db/database.dart';
 
@@ -26,14 +27,12 @@ class DriftContentRepository implements ContentRepository {
     return {for (final r in rows) r.read<String>('literal')};
   }
 
-  /// [n] kanji berikutnya untuk dipelajari: pending, lalu prioritas, lalu `learn_order`.
-  /// Kanji yang sudah punya kartu atau tidak ada di content dilewati.
-  @override
-  Future<List<String>> nextNewKanji(int n, {required List<String> priority, required List<String> pending}) async {
+  /// [n] kanji berikutnya: prioritas yang sah, lalu `learn_order`. Kanji yang sudah punya kartu dilewati.
+  Future<List<String>> _nextKanji(int n, List<String> priority) async {
     if (n <= 0) return [];
-    final ok = await _existing([...pending, ...priority]);
+    final ok = await _existing(priority);
     final out = <String>[];
-    for (final k in [...pending, ...priority]) {
+    for (final k in priority) {
       if (out.length == n) return out;
       if (ok.contains(k) && !out.contains(k)) out.add(k);
     }
@@ -47,6 +46,72 @@ class DriftContentRepository implements ContentRepository {
       if (out.length == n) break;
       final k = r.read<String>('literal');
       if (!out.contains(k)) out.add(k);
+    }
+    return out;
+  }
+
+  static const _unlockedVocab = 'FROM content.vocab v WHERE v.in_path = 1 AND v.level >= ? '
+      "AND 'baca:' || v.id NOT IN (SELECT card_id FROM card_states) "
+      'AND NOT EXISTS (SELECT 1 FROM content.vocab_kanji vk WHERE vk.vocab_id = v.id '
+      "AND 'kanji:' || vk.literal NOT IN (SELECT card_id FROM card_states))";
+
+  /// Level kanji yang sedang diperkenalkan (angka terbesar yang masih punya kanji tanpa kartu); 0 = semua dikenal.
+  Future<int> _activeLevel() async {
+    final r = await db.customSelect(
+      "SELECT COALESCE(MAX(level), 0) AS a FROM content.kanji WHERE 'kanji:' || literal NOT IN (SELECT card_id FROM card_states)",
+      readsFrom: {db.cardStates},
+    ).getSingle();
+    return r.read<int>('a');
+  }
+
+  @override
+  Future<int> vocabQueue() async {
+    final r = await db.customSelect('SELECT COUNT(*) AS n $_unlockedVocab',
+        variables: [Variable.withInt(await _activeLevel())], readsFrom: {db.cardStates}).getSingle();
+    return r.read<int>('n');
+  }
+
+  /// ID kartu pending yang itemnya masih ada di konten dan kartunya belum ada.
+  Future<Set<String>> _validPending(List<String> ids) async {
+    if (ids.isEmpty) return {};
+    final marks = List.filled(ids.length, '(?)').join(',');
+    final rows = await db.customSelect(
+      'WITH p(id) AS (VALUES $marks) SELECT id FROM p '
+      'WHERE id NOT IN (SELECT card_id FROM card_states) AND ('
+      "(id LIKE 'kanji:%' AND substr(id, 7) IN (SELECT literal FROM content.kanji)) OR "
+      "(id NOT LIKE 'kanji:%' AND substr(id, instr(id, ':') + 1) IN (SELECT id FROM content.vocab)))",
+      variables: [for (final x in ids) Variable.withString(x)],
+      readsFrom: {db.cardStates},
+    ).get();
+    return {for (final r in rows) r.read<String>('id')};
+  }
+
+  @override
+  Future<List<String>> nextNewCards(int n, {required List<String> priority, required List<String> pending}) async {
+    if (n <= 0) return [];
+    final out = <String>[];
+    void add(String id) {
+      if (out.length < n && !out.contains(id)) out.add(id);
+    }
+
+    final ok = await _validPending(pending);
+    pending.where(ok.contains).forEach(add);
+    final limit = Variable.withInt(n + out.length);
+    final baca = await db.customSelect("SELECT 'baca:' || v.id AS id $_unlockedVocab ORDER BY v.learn_order LIMIT ?",
+        variables: [Variable.withInt(await _activeLevel()), limit], readsFrom: {db.cardStates}).get();
+    baca.map((r) => r.read<String>('id')).forEach(add);
+    final tulis = await db.customSelect(
+      "SELECT 'tulis:' || v.id AS id FROM content.vocab v JOIN card_states b ON b.card_id = 'baca:' || v.id "
+      "WHERE b.stability >= ? AND 'tulis:' || v.id NOT IN (SELECT card_id FROM card_states) "
+      'ORDER BY v.learn_order LIMIT ?',
+      variables: [Variable.withReal(tulisUnlockStability), limit],
+      readsFrom: {db.cardStates},
+    ).get();
+    tulis.map((r) => r.read<String>('id')).forEach(add);
+    if (out.length < n && await vocabQueue() < vocabQueueLimit) {
+      for (final k in await _nextKanji(n - out.length + pending.length, priority)) {
+        add(CardState.idFor(k));
+      }
     }
     return out;
   }

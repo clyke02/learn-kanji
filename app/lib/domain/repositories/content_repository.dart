@@ -3,8 +3,15 @@ import 'user_repository.dart';
 
 /// Data kanji bawaan (`content.db`, baca-saja).
 abstract interface class ContentRepository {
-  /// Pending, lalu prioritas, lalu `learn_order`. Kanji yang sudah punya kartu atau hilang dilewati.
-  Future<List<String>> nextNewKanji(int n, {required List<String> priority, required List<String> pending});
+  /// Maksimal [n] ID kartu baru (spec 8.3): pending yang masih sah, lalu `baca:` kata yang terbuka,
+  /// lalu `tulis:` yang kartu bacanya stabil >= 7 hari, lalu `kanji:` (prioritas dulu) hanya kalau
+  /// [vocabQueue] < 30. Item yang sudah punya kartu atau hilang dari konten dilewati.
+  Future<List<String>> nextNewCards(int n, {required List<String> priority, required List<String> pending});
+
+  /// Kata di jalur belajar yang sudah terbuka (semua kanjinya dikenal, level tidak di atas level aktif)
+  /// tapi belum punya kartu baca.
+  Future<int> vocabQueue();
+
 
   /// Per level (5 → 2).
   Future<Map<int, LevelProgress>> levelProgress();
