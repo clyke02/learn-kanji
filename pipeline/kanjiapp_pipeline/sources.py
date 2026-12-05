@@ -21,10 +21,17 @@ def _download(url: str, dest: Path) -> None:
     print(f"{dest.name}: {len(data):,} byte")
 
 
-def fetch_all(raw_dir: Path, force: bool = False) -> None:
-    raw_dir.mkdir(parents=True, exist_ok=True)
-    for name, url in SOURCES.items():
-        dest = raw_dir / name
+def _fetch(sources: dict[str, str], dest_dir: Path, force: bool) -> None:
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    for name, url in sources.items():
+        dest = dest_dir / name
         if dest.exists() and not force:
             continue
         _download(url, dest)
+
+
+def fetch_all(raw_dir: Path, force: bool = False) -> None:
+    from .fonts import FONT_SOURCES
+
+    _fetch(SOURCES, raw_dir, force)
+    _fetch(FONT_SOURCES, raw_dir / "fonts", force)

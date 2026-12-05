@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from .build_db import build_content_db, load_pipeline_data, todo_entries
+from .fonts import build_fonts, charset, kanji_charset
 from .sources import fetch_all
 from .translations import TranslationError, export_todo, load_translations
 
@@ -41,11 +42,17 @@ def _build() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="kanjiapp_pipeline")
-    p.add_argument("command", choices=["fetch", "todo", "build"])
+    p.add_argument("command", choices=["fetch", "todo", "build", "fonts"])
     args = p.parse_args(argv)
     try:
         if args.command == "fetch":
             fetch_all(RAW)
+            return 0
+        if args.command == "fonts":
+            db = BUILD / "content.db"
+            made = build_fonts(RAW / "fonts", BUILD / "fonts", charset(db), kanji_charset(db))
+            for f in made:
+                print(f"{f.name}: {f.stat().st_size:,} byte")
             return 0
         return _todo() if args.command == "todo" else _build()
     except TranslationError as e:
