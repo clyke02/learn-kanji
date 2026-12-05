@@ -47,7 +47,7 @@ class BackupSection extends StatelessWidget {
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-          child: Text('DATA', style: context.captionStyle.copyWith(fontWeight: FontWeight.w600)),
+          child: Text('Data', style: context.captionStyle.copyWith(fontWeight: FontWeight.w600)),
         ),
         ListTile(
           title: Text('Backup progres', style: context.bodyStyle),

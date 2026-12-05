@@ -16,8 +16,9 @@ class SessionHeader extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
             IconButton(onPressed: onClose, tooltip: 'Akhiri sesi', icon: const Icon(Icons.close)),
-            Text(title, style: context.labelStyle.copyWith(fontSize: 16)),
-            const Spacer(),
+            Expanded(
+              child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.labelStyle.copyWith(fontSize: 16)),
+            ),
             Text('$done / $total', style: context.mutedStyle.copyWith(fontSize: 14)),
           ]),
           Padding(
