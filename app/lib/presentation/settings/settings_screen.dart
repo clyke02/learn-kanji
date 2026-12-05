@@ -29,6 +29,7 @@ class SettingsScreen extends GetView<SettingsController> {
                     value: s.newPerDay,
                     min: minNewPerDay,
                     max: maxNewPerDay,
+                    minutes: controller.newCardMinutes(s.newPerDay),
                     onStep: controller.stepNewPerDay,
                   ),
                   SwitchListTile(

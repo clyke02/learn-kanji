@@ -4,7 +4,7 @@ import '../../../core/theme/theme.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../domain/services/planner.dart';
 
-/// "Ulangan jatuh tempo", angka besar, dan rencana kanji baru hari ini.
+/// "Ulangan jatuh tempo", angka besar, dan rencana kartu baru hari ini.
 class DueSummary extends StatelessWidget {
   const DueSummary(this.plan, {super.key, required this.nothingLeft});
 
@@ -19,12 +19,12 @@ class DueSummary extends StatelessWidget {
         Text(
           nothingLeft
               ? 'Tidak ada ulangan. Sampai besok.'
-              : '+ ${plan.newQuota} kanji baru · ≈ ${ceilMinutes(plan.estimate)} menit',
+              : '+ ${plan.newQuota} kartu baru · ≈ ${ceilMinutes(plan.estimate)} menit',
           style: context.bodyStyle,
         ),
         if (plan.braked) ...[
           const SizedBox(height: 4),
-          Text('Ulangan sedang menumpuk, jadi kanji baru dikurangi dulu.', style: context.captionStyle),
+          Text('Ulangan sedang menumpuk, jadi kartu baru dikurangi dulu.', style: context.captionStyle),
         ],
       ]);
 }

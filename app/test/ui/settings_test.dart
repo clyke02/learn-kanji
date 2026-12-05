@@ -14,20 +14,36 @@ void main() {
   setUp(() async => db = await openTestDb());
   tearDown(() async => db.close());
 
-  testWidgets('Kanji baru per hari jadi 10, tersimpan, Hari ini ikut berubah', (tester) async {
+  testWidgets('pengaturan: kartu baru per hari 25 → 26, caption menit ikut berubah', (tester) async {
     await pumpApp(tester, db, clock: () => now);
     await tester.tap(find.text('Pengaturan'));
     await settle(tester);
-    expect(find.text('15'), findsOneWidget);
-    for (var i = 0; i < 5; i++) {
-      await tester.tap(find.byTooltip('Kurangi'));
-      await settle(tester);
-    }
-    expect(find.text('10'), findsOneWidget);
-    expect((await tester.runAsync(() => DriftUserRepository(db).settings()))!.newPerDay, 10);
+    expect(find.text('Kartu baru per hari'), findsOneWidget);
+    expect(find.text('25'), findsOneWidget);
+    expect(find.text('≈ 19 menit untuk kartu baru, belum termasuk ulangan'), findsOneWidget);
+    await tester.tap(find.byTooltip('Tambah'));
+    await settle(tester);
+    expect(find.text('26'), findsOneWidget);
+    expect(find.text('≈ 20 menit untuk kartu baru, belum termasuk ulangan'), findsOneWidget);
+    expect((await tester.runAsync(() => DriftUserRepository(db).settings()))!.newPerDay, 26);
     await tester.pageBack();
     await settle(tester);
-    expect(find.textContaining('+ 10 kanji baru'), findsOneWidget);
+    expect(find.textContaining('+ 26 kartu baru'), findsOneWidget);
+  });
+
+  testWidgets('pengaturan: kartu baru per hari berhenti di 60', (tester) async {
+    await tester.runAsync(() async {
+      final u = DriftUserRepository(db);
+      await u.saveSettings((await u.settings())..newPerDay = 59);
+    });
+    await pumpApp(tester, db, clock: () => now);
+    await tester.tap(find.text('Pengaturan'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Tambah'));
+    await settle(tester);
+    expect(find.text('60'), findsOneWidget);
+    final add = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.add));
+    expect(add.onPressed, isNull);
   });
 
   testWidgets('romaji, batas rem, dan tema tersimpan', (tester) async {
@@ -70,6 +86,8 @@ void main() {
     await settle(tester);
     await tester.scrollUntilVisible(find.text('Tentang'), 200,
         scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first);
+    await tester.ensureVisible(find.text('Tentang'));
+    await settle(tester);
     await tester.tap(find.text('Tentang'));
     await settle(tester);
     expect(find.textContaining('KANJIDIC2'), findsWidgets);

@@ -14,9 +14,10 @@ import '../../data/backup/backup.dart';
 import '../../data/db/database.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/repositories/user_repository.dart';
+import '../../domain/services/planner.dart' show defaultNewSec;
 
 const brakeOptions = [0, 100, 150, 200, 300, 500];
-const minNewPerDay = 1, maxNewPerDay = 40;
+const minNewPerDay = 1, maxNewPerDay = 60;
 
 class SettingsController extends GetxController with AsyncLoader {
   final UserRepository _user = Get.find();
@@ -37,7 +38,16 @@ class SettingsController extends GetxController with AsyncLoader {
     load();
   }
 
-  Future<void> load() => loadInto(state, _user.settings);
+  /// Rata-rata detik per kartu baru (dari log, atau bawaan 45).
+  double _newSec = defaultNewSec;
+
+  Future<void> load() => loadInto(state, () async {
+        _newSec = (await _user.avgDurations())?.newSec ?? defaultNewSec;
+        return _user.settings();
+      });
+
+  /// Perkiraan menit untuk [n] kartu baru, dibulatkan ke atas.
+  int newCardMinutes(int n) => (n * _newSec / 60).ceil();
 
   Future<void> _change(void Function(Settings s) edit) async {
     final s = state.value.valueOrNull;

@@ -59,7 +59,7 @@ class _Today extends StatelessWidget {
             const FilledButton(onPressed: null, child: Text('Belajar lagi besok')),
             OutlinedButton(
               onPressed: () => context.push<void>(const SessionScreen(extraNew: 5)),
-              child: const Text('Tambah 5 kanji'),
+              child: const Text('Tambah 5 kartu'),
             ),
           ] else
             FilledButton(onPressed: () => context.push<void>(const SessionScreen()), child: const Text('Mulai sesi')),

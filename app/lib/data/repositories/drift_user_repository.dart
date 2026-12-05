@@ -131,7 +131,8 @@ class DriftUserRepository implements UserRepository {
   Future<Settings> settings() async {
     final m = {for (final r in await db.select(db.settingsTable).get()) r.key: r.value};
     final s = Settings();
-    if (m['newPerDay'] case final v?) s.newPerDay = int.tryParse(v) ?? s.newPerDay;
+    // Kunci lama `newPerDay` (kanji saja, tahap 1) sengaja diabaikan: jatahnya kini mencakup kata.
+    if (m['newCardsPerDay'] case final v?) s.newPerDay = int.tryParse(v) ?? s.newPerDay;
     if (m['romaji'] case final v?) s.romaji = v == 'true';
     if (m['brakeLimit'] case final v?) s.brakeLimit = int.tryParse(v) ?? s.brakeLimit;
     if (m['themeMode'] case final v?) {
@@ -144,7 +145,7 @@ class DriftUserRepository implements UserRepository {
   @override
   Future<void> saveSettings(Settings s) => db.batch((b) {
         final values = {
-          'newPerDay': '${s.newPerDay}',
+          'newCardsPerDay': '${s.newPerDay}',
           'romaji': '${s.romaji}',
           'brakeLimit': '${s.brakeLimit}',
           'themeMode': s.themeMode.name,

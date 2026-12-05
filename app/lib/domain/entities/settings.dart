@@ -1,7 +1,8 @@
 enum AppThemeMode { system, light, dark }
 
 class Settings {
-  int newPerDay = 15;
+  /// Kartu baru (kanji dan kata) per hari. Disimpan dengan kunci `newCardsPerDay`.
+  int newPerDay = 25;
   bool romaji = true;
 
   /// 0 = rem mati.

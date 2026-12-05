@@ -78,7 +78,7 @@ void main() {
 
   test('settings default lalu tersimpan', () async {
     final s = await repo.settings();
-    expect((s.newPerDay, s.romaji, s.brakeLimit, s.themeMode, s.lastBackupAt), (15, true, 200, AppThemeMode.system, null));
+    expect((s.newPerDay, s.romaji, s.brakeLimit, s.themeMode, s.lastBackupAt), (25, true, 200, AppThemeMode.system, null));
     await repo.saveSettings(s
       ..newPerDay = 10
       ..romaji = false
@@ -87,6 +87,14 @@ void main() {
       ..lastBackupAt = DateTime(2026, 12, 5, 10));
     final t = await repo.settings();
     expect((t.newPerDay, t.romaji, t.brakeLimit, t.themeMode, t.lastBackupAt), (10, false, 0, AppThemeMode.dark, DateTime(2026, 12, 5, 10)));
+  });
+
+  test('kunci lama newPerDay=15 tidak memengaruhi default 25', () async {
+    await db.customStatement("INSERT INTO settings(key, value) VALUES ('newPerDay', '15')");
+    expect((await repo.settings()).newPerDay, 25);
+    await repo.saveSettings((await repo.settings())..newPerDay = 30);
+    final rows = await db.customSelect("SELECT value FROM settings WHERE key = 'newCardsPerDay'").get();
+    expect(rows.single.read<String>('value'), '30');
   });
 
   test('avgDurations null kalau log < 50, lalu rata-rata nyata', () async {

@@ -8,22 +8,25 @@ import 'package:kanji_app/domain/services/srs.dart';
 import '../support/test_db.dart';
 
 void main() {
+  // Angka-angka di bawah dihitung dengan jatah 15 per hari.
+  Settings s15() => Settings()..newPerDay = 15;
+
   test('rem: >200 setengah, >300 nol, batas 0 = mati', () {
-    expect(planDay(dueCount: 200, introducedToday: 0, s: Settings()).newQuota, 15);
-    final half = planDay(dueCount: 201, introducedToday: 0, s: Settings());
+    expect(planDay(dueCount: 200, introducedToday: 0, s: s15()).newQuota, 15);
+    final half = planDay(dueCount: 201, introducedToday: 0, s: s15());
     expect((half.newQuota, half.braked), (7, true));
-    expect(planDay(dueCount: 301, introducedToday: 0, s: Settings()).newQuota, 0);
-    expect(planDay(dueCount: 900, introducedToday: 0, s: Settings()..brakeLimit = 0).newQuota, 15);
+    expect(planDay(dueCount: 301, introducedToday: 0, s: s15()).newQuota, 0);
+    expect(planDay(dueCount: 900, introducedToday: 0, s: s15()..brakeLimit = 0).newQuota, 15);
   });
 
   test('kuota berkurang oleh yang sudah diperkenalkan hari ini, tambah 5 menambah', () {
-    expect(planDay(dueCount: 0, introducedToday: 15, s: Settings()).newQuota, 0);
-    expect(planDay(dueCount: 0, introducedToday: 20, s: Settings()).newQuota, 0);
-    expect(planDay(dueCount: 0, introducedToday: 15, s: Settings(), extraNew: 5).newQuota, 5);
+    expect(planDay(dueCount: 0, introducedToday: 15, s: s15()).newQuota, 0);
+    expect(planDay(dueCount: 0, introducedToday: 20, s: s15()).newQuota, 0);
+    expect(planDay(dueCount: 0, introducedToday: 15, s: s15(), extraNew: 5).newQuota, 5);
   });
 
   test('perkiraan default 8 dtk + 45 dtk, lalu rata-rata nyata', () {
-    expect(planDay(dueCount: 34, introducedToday: 0, s: Settings()).estimate.inMinutes, 15); // 272+675 dtk
+    expect(planDay(dueCount: 34, introducedToday: 0, s: s15()).estimate.inMinutes, 15); // 272+675 dtk
     expect(planDay(dueCount: 10, introducedToday: 0, s: Settings()..newPerDay = 0, avg: (reviewSec: 12, newSec: 60)).estimate,
         const Duration(seconds: 120));
   });

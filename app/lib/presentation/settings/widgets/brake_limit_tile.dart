@@ -12,7 +12,7 @@ class BrakeLimitTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
         title: Text('Batas rem ulangan', style: context.bodyStyle),
-        subtitle: Text('Kalau ulangan menumpuk melewati batas ini, kanji baru dikurangi.', style: context.captionStyle),
+        subtitle: Text('Kalau ulangan menumpuk melewati batas ini, kartu baru dikurangi.', style: context.captionStyle),
         trailing: DropdownButton<int>(
           value: options.contains(value) ? value : null,
           underline: const SizedBox.shrink(),

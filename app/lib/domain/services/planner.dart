@@ -18,7 +18,7 @@ class DayPlan {
   final int dueCount;
   final int newQuota;
 
-  /// True kalau kuota kanji baru dikurangi karena ulangan menumpuk.
+  /// True kalau kuota kartu baru dikurangi karena ulangan menumpuk.
   final bool braked;
   final Duration estimate;
 }

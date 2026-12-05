@@ -39,7 +39,7 @@ void main() {
       }
       await tester.tap(find.text('Pengaturan'));
       await settle(tester);
-      expect(find.text('Kanji baru per hari'), findsOneWidget);
+      expect(find.text('Kartu baru per hari'), findsOneWidget);
     });
 
     testWidgets('sesi dan jawaban muat di layar kecil (${mode.name})', (tester) async {
