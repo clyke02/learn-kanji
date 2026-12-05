@@ -34,8 +34,9 @@ Future<void> settle(WidgetTester tester) async {
 }
 
 /// Pasang satu layar (dibuka dari layar "buka") di dalam MaterialApp bertema.
-Future<void> pumpScreen(WidgetTester tester, AppDatabase db, Widget screen, {DateTime Function()? clock}) async {
-  registerTestDependencies(db, clock: clock);
+Future<void> pumpScreen(WidgetTester tester, AppDatabase db, Widget screen,
+    {DateTime Function()? clock, ReminderScheduler? reminders}) async {
+  registerTestDependencies(db, clock: clock, reminders: reminders);
   await tester.pumpWidget(MaterialApp(
     theme: buildTheme(Brightness.light),
     home: Builder(

@@ -6,6 +6,7 @@ import 'package:kanji_app/domain/entities/entities.dart';
 import 'package:kanji_app/presentation/session/session_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/fake_reminders.dart';
 import '../support/pump_app.dart';
 import '../support/test_db.dart';
 
@@ -22,6 +23,25 @@ void main() {
   Future<void> setUp1({bool romaji = true}) => user.saveSettings(Settings()
     ..newPerDay = 1
     ..romaji = romaji);
+
+  testWidgets('penilaian pertama di tengah sesi langsung menggeser pengingat hari ini ke besok', (tester) async {
+    await tester.runAsync(() => user.saveSettings(Settings()
+      ..newPerDay = 2
+      ..reminderMinutes = 19 * 60));
+    final fake = FakeReminderScheduler();
+    await pumpScreen(tester, db, const SessionScreen(), clock: () => now, reminders: fake);
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.text('Berikutnya'));
+      await settle(tester);
+    }
+    await tester.tap(find.text('Tampilkan jawaban'));
+    await settle(tester);
+    await tester.tap(find.text('Ingat'));
+    await settle(tester);
+    expect(find.text('Tampilkan jawaban'), findsOneWidget, reason: 'sesi belum selesai');
+    expect(fake.calls, isNotEmpty);
+    expect(fake.calls.last.first, DateTime(2026, 12, 6, 19));
+  });
 
   testWidgets('satu kanji baru: pelajaran, tes, selesai, kartu tersimpan', (tester) async {
     await tester.runAsync(() => setUp1());

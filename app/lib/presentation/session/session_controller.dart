@@ -6,6 +6,7 @@ import '../../core/utils/data_changes.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/repositories/content_repository.dart';
 import '../../domain/repositories/user_repository.dart';
+import '../../domain/services/reminders.dart';
 import '../../domain/services/session_engine.dart';
 import '../../domain/services/srs.dart';
 
@@ -30,6 +31,8 @@ class SessionController extends GetxController {
   final Srs _srs = Get.find();
   final Clock _clock = Get.find();
   final DataChanges _changes = Get.find();
+  final ReminderService _reminders = Get.find();
+  bool _remindersSynced = false;
   late final _engine = SessionEngine(user: _user, content: _content, srs: _srs, clock: _clock.now);
 
   final mnemonic = TextEditingController();
@@ -86,7 +89,18 @@ class SessionController extends GetxController {
 
   void reveal() => revealed.value = true;
 
-  Future<void> grade(Grade g) => _run(() => _engine.grade(g, durationMs: _watch.elapsedMilliseconds));
+  Future<void> grade(Grade g) => _run(() async {
+        await _engine.grade(g, durationMs: _watch.elapsedMilliseconds);
+        _syncReminders();
+      });
+
+  /// Setelah penilaian pertama tersimpan, hari ini sudah terhitung belajar: geser pengingat hari ini
+  /// sekarang juga, jangan menunggu sesi ditutup (aplikasi bisa dimatikan di tengah sesi).
+  void _syncReminders() {
+    if (_remindersSynced) return;
+    _remindersSynced = true;
+    _reminders.refresh().ignore();
+  }
 
   /// Jawab pilihan ganda. Penilaian langsung tersimpan; umpan balik tampil sampai [next].
   Future<void> pick(int option) async {
@@ -95,6 +109,7 @@ class SessionController extends GetxController {
     final answered = vocab.value;
     await _run(() async {
       await _engine.answer(option, durationMs: _watch.elapsedMilliseconds);
+      _syncReminders();
       feedback.value = ChoiceFeedback(s, option, answered);
     });
   }
