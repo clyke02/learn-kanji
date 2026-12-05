@@ -69,3 +69,19 @@ def test_todo_entries_follow_learn_order(fixtures):
     assert ids[-1] == "kanji:体"                       # satu-satunya N4
     assert {"id", "text", "level", "readings", "meaning_en"} <= e["kanji"][0].keys()
     assert any(x["id"] == "component:亻" and x["meaning_en"] == "person" for x in e["component"])
+
+
+def test_todo_vocab_in_path_first(fixtures):
+    d = load_pipeline_data(fixtures)
+    ids = [e["id"] for e in todo_entries(d)["vocab"]]
+    assert ids[:len(d.vocab_order)] == [f"vocab:{v}" for v in d.vocab_order]
+    assert ids.index("vocab:結婚|けっこん") >= len(d.vocab_order)
+    assert len(ids) == len(d.vocab) == len(set(ids))
+    e = next(e for e in todo_entries(d)["vocab"] if e["id"] == "vocab:行く|いく")
+    assert (e["text"], e["readings"], e["meaning_en"]) == ("行く", "いく / ゆく", "to go")
+
+
+def test_write_all_extra_rows(tmp_path):
+    raw = write_all(tmp_path / "raw", extra={4: "大体,だいたい,mostly,JLPT JLPT_N4,x1\n"})
+    d = load_pipeline_data(raw)
+    assert any(v.id == "大体|だいたい" and v.level == 4 for v in d.vocab)

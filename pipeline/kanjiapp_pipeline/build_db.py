@@ -118,7 +118,13 @@ def todo_entries(d: PipelineData) -> dict[str, list[dict]]:
                 seen.add(c)
                 comps.append({"id": f"component:{c}", "text": c, "level": d.levels[k], "readings": "",
                               "meaning_en": d.component_en[c]})
-    return {"kanji": kanji, "component": comps}
+    in_path = set(d.vocab_order)
+    by_id = {v.id: v for v in d.vocab}
+    rest = sorted((v for v in d.vocab if v.id not in in_path), key=lambda v: (-v.level, v.id))
+    vocab = [{"id": f"vocab:{v.id}", "text": v.written, "level": v.level,
+              "readings": v.reading + (f" / {v.variants}" if v.variants else ""), "meaning_en": v.meaning_en}
+             for v in [by_id[i] for i in d.vocab_order] + rest]
+    return {"kanji": kanji, "component": comps, "vocab": vocab}
 
 
 def _search_forms(reading: str, kind: str) -> list[str]:

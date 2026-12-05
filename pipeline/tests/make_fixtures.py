@@ -53,7 +53,7 @@ def _kanjidic_xml(kanji: dict) -> str:
     return "\n".join(parts)
 
 
-def write_all(d: Path, kanji: dict = KANJI, levels: dict = LEVELS) -> Path:
+def write_all(d: Path, kanji: dict = KANJI, levels: dict = LEVELS, extra: dict[int, str] | None = None) -> Path:
     d.mkdir(parents=True, exist_ok=True)
     with gzip.open(d / "kanjidic2.xml.gz", "wt", encoding="utf-8") as f:
         f.write(_kanjidic_xml(kanji))
@@ -63,8 +63,7 @@ def write_all(d: Path, kanji: dict = KANJI, levels: dict = LEVELS) -> Path:
     data["鬱"] = {"jlpt_new": None}
     data["一"] = {"jlpt_new": 1}
     (d / "kanji.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-    (d / "n5.csv").write_text(N5_CSV, encoding="utf-8")
-    (d / "n4.csv").write_text(N4_CSV, encoding="utf-8")
-    (d / "n3.csv").write_text("expression,reading,meaning,tags,guid\n", encoding="utf-8")
-    (d / "n2.csv").write_text("expression,reading,meaning,tags,guid\n", encoding="utf-8")
+    header = "expression,reading,meaning,tags,guid\n"
+    for level, base in ((5, N5_CSV), (4, N4_CSV), (3, header), (2, header)):
+        (d / f"n{level}.csv").write_text(base + (extra or {}).get(level, ""), encoding="utf-8")
     return d
