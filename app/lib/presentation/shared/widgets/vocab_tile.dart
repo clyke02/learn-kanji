@@ -12,29 +12,32 @@ class VocabTile extends StatelessWidget {
   final EdgeInsets padding;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 64),
-          child: Padding(
-            padding: padding,
-            child: Row(children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Wrap(spacing: 10, crossAxisAlignment: WrapCrossAlignment.end, children: [
-                    Text(e.written, style: context.kanjiStyle(22)),
-                    if (e.reading != e.written)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 3),
-                        child: Text(e.reading, style: context.captionStyle.copyWith(fontFamilyFallback: const [kanjiFont])),
-                      ),
+  Widget build(BuildContext context) => Semantics(
+        button: onTap != null,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 64),
+            child: Padding(
+              padding: padding,
+              child: Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Wrap(spacing: 10, crossAxisAlignment: WrapCrossAlignment.end, children: [
+                      Text(e.written, style: context.kanjiStyle(22)),
+                      if (e.reading != e.written)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 3),
+                          child: Text(e.reading, style: context.captionStyle.copyWith(fontFamilyFallback: const [kanjiFont])),
+                        ),
+                    ]),
+                    Text(e.meaning, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.bodyStyle),
                   ]),
-                  Text(e.meaning, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.bodyStyle),
-                ]),
-              ),
-              const SizedBox(width: 8),
-              Text('N${e.level}', style: context.labelStyle.copyWith(fontSize: 13)),
-            ]),
+                ),
+                const SizedBox(width: 8),
+                Text('N${e.level}', style: context.labelStyle.copyWith(fontSize: 13)),
+              ]),
+            ),
           ),
         ),
       );

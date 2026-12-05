@@ -3,6 +3,7 @@ import 'package:kanji_app/data/db/database.dart';
 import 'package:kanji_app/data/repositories/drift_user_repository.dart';
 import 'package:kanji_app/domain/entities/entities.dart';
 import 'package:kanji_app/domain/services/srs.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/pump_app.dart';
@@ -54,6 +55,18 @@ void main() {
     await tester.dragFrom(tester.getCenter(chart), Offset(-tester.getSize(chart).width, 0));
     await settle(tester);
     expect(find.text('Minggu, 22 Nov: 0 ulangan'), findsOneWidget);
+    // Keyboard: setelah grafik disentuh, panah kanan/kiri memindah hari.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await settle(tester);
+    expect(find.text('Senin, 23 Nov: 0 ulangan'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await settle(tester);
+    expect(find.text('Minggu, 22 Nov: 0 ulangan'), findsOneWidget);
+    // Pembaca layar: grafik bisa digeser naik/turun seperti slider, nilainya hari terpilih.
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(RegExp('^4 ulangan dalam 14 hari terakhir'))),
+      isSemantics(value: 'Minggu, 22 Nov: 0 ulangan', hasIncreaseAction: true, hasDecreaseAction: false),
+    );
     await tester.scrollUntilVisible(find.text('Kosakata').first, 200,
         scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first);
     expect(find.text('0 diperkenalkan · 0 dikuasai · 510 total'), findsOneWidget);

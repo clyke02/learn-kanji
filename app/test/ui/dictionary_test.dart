@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kanji_app/data/db/database.dart';
 import 'package:kanji_app/data/repositories/drift_user_repository.dart';
 import 'package:kanji_app/presentation/dictionary/dictionary_screen.dart';
+import 'package:kanji_app/presentation/dictionary/widgets/kanji_result_tile.dart';
+import 'package:kanji_app/presentation/shared/widgets/vocab_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/pump_app.dart';
@@ -43,6 +45,11 @@ void main() {
     await settle(tester);
     expect(find.text('Kanji'), findsOneWidget);
     expect(find.text('Kosakata'), findsOneWidget);
+    final semantics = tester.ensureSemantics();
+    await tester.pump();
+    expect(tester.getSemantics(find.byType(KanjiResultTile).first), isSemantics(isButton: true, hasTapAction: true));
+    expect(tester.getSemantics(find.byType(VocabTile).first), isSemantics(isButton: true, hasTapAction: true));
+    semantics.dispose();
     final results = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
     await tester.scrollUntilVisible(find.text('休む'), 200, scrollable: results);
     await tester.tap(find.text('休む'));
