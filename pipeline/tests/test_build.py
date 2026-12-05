@@ -1,0 +1,71 @@
+import json
+import sqlite3
+
+import pytest
+
+from make_fixtures import LEVELS, write_all
+from kanjiapp_pipeline.build_db import build_content_db, load_pipeline_data, todo_entries
+from kanjiapp_pipeline.translations import TranslationError
+
+
+@pytest.fixture
+def tr_fixture(tmp_path):
+    d = tmp_path / "id"
+    d.mkdir()
+    (d / "kanji_001.json").write_text(json.dumps(
+        [{"id": "kanji:休", "meaning_id": "istirahat, libur", "perlu_cek": False}], ensure_ascii=False),
+        encoding="utf-8")
+    (d / "component_001.json").write_text(json.dumps(
+        [{"id": "component:亻", "meaning_id": "orang", "perlu_cek": False}], ensure_ascii=False),
+        encoding="utf-8")
+    return d
+
+
+def test_build_fixture(tmp_path, fixtures, tr_fixture):
+    r = build_content_db(tmp_path / "c.db", fixtures, tr_fixture, content_version=1)
+    assert r.violations == []
+    c = sqlite3.connect(tmp_path / "c.db")
+    assert c.execute("select literal from kanji_fts where kanji_fts match 'yasu*'").fetchall() == [("休",)]
+    assert c.execute("select literal from kanji_fts where kanji_fts match 'kyu*'").fetchall() == [("休",)]
+    assert c.execute("select literal from kanji_fts where kanji_fts match 'istirahat'").fetchall() == [("休",)]
+    assert c.execute("select component from kanji_component where literal='休' order by pos").fetchall() == [("亻",), ("木",)]
+    assert c.execute("select meaning_id from component where char='亻'").fetchone() == ("orang",)
+    assert c.execute("select meaning_id, perlu_cek from kanji where literal='休'").fetchone() == ("istirahat, libur", 0)
+    assert ("やす.む",) in c.execute("select kana from kanji_reading where literal='休' and is_primary=1").fetchall()
+    assert c.execute("select value from meta where key='content_version'").fetchone() == ("1",)
+    assert c.execute("select in_path from vocab where id='休む|やすむ'").fetchone() == (1,)
+    assert c.execute("select in_path, learn_order from vocab where id='結婚|けっこん'").fetchone() == (0, None)
+    assert "N5" in r.report_md
+
+
+def test_build_is_deterministic(tmp_path, fixtures, tr_fixture):
+    build_content_db(tmp_path / "a.db", fixtures, tr_fixture, 1)
+    build_content_db(tmp_path / "b.db", fixtures, tr_fixture, 2)
+    ca, cb = sqlite3.connect(tmp_path / "a.db"), sqlite3.connect(tmp_path / "b.db")
+    for q in ("select literal, learn_order from kanji order by learn_order",
+              "select id, learn_order from vocab order by id",
+              "select literal, rank, similar from kanji_similar order by 1, 2"):
+        assert ca.execute(q).fetchall() == cb.execute(q).fetchall()
+
+
+def test_missing_kanjidic_entry_is_violation(tmp_path, tr_fixture):
+    raw = write_all(tmp_path / "raw", levels=dict(LEVELS, 鬼=5))
+    r = build_content_db(tmp_path / "c.db", raw, tr_fixture, 1)
+    assert any("鬼" in v and "tidak ada di KANJIDIC2" in v for v in r.violations)
+
+
+def test_bad_translation_fails_build(tmp_path, fixtures):
+    d = tmp_path / "id"
+    d.mkdir()
+    (d / "kanji_001.json").write_text('[{"id":"kanji:鬱","meaning_id":"x","perlu_cek":false}]', encoding="utf-8")
+    with pytest.raises(TranslationError, match="kanji:鬱"):
+        build_content_db(tmp_path / "c.db", fixtures, d, 1)
+
+
+def test_todo_entries_follow_learn_order(fixtures):
+    e = todo_entries(load_pipeline_data(fixtures))
+    ids = [x["id"] for x in e["kanji"]]
+    assert ids.index("kanji:木") < ids.index("kanji:休")
+    assert ids[-1] == "kanji:体"                       # satu-satunya N4
+    assert {"id", "text", "level", "readings", "meaning_en"} <= e["kanji"][0].keys()
+    assert any(x["id"] == "component:亻" and x["meaning_en"] == "person" for x in e["component"])

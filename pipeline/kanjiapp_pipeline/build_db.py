@@ -1,0 +1,189 @@
+"""Menyusun content.db dari sumber mentah dan terjemahan."""
+import json
+import re
+import sqlite3
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+
+from .checks import run_checks
+from .kana import has_kanji, kata_to_hira, to_romaji
+from .kanjidic import KanjiInfo, parse_kanjidic
+from .krad import RADICAL_NAMES_EN, display_component, parse_kradfile
+from .levels import parse_kanji_levels
+from .ordering import learn_order, similar_kanji, vocab_order
+from .readings import TILDES, primary_readings
+from .report import build_report
+from .sources import SOURCES
+from .translations import Translation, load_translations
+from .vocab import Vocab, parse_vocab
+
+SCHEMA_SQL = """
+CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE kanji(literal TEXT PRIMARY KEY, level INTEGER NOT NULL, learn_order INTEGER NOT NULL UNIQUE,
+  strokes INTEGER NOT NULL, freq INTEGER, grade INTEGER, meaning_en TEXT NOT NULL,
+  meaning_id TEXT, perlu_cek INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE kanji_reading(literal TEXT NOT NULL REFERENCES kanji, kind TEXT NOT NULL CHECK(kind IN('on','kun')),
+  kana TEXT NOT NULL, romaji TEXT NOT NULL, is_primary INTEGER NOT NULL, pos INTEGER NOT NULL,
+  PRIMARY KEY(literal, kind, kana));
+CREATE TABLE component(char TEXT PRIMARY KEY, meaning_en TEXT NOT NULL, meaning_id TEXT, perlu_cek INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE kanji_component(literal TEXT NOT NULL REFERENCES kanji, pos INTEGER NOT NULL,
+  component TEXT NOT NULL REFERENCES component, PRIMARY KEY(literal, pos));
+CREATE TABLE kanji_similar(literal TEXT NOT NULL REFERENCES kanji, rank INTEGER NOT NULL,
+  similar TEXT NOT NULL REFERENCES kanji, PRIMARY KEY(literal, rank));
+CREATE TABLE vocab(id TEXT PRIMARY KEY, written TEXT NOT NULL, reading TEXT NOT NULL, romaji TEXT NOT NULL,
+  level INTEGER NOT NULL, meaning_en TEXT NOT NULL, meaning_id TEXT, perlu_cek INTEGER NOT NULL DEFAULT 0,
+  variants TEXT NOT NULL DEFAULT '', in_path INTEGER NOT NULL, learn_order INTEGER UNIQUE);
+CREATE TABLE vocab_kanji(vocab_id TEXT NOT NULL REFERENCES vocab, pos INTEGER NOT NULL, literal TEXT NOT NULL,
+  PRIMARY KEY(vocab_id, pos));
+CREATE VIRTUAL TABLE kanji_fts USING fts5(literal UNINDEXED, meaning_id, meaning_en, kana, romaji,
+  tokenize="unicode61 remove_diacritics 2");
+CREATE VIRTUAL TABLE vocab_fts USING fts5(id UNINDEXED, written, reading, romaji, meaning_id, meaning_en,
+  tokenize="unicode61 remove_diacritics 2");
+"""
+_RADICAL_NOTE = re.compile(r"\s*\(?radical\b.*$", re.IGNORECASE)
+
+
+@dataclass
+class PipelineData:
+    kanji: dict[str, KanjiInfo]          # hanya kanji N5–N2 yang ada di KANJIDIC2
+    levels: dict[str, int]
+    missing: list[str]                   # di daftar level tapi tidak ada di KANJIDIC2
+    order: list[str]
+    components: dict[str, list[str]]     # literal -> bentuk tampil
+    component_en: dict[str, str]         # bentuk tampil -> arti Inggris
+    primary: dict[str, set[tuple[str, str]]]
+    similar: dict[str, list[str]]
+    vocab: list[Vocab]
+    vocab_order: list[str]
+
+
+@dataclass
+class BuildResult:
+    violations: list[str]
+    report_md: str
+
+
+def _component_en(char: str, all_kanji: dict[str, KanjiInfo]) -> str:
+    if char in RADICAL_NAMES_EN:
+        return RADICAL_NAMES_EN[char]
+    info = all_kanji.get(char)
+    for m in info.meanings_en if info else ():
+        cleaned = _RADICAL_NOTE.sub("", m).strip()
+        if cleaned:
+            return cleaned
+    return ""
+
+
+def load_pipeline_data(raw_dir: Path) -> PipelineData:
+    all_kanji = parse_kanjidic(raw_dir / "kanjidic2.xml.gz")
+    krad = parse_kradfile(raw_dir / "kradzip.zip")
+    all_levels = parse_kanji_levels(raw_dir / "kanji.json")
+    missing = sorted(k for k in all_levels if k not in all_kanji)
+    levels = {k: v for k, v in all_levels.items() if k in all_kanji}
+    kanji = {k: all_kanji[k] for k in levels}
+    vocab = parse_vocab({n: raw_dir / f"n{n}.csv" for n in (5, 4, 3, 2)})
+    order = learn_order(levels, krad, kanji)
+    components: dict[str, list[str]] = {}
+    for k in order:
+        seen: list[str] = []
+        for c in krad.get(k, ()):
+            d = display_component(c)
+            if d not in seen:
+                seen.append(d)
+        components[k] = seen
+    component_en = {c: _component_en(c, all_kanji) for cs in components.values() for c in cs}
+    return PipelineData(
+        kanji=kanji, levels=levels, missing=missing, order=order,
+        components=components, component_en=component_en,
+        primary=primary_readings(kanji, vocab, all_kanji=all_kanji),
+        similar=similar_kanji(levels, krad, kanji, order),
+        vocab=vocab, vocab_order=vocab_order(vocab, levels, order),
+    )
+
+
+def _primary_text(d: PipelineData, k: str) -> str:
+    info = d.kanji[k]
+    return " / ".join(r for kind, rs in (("on", info.on), ("kun", info.kun)) for r in rs if (kind, r) in d.primary[k])
+
+
+def todo_entries(d: PipelineData) -> dict[str, list[dict]]:
+    kanji = [{"id": f"kanji:{k}", "text": k, "level": d.levels[k], "readings": _primary_text(d, k),
+              "meaning_en": "; ".join(d.kanji[k].meanings_en)} for k in d.order]
+    comps: list[dict] = []
+    seen: set[str] = set()
+    for k in d.order:
+        for c in d.components[k]:
+            if c not in seen:
+                seen.add(c)
+                comps.append({"id": f"component:{c}", "text": c, "level": d.levels[k], "readings": "",
+                              "meaning_en": d.component_en[c]})
+    return {"kanji": kanji, "component": comps}
+
+
+def _search_forms(reading: str, kind: str) -> list[str]:
+    clean = reading.replace("-", "")
+    full = kata_to_hira(clean.replace(".", ""))
+    stem = kata_to_hira(clean.split(".", 1)[0]) if kind == "kun" else full
+    return [full] if stem == full else [full, stem]
+
+
+def _write(conn: sqlite3.Connection, d: PipelineData, tr: dict[str, Translation], version: int) -> None:
+    conn.executescript(SCHEMA_SQL)
+    meta = {"content_version": str(version), "built_at": datetime.now(UTC).isoformat(timespec="seconds"),
+            "sources": json.dumps(SOURCES)}
+    conn.executemany("INSERT INTO meta VALUES(?,?)", meta.items())
+    for c, en in d.component_en.items():
+        t = tr.get(f"component:{c}")
+        conn.execute("INSERT INTO component VALUES(?,?,?,?)", (c, en, t and t.meaning_id, int(bool(t and t.perlu_cek))))
+    for pos, k in enumerate(d.order, start=1):
+        info, t = d.kanji[k], tr.get(f"kanji:{k}")
+        conn.execute("INSERT INTO kanji VALUES(?,?,?,?,?,?,?,?,?)", (
+            k, d.levels[k], pos, info.strokes, info.freq, info.grade, "; ".join(info.meanings_en),
+            t and t.meaning_id, int(bool(t and t.perlu_cek))))
+        kana_forms: list[str] = []
+        rpos = 0
+        for kind, readings in (("on", info.on), ("kun", info.kun)):
+            for r in readings:
+                cur = conn.execute("INSERT OR IGNORE INTO kanji_reading VALUES(?,?,?,?,?,?)",
+                                   (k, kind, r, to_romaji(r), int((kind, r) in d.primary[k]), rpos))
+                rpos += cur.rowcount
+                kana_forms += _search_forms(r, kind)
+        for i, c in enumerate(d.components[k]):
+            conn.execute("INSERT INTO kanji_component VALUES(?,?,?)", (k, i, c))
+        for rank, s in enumerate(d.similar.get(k, []), start=1):
+            conn.execute("INSERT INTO kanji_similar VALUES(?,?,?)", (k, rank, s))
+        forms = list(dict.fromkeys(kana_forms))
+        conn.execute("INSERT INTO kanji_fts VALUES(?,?,?,?,?)", (
+            k, t.meaning_id if t else "", "; ".join(info.meanings_en), " ".join(forms),
+            " ".join(to_romaji(f) for f in forms)))
+    vpos = {vid: i for i, vid in enumerate(d.vocab_order, start=1)}
+    for v in d.vocab:
+        t = tr.get(f"vocab:{v.id}")
+        plain = kata_to_hira("".join(ch for ch in v.reading if ch not in TILDES))
+        conn.execute("INSERT INTO vocab VALUES(?,?,?,?,?,?,?,?,?,?,?)", (
+            v.id, v.written, v.reading, to_romaji(plain), v.level, v.meaning_en, t and t.meaning_id,
+            int(bool(t and t.perlu_cek)), v.variants, int(v.id in vpos), vpos.get(v.id)))
+        chars = [c for c in v.written if has_kanji(c) and c != "々"]
+        conn.executemany("INSERT INTO vocab_kanji VALUES(?,?,?)", [(v.id, i, c) for i, c in enumerate(chars)])
+        conn.execute("INSERT INTO vocab_fts VALUES(?,?,?,?,?,?)", (
+            v.id, v.written, plain, to_romaji(plain), t.meaning_id if t else "", v.meaning_en))
+
+
+def build_content_db(out_path: Path, raw_dir: Path, translations_dir: Path, content_version: int) -> BuildResult:
+    d = load_pipeline_data(raw_dir)
+    known = {f"kanji:{k}" for k in d.kanji} | {f"component:{c}" for c in d.component_en} | \
+            {f"vocab:{v.id}" for v in d.vocab}
+    tr = load_translations(translations_dir, known) if translations_dir.exists() else {}
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.unlink(missing_ok=True)
+    conn = sqlite3.connect(out_path)
+    try:
+        with conn:
+            _write(conn, d, tr, content_version)
+        violations = [f"{k}: ada di daftar level tapi tidak ada di KANJIDIC2" for k in d.missing]
+        violations += run_checks(conn, d.levels)
+        report = build_report(conn, d, violations)
+    finally:
+        conn.close()
+    return BuildResult(violations, report)
