@@ -124,7 +124,7 @@ void main() {
 
   test('pelajaran tertunda yang kanjinya hilang dari content tidak memakai kuota', () async {
     await setNewPerDay(0);
-    await user.markLessonSeen('鬱', now);
+    await user.markIntroSeen('kanji:鬱', now);
     final e = engine();
     await e.start();
     expect(e.current, isA<DoneStep>());
@@ -133,7 +133,7 @@ void main() {
   test('lebih dari 5 pelajaran tertunda: semuanya muncul di dua kelompok', () async {
     await setNewPerDay(0);
     for (final l in ['日', '一', '国', '人', '年', '大', '十']) {
-      await user.markLessonSeen(l, now);
+      await user.markIntroSeen(CardState.idFor(l), now);
     }
     final e = engine();
     await e.start();

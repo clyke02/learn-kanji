@@ -1376,18 +1376,16 @@ class PriorityQueueCompanion extends UpdateCompanion<PriorityRow> {
   }
 }
 
-class $PendingLessonsTable extends PendingLessons
-    with TableInfo<$PendingLessonsTable, PendingLessonRow> {
+class $PendingIntrosTable extends PendingIntros
+    with TableInfo<$PendingIntrosTable, PendingIntroRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $PendingLessonsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _literalMeta = const VerificationMeta(
-    'literal',
-  );
+  $PendingIntrosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _cardIdMeta = const VerificationMeta('cardId');
   @override
-  late final GeneratedColumn<String> literal = GeneratedColumn<String>(
-    'literal',
+  late final GeneratedColumn<String> cardId = GeneratedColumn<String>(
+    'card_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -1403,26 +1401,26 @@ class $PendingLessonsTable extends PendingLessons
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [literal, seenAt];
+  List<GeneratedColumn> get $columns => [cardId, seenAt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'pending_lessons';
+  static const String $name = 'pending_intros';
   @override
   VerificationContext validateIntegrity(
-    Insertable<PendingLessonRow> instance, {
+    Insertable<PendingIntroRow> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
-    if (data.containsKey('literal')) {
+    if (data.containsKey('card_id')) {
       context.handle(
-        _literalMeta,
-        literal.isAcceptableOrUnknown(data['literal']!, _literalMeta),
+        _cardIdMeta,
+        cardId.isAcceptableOrUnknown(data['card_id']!, _cardIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_literalMeta);
+      context.missing(_cardIdMeta);
     }
     if (data.containsKey('seen_at')) {
       context.handle(
@@ -1436,14 +1434,14 @@ class $PendingLessonsTable extends PendingLessons
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {literal};
+  Set<GeneratedColumn> get $primaryKey => {cardId};
   @override
-  PendingLessonRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+  PendingIntroRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return PendingLessonRow(
-      literal: attachedDatabase.typeMapping.read(
+    return PendingIntroRow(
+      cardId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}literal'],
+        data['${effectivePrefix}card_id'],
       )!,
       seenAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
@@ -1453,38 +1451,34 @@ class $PendingLessonsTable extends PendingLessons
   }
 
   @override
-  $PendingLessonsTable createAlias(String alias) {
-    return $PendingLessonsTable(attachedDatabase, alias);
+  $PendingIntrosTable createAlias(String alias) {
+    return $PendingIntrosTable(attachedDatabase, alias);
   }
 }
 
-class PendingLessonRow extends DataClass
-    implements Insertable<PendingLessonRow> {
-  final String literal;
+class PendingIntroRow extends DataClass implements Insertable<PendingIntroRow> {
+  final String cardId;
   final DateTime seenAt;
-  const PendingLessonRow({required this.literal, required this.seenAt});
+  const PendingIntroRow({required this.cardId, required this.seenAt});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['literal'] = Variable<String>(literal);
+    map['card_id'] = Variable<String>(cardId);
     map['seen_at'] = Variable<DateTime>(seenAt);
     return map;
   }
 
-  PendingLessonsCompanion toCompanion(bool nullToAbsent) {
-    return PendingLessonsCompanion(
-      literal: Value(literal),
-      seenAt: Value(seenAt),
-    );
+  PendingIntrosCompanion toCompanion(bool nullToAbsent) {
+    return PendingIntrosCompanion(cardId: Value(cardId), seenAt: Value(seenAt));
   }
 
-  factory PendingLessonRow.fromJson(
+  factory PendingIntroRow.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return PendingLessonRow(
-      literal: serializer.fromJson<String>(json['literal']),
+    return PendingIntroRow(
+      cardId: serializer.fromJson<String>(json['cardId']),
       seenAt: serializer.fromJson<DateTime>(json['seenAt']),
     );
   }
@@ -1492,76 +1486,76 @@ class PendingLessonRow extends DataClass
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'literal': serializer.toJson<String>(literal),
+      'cardId': serializer.toJson<String>(cardId),
       'seenAt': serializer.toJson<DateTime>(seenAt),
     };
   }
 
-  PendingLessonRow copyWith({String? literal, DateTime? seenAt}) =>
-      PendingLessonRow(
-        literal: literal ?? this.literal,
+  PendingIntroRow copyWith({String? cardId, DateTime? seenAt}) =>
+      PendingIntroRow(
+        cardId: cardId ?? this.cardId,
         seenAt: seenAt ?? this.seenAt,
       );
-  PendingLessonRow copyWithCompanion(PendingLessonsCompanion data) {
-    return PendingLessonRow(
-      literal: data.literal.present ? data.literal.value : this.literal,
+  PendingIntroRow copyWithCompanion(PendingIntrosCompanion data) {
+    return PendingIntroRow(
+      cardId: data.cardId.present ? data.cardId.value : this.cardId,
       seenAt: data.seenAt.present ? data.seenAt.value : this.seenAt,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('PendingLessonRow(')
-          ..write('literal: $literal, ')
+    return (StringBuffer('PendingIntroRow(')
+          ..write('cardId: $cardId, ')
           ..write('seenAt: $seenAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(literal, seenAt);
+  int get hashCode => Object.hash(cardId, seenAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is PendingLessonRow &&
-          other.literal == this.literal &&
+      (other is PendingIntroRow &&
+          other.cardId == this.cardId &&
           other.seenAt == this.seenAt);
 }
 
-class PendingLessonsCompanion extends UpdateCompanion<PendingLessonRow> {
-  final Value<String> literal;
+class PendingIntrosCompanion extends UpdateCompanion<PendingIntroRow> {
+  final Value<String> cardId;
   final Value<DateTime> seenAt;
   final Value<int> rowid;
-  const PendingLessonsCompanion({
-    this.literal = const Value.absent(),
+  const PendingIntrosCompanion({
+    this.cardId = const Value.absent(),
     this.seenAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  PendingLessonsCompanion.insert({
-    required String literal,
+  PendingIntrosCompanion.insert({
+    required String cardId,
     required DateTime seenAt,
     this.rowid = const Value.absent(),
-  }) : literal = Value(literal),
+  }) : cardId = Value(cardId),
        seenAt = Value(seenAt);
-  static Insertable<PendingLessonRow> custom({
-    Expression<String>? literal,
+  static Insertable<PendingIntroRow> custom({
+    Expression<String>? cardId,
     Expression<DateTime>? seenAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
-      if (literal != null) 'literal': literal,
+      if (cardId != null) 'card_id': cardId,
       if (seenAt != null) 'seen_at': seenAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
-  PendingLessonsCompanion copyWith({
-    Value<String>? literal,
+  PendingIntrosCompanion copyWith({
+    Value<String>? cardId,
     Value<DateTime>? seenAt,
     Value<int>? rowid,
   }) {
-    return PendingLessonsCompanion(
-      literal: literal ?? this.literal,
+    return PendingIntrosCompanion(
+      cardId: cardId ?? this.cardId,
       seenAt: seenAt ?? this.seenAt,
       rowid: rowid ?? this.rowid,
     );
@@ -1570,8 +1564,8 @@ class PendingLessonsCompanion extends UpdateCompanion<PendingLessonRow> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    if (literal.present) {
-      map['literal'] = Variable<String>(literal.value);
+    if (cardId.present) {
+      map['card_id'] = Variable<String>(cardId.value);
     }
     if (seenAt.present) {
       map['seen_at'] = Variable<DateTime>(seenAt.value);
@@ -1584,9 +1578,298 @@ class PendingLessonsCompanion extends UpdateCompanion<PendingLessonRow> {
 
   @override
   String toString() {
-    return (StringBuffer('PendingLessonsCompanion(')
-          ..write('literal: $literal, ')
+    return (StringBuffer('PendingIntrosCompanion(')
+          ..write('cardId: $cardId, ')
           ..write('seenAt: $seenAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $VocabNotesTable extends VocabNotes
+    with TableInfo<$VocabNotesTable, VocabNoteRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VocabNotesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _vocabIdMeta = const VerificationMeta(
+    'vocabId',
+  );
+  @override
+  late final GeneratedColumn<String> vocabId = GeneratedColumn<String>(
+    'vocab_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _meaningOverrideMeta = const VerificationMeta(
+    'meaningOverride',
+  );
+  @override
+  late final GeneratedColumn<String> meaningOverride = GeneratedColumn<String>(
+    'meaning_override',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _readingOverrideMeta = const VerificationMeta(
+    'readingOverride',
+  );
+  @override
+  late final GeneratedColumn<String> readingOverride = GeneratedColumn<String>(
+    'reading_override',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    vocabId,
+    meaningOverride,
+    readingOverride,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'vocab_notes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<VocabNoteRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('vocab_id')) {
+      context.handle(
+        _vocabIdMeta,
+        vocabId.isAcceptableOrUnknown(data['vocab_id']!, _vocabIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_vocabIdMeta);
+    }
+    if (data.containsKey('meaning_override')) {
+      context.handle(
+        _meaningOverrideMeta,
+        meaningOverride.isAcceptableOrUnknown(
+          data['meaning_override']!,
+          _meaningOverrideMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reading_override')) {
+      context.handle(
+        _readingOverrideMeta,
+        readingOverride.isAcceptableOrUnknown(
+          data['reading_override']!,
+          _readingOverrideMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {vocabId};
+  @override
+  VocabNoteRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return VocabNoteRow(
+      vocabId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}vocab_id'],
+      )!,
+      meaningOverride: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}meaning_override'],
+      ),
+      readingOverride: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reading_override'],
+      ),
+    );
+  }
+
+  @override
+  $VocabNotesTable createAlias(String alias) {
+    return $VocabNotesTable(attachedDatabase, alias);
+  }
+}
+
+class VocabNoteRow extends DataClass implements Insertable<VocabNoteRow> {
+  final String vocabId;
+  final String? meaningOverride;
+  final String? readingOverride;
+  const VocabNoteRow({
+    required this.vocabId,
+    this.meaningOverride,
+    this.readingOverride,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['vocab_id'] = Variable<String>(vocabId);
+    if (!nullToAbsent || meaningOverride != null) {
+      map['meaning_override'] = Variable<String>(meaningOverride);
+    }
+    if (!nullToAbsent || readingOverride != null) {
+      map['reading_override'] = Variable<String>(readingOverride);
+    }
+    return map;
+  }
+
+  VocabNotesCompanion toCompanion(bool nullToAbsent) {
+    return VocabNotesCompanion(
+      vocabId: Value(vocabId),
+      meaningOverride: meaningOverride == null && nullToAbsent
+          ? const Value.absent()
+          : Value(meaningOverride),
+      readingOverride: readingOverride == null && nullToAbsent
+          ? const Value.absent()
+          : Value(readingOverride),
+    );
+  }
+
+  factory VocabNoteRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return VocabNoteRow(
+      vocabId: serializer.fromJson<String>(json['vocabId']),
+      meaningOverride: serializer.fromJson<String?>(json['meaningOverride']),
+      readingOverride: serializer.fromJson<String?>(json['readingOverride']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'vocabId': serializer.toJson<String>(vocabId),
+      'meaningOverride': serializer.toJson<String?>(meaningOverride),
+      'readingOverride': serializer.toJson<String?>(readingOverride),
+    };
+  }
+
+  VocabNoteRow copyWith({
+    String? vocabId,
+    Value<String?> meaningOverride = const Value.absent(),
+    Value<String?> readingOverride = const Value.absent(),
+  }) => VocabNoteRow(
+    vocabId: vocabId ?? this.vocabId,
+    meaningOverride: meaningOverride.present
+        ? meaningOverride.value
+        : this.meaningOverride,
+    readingOverride: readingOverride.present
+        ? readingOverride.value
+        : this.readingOverride,
+  );
+  VocabNoteRow copyWithCompanion(VocabNotesCompanion data) {
+    return VocabNoteRow(
+      vocabId: data.vocabId.present ? data.vocabId.value : this.vocabId,
+      meaningOverride: data.meaningOverride.present
+          ? data.meaningOverride.value
+          : this.meaningOverride,
+      readingOverride: data.readingOverride.present
+          ? data.readingOverride.value
+          : this.readingOverride,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VocabNoteRow(')
+          ..write('vocabId: $vocabId, ')
+          ..write('meaningOverride: $meaningOverride, ')
+          ..write('readingOverride: $readingOverride')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(vocabId, meaningOverride, readingOverride);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is VocabNoteRow &&
+          other.vocabId == this.vocabId &&
+          other.meaningOverride == this.meaningOverride &&
+          other.readingOverride == this.readingOverride);
+}
+
+class VocabNotesCompanion extends UpdateCompanion<VocabNoteRow> {
+  final Value<String> vocabId;
+  final Value<String?> meaningOverride;
+  final Value<String?> readingOverride;
+  final Value<int> rowid;
+  const VocabNotesCompanion({
+    this.vocabId = const Value.absent(),
+    this.meaningOverride = const Value.absent(),
+    this.readingOverride = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  VocabNotesCompanion.insert({
+    required String vocabId,
+    this.meaningOverride = const Value.absent(),
+    this.readingOverride = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : vocabId = Value(vocabId);
+  static Insertable<VocabNoteRow> custom({
+    Expression<String>? vocabId,
+    Expression<String>? meaningOverride,
+    Expression<String>? readingOverride,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (vocabId != null) 'vocab_id': vocabId,
+      if (meaningOverride != null) 'meaning_override': meaningOverride,
+      if (readingOverride != null) 'reading_override': readingOverride,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  VocabNotesCompanion copyWith({
+    Value<String>? vocabId,
+    Value<String?>? meaningOverride,
+    Value<String?>? readingOverride,
+    Value<int>? rowid,
+  }) {
+    return VocabNotesCompanion(
+      vocabId: vocabId ?? this.vocabId,
+      meaningOverride: meaningOverride ?? this.meaningOverride,
+      readingOverride: readingOverride ?? this.readingOverride,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (vocabId.present) {
+      map['vocab_id'] = Variable<String>(vocabId.value);
+    }
+    if (meaningOverride.present) {
+      map['meaning_override'] = Variable<String>(meaningOverride.value);
+    }
+    if (readingOverride.present) {
+      map['reading_override'] = Variable<String>(readingOverride.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VocabNotesCompanion(')
+          ..write('vocabId: $vocabId, ')
+          ..write('meaningOverride: $meaningOverride, ')
+          ..write('readingOverride: $readingOverride, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1808,7 +2091,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ReviewLogsTable reviewLogs = $ReviewLogsTable(this);
   late final $KanjiNotesTable kanjiNotes = $KanjiNotesTable(this);
   late final $PriorityQueueTable priorityQueue = $PriorityQueueTable(this);
-  late final $PendingLessonsTable pendingLessons = $PendingLessonsTable(this);
+  late final $PendingIntrosTable pendingIntros = $PendingIntrosTable(this);
+  late final $VocabNotesTable vocabNotes = $VocabNotesTable(this);
   late final $SettingsTableTable settingsTable = $SettingsTableTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -1819,7 +2103,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     reviewLogs,
     kanjiNotes,
     priorityQueue,
-    pendingLessons,
+    pendingIntros,
+    vocabNotes,
     settingsTable,
   ];
 }
@@ -2620,30 +2905,30 @@ typedef $$PriorityQueueTableProcessedTableManager =
       PriorityRow,
       PrefetchHooks Function()
     >;
-typedef $$PendingLessonsTableCreateCompanionBuilder =
-    PendingLessonsCompanion Function({
-      required String literal,
+typedef $$PendingIntrosTableCreateCompanionBuilder =
+    PendingIntrosCompanion Function({
+      required String cardId,
       required DateTime seenAt,
       Value<int> rowid,
     });
-typedef $$PendingLessonsTableUpdateCompanionBuilder =
-    PendingLessonsCompanion Function({
-      Value<String> literal,
+typedef $$PendingIntrosTableUpdateCompanionBuilder =
+    PendingIntrosCompanion Function({
+      Value<String> cardId,
       Value<DateTime> seenAt,
       Value<int> rowid,
     });
 
-class $$PendingLessonsTableFilterComposer
-    extends Composer<_$AppDatabase, $PendingLessonsTable> {
-  $$PendingLessonsTableFilterComposer({
+class $$PendingIntrosTableFilterComposer
+    extends Composer<_$AppDatabase, $PendingIntrosTable> {
+  $$PendingIntrosTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get literal => $composableBuilder(
-    column: $table.literal,
+  ColumnFilters<String> get cardId => $composableBuilder(
+    column: $table.cardId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2653,17 +2938,17 @@ class $$PendingLessonsTableFilterComposer
   );
 }
 
-class $$PendingLessonsTableOrderingComposer
-    extends Composer<_$AppDatabase, $PendingLessonsTable> {
-  $$PendingLessonsTableOrderingComposer({
+class $$PendingIntrosTableOrderingComposer
+    extends Composer<_$AppDatabase, $PendingIntrosTable> {
+  $$PendingIntrosTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get literal => $composableBuilder(
-    column: $table.literal,
+  ColumnOrderings<String> get cardId => $composableBuilder(
+    column: $table.cardId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -2673,85 +2958,79 @@ class $$PendingLessonsTableOrderingComposer
   );
 }
 
-class $$PendingLessonsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $PendingLessonsTable> {
-  $$PendingLessonsTableAnnotationComposer({
+class $$PendingIntrosTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PendingIntrosTable> {
+  $$PendingIntrosTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get literal =>
-      $composableBuilder(column: $table.literal, builder: (column) => column);
+  GeneratedColumn<String> get cardId =>
+      $composableBuilder(column: $table.cardId, builder: (column) => column);
 
   GeneratedColumn<DateTime> get seenAt =>
       $composableBuilder(column: $table.seenAt, builder: (column) => column);
 }
 
-class $$PendingLessonsTableTableManager
+class $$PendingIntrosTableTableManager
     extends
         RootTableManager<
           _$AppDatabase,
-          $PendingLessonsTable,
-          PendingLessonRow,
-          $$PendingLessonsTableFilterComposer,
-          $$PendingLessonsTableOrderingComposer,
-          $$PendingLessonsTableAnnotationComposer,
-          $$PendingLessonsTableCreateCompanionBuilder,
-          $$PendingLessonsTableUpdateCompanionBuilder,
+          $PendingIntrosTable,
+          PendingIntroRow,
+          $$PendingIntrosTableFilterComposer,
+          $$PendingIntrosTableOrderingComposer,
+          $$PendingIntrosTableAnnotationComposer,
+          $$PendingIntrosTableCreateCompanionBuilder,
+          $$PendingIntrosTableUpdateCompanionBuilder,
           (
-            PendingLessonRow,
-            BaseReferences<
-              _$AppDatabase,
-              $PendingLessonsTable,
-              PendingLessonRow
-            >,
+            PendingIntroRow,
+            BaseReferences<_$AppDatabase, $PendingIntrosTable, PendingIntroRow>,
           ),
-          PendingLessonRow,
+          PendingIntroRow,
           PrefetchHooks Function()
         > {
-  $$PendingLessonsTableTableManager(
-    _$AppDatabase db,
-    $PendingLessonsTable table,
-  ) : super(
+  $$PendingIntrosTableTableManager(_$AppDatabase db, $PendingIntrosTable table)
+    : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$PendingLessonsTableFilterComposer($db: db, $table: table),
+              $$PendingIntrosTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$PendingLessonsTableOrderingComposer($db: db, $table: table),
+              $$PendingIntrosTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$PendingLessonsTableAnnotationComposer($db: db, $table: table),
+              $$PendingIntrosTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<String> literal = const Value.absent(),
+                Value<String> cardId = const Value.absent(),
                 Value<DateTime> seenAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => PendingLessonsCompanion(
-                literal: literal,
+              }) => PendingIntrosCompanion(
+                cardId: cardId,
                 seenAt: seenAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
-                required String literal,
+                required String cardId,
                 required DateTime seenAt,
                 Value<int> rowid = const Value.absent(),
-              }) => PendingLessonsCompanion.insert(
-                literal: literal,
+              }) => PendingIntrosCompanion.insert(
+                cardId: cardId,
                 seenAt: seenAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$PendingLessonsTable, PendingLessonRow>(table),
+                  e.readTable<$PendingIntrosTable, PendingIntroRow>(table),
                   BaseReferences<
                     _$AppDatabase,
-                    $PendingLessonsTable,
-                    PendingLessonRow
+                    $PendingIntrosTable,
+                    PendingIntroRow
                   >(db, table, e),
                 ),
               )
@@ -2761,21 +3040,194 @@ class $$PendingLessonsTableTableManager
       );
 }
 
-typedef $$PendingLessonsTableProcessedTableManager =
+typedef $$PendingIntrosTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $PendingLessonsTable,
-      PendingLessonRow,
-      $$PendingLessonsTableFilterComposer,
-      $$PendingLessonsTableOrderingComposer,
-      $$PendingLessonsTableAnnotationComposer,
-      $$PendingLessonsTableCreateCompanionBuilder,
-      $$PendingLessonsTableUpdateCompanionBuilder,
+      $PendingIntrosTable,
+      PendingIntroRow,
+      $$PendingIntrosTableFilterComposer,
+      $$PendingIntrosTableOrderingComposer,
+      $$PendingIntrosTableAnnotationComposer,
+      $$PendingIntrosTableCreateCompanionBuilder,
+      $$PendingIntrosTableUpdateCompanionBuilder,
       (
-        PendingLessonRow,
-        BaseReferences<_$AppDatabase, $PendingLessonsTable, PendingLessonRow>,
+        PendingIntroRow,
+        BaseReferences<_$AppDatabase, $PendingIntrosTable, PendingIntroRow>,
       ),
-      PendingLessonRow,
+      PendingIntroRow,
+      PrefetchHooks Function()
+    >;
+typedef $$VocabNotesTableCreateCompanionBuilder = VocabNotesCompanion Function({
+  required String vocabId,
+  Value<String?> meaningOverride,
+  Value<String?> readingOverride,
+  Value<int> rowid,
+});
+typedef $$VocabNotesTableUpdateCompanionBuilder = VocabNotesCompanion Function({
+  Value<String> vocabId,
+  Value<String?> meaningOverride,
+  Value<String?> readingOverride,
+  Value<int> rowid,
+});
+
+class $$VocabNotesTableFilterComposer
+    extends Composer<_$AppDatabase, $VocabNotesTable> {
+  $$VocabNotesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get vocabId => $composableBuilder(
+    column: $table.vocabId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get meaningOverride => $composableBuilder(
+    column: $table.meaningOverride,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get readingOverride => $composableBuilder(
+    column: $table.readingOverride,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$VocabNotesTableOrderingComposer
+    extends Composer<_$AppDatabase, $VocabNotesTable> {
+  $$VocabNotesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get vocabId => $composableBuilder(
+    column: $table.vocabId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get meaningOverride => $composableBuilder(
+    column: $table.meaningOverride,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get readingOverride => $composableBuilder(
+    column: $table.readingOverride,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$VocabNotesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $VocabNotesTable> {
+  $$VocabNotesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get vocabId =>
+      $composableBuilder(column: $table.vocabId, builder: (column) => column);
+
+  GeneratedColumn<String> get meaningOverride => $composableBuilder(
+    column: $table.meaningOverride,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get readingOverride => $composableBuilder(
+    column: $table.readingOverride,
+    builder: (column) => column,
+  );
+}
+
+class $$VocabNotesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $VocabNotesTable,
+          VocabNoteRow,
+          $$VocabNotesTableFilterComposer,
+          $$VocabNotesTableOrderingComposer,
+          $$VocabNotesTableAnnotationComposer,
+          $$VocabNotesTableCreateCompanionBuilder,
+          $$VocabNotesTableUpdateCompanionBuilder,
+          (
+            VocabNoteRow,
+            BaseReferences<_$AppDatabase, $VocabNotesTable, VocabNoteRow>,
+          ),
+          VocabNoteRow,
+          PrefetchHooks Function()
+        > {
+  $$VocabNotesTableTableManager(_$AppDatabase db, $VocabNotesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$VocabNotesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$VocabNotesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$VocabNotesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> vocabId = const Value.absent(),
+                Value<String?> meaningOverride = const Value.absent(),
+                Value<String?> readingOverride = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VocabNotesCompanion(
+                vocabId: vocabId,
+                meaningOverride: meaningOverride,
+                readingOverride: readingOverride,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String vocabId,
+                Value<String?> meaningOverride = const Value.absent(),
+                Value<String?> readingOverride = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VocabNotesCompanion.insert(
+                vocabId: vocabId,
+                meaningOverride: meaningOverride,
+                readingOverride: readingOverride,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$VocabNotesTable, VocabNoteRow>(table),
+                  BaseReferences<_$AppDatabase, $VocabNotesTable, VocabNoteRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$VocabNotesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $VocabNotesTable,
+      VocabNoteRow,
+      $$VocabNotesTableFilterComposer,
+      $$VocabNotesTableOrderingComposer,
+      $$VocabNotesTableAnnotationComposer,
+      $$VocabNotesTableCreateCompanionBuilder,
+      $$VocabNotesTableUpdateCompanionBuilder,
+      (
+        VocabNoteRow,
+        BaseReferences<_$AppDatabase, $VocabNotesTable, VocabNoteRow>,
+      ),
+      VocabNoteRow,
       PrefetchHooks Function()
     >;
 typedef $$SettingsTableTableCreateCompanionBuilder =
@@ -2937,8 +3389,10 @@ class $AppDatabaseManager {
       $$KanjiNotesTableTableManager(_db, _db.kanjiNotes);
   $$PriorityQueueTableTableManager get priorityQueue =>
       $$PriorityQueueTableTableManager(_db, _db.priorityQueue);
-  $$PendingLessonsTableTableManager get pendingLessons =>
-      $$PendingLessonsTableTableManager(_db, _db.pendingLessons);
+  $$PendingIntrosTableTableManager get pendingIntros =>
+      $$PendingIntrosTableTableManager(_db, _db.pendingIntros);
+  $$VocabNotesTableTableManager get vocabNotes =>
+      $$VocabNotesTableTableManager(_db, _db.vocabNotes);
   $$SettingsTableTableTableManager get settingsTable =>
       $$SettingsTableTableTableManager(_db, _db.settingsTable);
 }

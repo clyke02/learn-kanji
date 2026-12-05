@@ -98,10 +98,13 @@ class SessionEngine {
     final seen = await user.pendingSeenAt();
     _pending
       ..clear()
-      ..addAll(await user.pendingLessons());
+      ..addAll([
+        for (final id in await user.pendingIntros())
+          if (CardState.kindOf(id) == CardKind.kanji) CardState.keyOf(id),
+      ]);
     _seenAt
       ..clear()
-      ..addAll(seen);
+      ..addAll({for (final e in seen.entries) CardState.keyOf(e.key): e.value});
     await _advance();
   }
 
@@ -201,7 +204,7 @@ class SessionEngine {
   Future<void> _showLesson() async {
     final l = _lessons[_lessonIndex];
     final now = clock();
-    await user.markLessonSeen(l, now);
+    await user.markIntroSeen(CardState.idFor(l), now);
     _seenAt.putIfAbsent(l, () => now);
     _lessonShownAt = now;
     _current = LessonStep(l, _lessonIndex + 1, _lessons.length);

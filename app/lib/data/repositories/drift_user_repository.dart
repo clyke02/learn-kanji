@@ -33,12 +33,14 @@ class DriftUserRepository implements UserRepository {
   }
 
   /// Kartu yang perlu diulang sekarang. Review: jatuh tempo sebelum awal besok (lokal).
-  /// Learning/Relearning: jatuh tempo <= sekarang. Kartu yang kanjinya tidak ada di content disembunyikan.
+  /// Learning/Relearning: jatuh tempo <= sekarang. Kartu yang kanji/katanya tidak ada di content disembunyikan.
   @override
   Future<List<CardState>> dueCards(DateTime nowLocal) async {
     final rows = await db.customSelect(
       'SELECT * FROM card_states '
-      "WHERE substr(card_id, 7) IN (SELECT literal FROM content.kanji) "
+      "WHERE ((card_id LIKE 'kanji:%' AND substr(card_id, 7) IN (SELECT literal FROM content.kanji)) "
+      "OR ((card_id LIKE 'baca:%' OR card_id LIKE 'tulis:%') "
+      "AND substr(card_id, instr(card_id, ':') + 1) IN (SELECT id FROM content.vocab))) "
       'AND ((state = ? AND due_utc < ?) OR (state <> ? AND due_utc <= ?)) '
       'ORDER BY due_utc',
       variables: [
@@ -72,12 +74,14 @@ class DriftUserRepository implements UserRepository {
             durationMs: durationMs,
             isFirst: isFirst,
           ));
-      await (db.delete(db.pendingLessons)..where((t) => t.literal.equals(updated.literal))).go();
-      await (db.delete(db.priorityQueue)..where((t) => t.literal.equals(updated.literal))).go();
+      await (db.delete(db.pendingIntros)..where((t) => t.cardId.equals(updated.cardId))).go();
+      if (updated.kind == CardKind.kanji) {
+        await (db.delete(db.priorityQueue)..where((t) => t.literal.equals(updated.literal))).go();
+      }
     });
   }
 
-  /// Kanji yang diperkenalkan pada hari lokal itu: kartu baru + pelajaran yang sudah dilihat tapi belum dites.
+  /// Kartu yang diperkenalkan pada hari lokal itu: kartu baru + pengenalan yang sudah dilihat tapi belum dites.
   @override
   Future<int> introducedOn(DateTime localDay) async {
     final from = startOfDay(localDay), to = startOfNextDay(localDay);
@@ -87,11 +91,11 @@ class DriftUserRepository implements UserRepository {
               db.cardStates.introducedAt.isSmallerThanValue(to)))
         .map((r) => r.read(db.cardStates.cardId.count())!)
         .getSingle();
-    final pending = await (db.selectOnly(db.pendingLessons)
-          ..addColumns([db.pendingLessons.literal.count()])
-          ..where(db.pendingLessons.seenAt.isBiggerOrEqualValue(from) &
-              db.pendingLessons.seenAt.isSmallerThanValue(to)))
-        .map((r) => r.read(db.pendingLessons.literal.count())!)
+    final pending = await (db.selectOnly(db.pendingIntros)
+          ..addColumns([db.pendingIntros.cardId.count()])
+          ..where(db.pendingIntros.seenAt.isBiggerOrEqualValue(from) &
+              db.pendingIntros.seenAt.isSmallerThanValue(to)))
+        .map((r) => r.read(db.pendingIntros.cardId.count())!)
         .getSingle();
     return cards + pending;
   }
@@ -166,19 +170,19 @@ class DriftUserRepository implements UserRepository {
     return [for (final r in rows) r.read<String>('literal')];
   }
 
-  /// Catat bahwa pelajaran kanji ini sudah dilihat. `seenAt` pertama dipertahankan.
+  /// Catat bahwa halaman pengenalan kartu ini sudah dilihat. `seenAt` pertama dipertahankan.
   @override
-  Future<void> markLessonSeen(String literal, DateTime at) =>
-      db.into(db.pendingLessons).insert(
-            PendingLessonsCompanion.insert(literal: literal, seenAt: at),
+  Future<void> markIntroSeen(String cardId, DateTime at) =>
+      db.into(db.pendingIntros).insert(
+            PendingIntrosCompanion.insert(cardId: cardId, seenAt: at),
             mode: InsertMode.insertOrIgnore,
           );
 
   @override
-  Future<List<String>> pendingLessons() async {
-    final rows = await db.customSelect('SELECT literal FROM pending_lessons ORDER BY seen_at, rowid',
-        readsFrom: {db.pendingLessons}).get();
-    return [for (final r in rows) r.read<String>('literal')];
+  Future<List<String>> pendingIntros() async {
+    final rows = await db.customSelect('SELECT card_id FROM pending_intros ORDER BY seen_at, rowid',
+        readsFrom: {db.pendingIntros}).get();
+    return [for (final r in rows) r.read<String>('card_id')];
   }
 
   /// Jumlah penilaian yang dicatat pada hari lokal itu.
@@ -193,11 +197,33 @@ class DriftUserRepository implements UserRepository {
         .getSingle();
   }
 
-  /// Waktu pertama kali tiap pelajaran tertunda dilihat.
+  /// Waktu pertama kali tiap pengenalan tertunda dilihat, dengan kunci ID kartu.
   @override
   Future<Map<String, DateTime>> pendingSeenAt() async {
-    final rows = await db.select(db.pendingLessons).get();
-    return {for (final r in rows) r.literal: r.seenAt};
+    final rows = await db.customSelect('SELECT card_id, seen_at FROM pending_intros ORDER BY seen_at, rowid',
+        readsFrom: {db.pendingIntros}).get();
+    return {for (final r in rows) r.read<String>('card_id'): r.read<DateTime>('seen_at')};
+  }
+
+  @override
+  Future<VocabNote?> vocabNote(String vocabId) async {
+    final r = await (db.select(db.vocabNotes)..where((t) => t.vocabId.equals(vocabId))).getSingleOrNull();
+    return r == null
+        ? null
+        : VocabNote(vocabId: r.vocabId, meaningOverride: r.meaningOverride, readingOverride: r.readingOverride);
+  }
+
+  @override
+  Future<void> saveVocabNote(VocabNote n) async {
+    if (n.isEmpty) {
+      await (db.delete(db.vocabNotes)..where((t) => t.vocabId.equals(n.vocabId))).go();
+      return;
+    }
+    await db.into(db.vocabNotes).insertOnConflictUpdate(VocabNotesCompanion.insert(
+          vocabId: n.vocabId,
+          meaningOverride: Value(n.meaningOverride),
+          readingOverride: Value(n.readingOverride),
+        ));
   }
 
   /// Rata-rata durasi nyata (detik). Null kalau log masih < 50.

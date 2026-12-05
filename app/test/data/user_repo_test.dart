@@ -51,20 +51,21 @@ void main() {
   test('introducedOn menghitung kartu dan pelajaran tertunda hari itu', () async {
     await repo.recordReview(cs('kanji:日', due: now, introduced: DateTime(2026, 12, 5, 8)), Grade.ingat, at: now, durationMs: 1, isFirst: true);
     await repo.recordReview(cs('kanji:一', due: now, introduced: DateTime(2026, 12, 4, 23, 59)), Grade.ingat, at: now, durationMs: 1, isFirst: true);
-    await repo.markLessonSeen('国', DateTime(2026, 12, 5, 9));
-    await repo.markLessonSeen('国', DateTime(2026, 12, 6, 9)); // seenAt pertama dipertahankan
-    expect(await repo.pendingLessons(), ['国']);
+    await repo.markIntroSeen('kanji:国', DateTime(2026, 12, 5, 9));
+    await repo.markIntroSeen('kanji:国', DateTime(2026, 12, 6, 9)); // seenAt pertama dipertahankan
+    expect(await repo.pendingIntros(), ['kanji:国']);
     expect(await repo.introducedOn(DateTime(2026, 12, 5)), 2);
     expect(await repo.introducedOn(DateTime(2026, 12, 6)), 0);
   });
 
   test('recordReview menghapus dari pending dan antrean prioritas', () async {
-    await repo.markLessonSeen('休', now);
+    await repo.markIntroSeen('kanji:休', now);
+    await repo.markIntroSeen('baca:休む|やすむ', now);
     await repo.enqueuePriority('休');
     await repo.enqueuePriority('木');
     expect(await repo.priorityQueue(), ['休', '木']);
     await repo.recordReview(cs('kanji:休', due: now), Grade.ingat, at: now, durationMs: 1, isFirst: true);
-    expect(await repo.pendingLessons(), isEmpty);
+    expect(await repo.pendingIntros(), ['baca:休む|やすむ']);
     expect(await repo.priorityQueue(), ['木']);
   });
 
@@ -104,5 +105,36 @@ void main() {
     expect(await repo.backupDue(DateTime(2026, 12, 5, 9)), isTrue);
     await repo.saveSettings((await repo.settings())..lastBackupAt = DateTime(2026, 12, 5, 9));
     expect(await repo.backupDue(DateTime(2026, 12, 6)), isFalse);
+  });
+
+  test('kartu kata yang hilang dari konten disembunyikan dari ulangan', () async {
+    final due = DateTime(2026, 12, 1, 9);
+    await repo.recordReview(cs('baca:運転|うんてんする', due: due), Grade.ingat, at: now, durationMs: 1, isFirst: false);
+    await repo.recordReview(cs('baca:休む|やすむ', due: due), Grade.ingat, at: now, durationMs: 1, isFirst: false);
+    await repo.recordReview(cs('tulis:休む|やすむ', due: due), Grade.ingat, at: now, durationMs: 1, isFirst: false);
+    final ids = (await repo.dueCards(now)).map((c) => c.cardId).toList();
+    expect(ids, unorderedEquals(['baca:休む|やすむ', 'tulis:休む|やすむ']));
+    expect(await repo.card('baca:運転|うんてんする'), isNotNull); // disembunyikan, tidak dihapus
+  });
+
+  test('kartu kosakata tidak menghapus antrean prioritas kanji', () async {
+    await repo.enqueuePriority('休');
+    await repo.recordReview(cs('baca:休|きゅう', due: now), Grade.ingat, at: now, durationMs: 1, isFirst: true);
+    expect(await repo.priorityQueue(), ['休']);
+  });
+
+  test('ID kartu ber-jenis', () {
+    final c = cs('tulis:一日|ついたち', due: now);
+    expect(c.kind, CardKind.tulis);
+    expect(c.key, '一日|ついたち');
+    expect(CardState.vocabCardId(CardKind.baca, '一|いち'), 'baca:一|いち');
+    expect(cs('kanji:日', due: now).kind, CardKind.kanji);
+  });
+
+  test('catatan kosakata: simpan, baca, kosong menghapus', () async {
+    await repo.saveVocabNote(const VocabNote(vocabId: '一|いち', meaningOverride: 'satu buah'));
+    expect((await repo.vocabNote('一|いち'))!.meaningOverride, 'satu buah');
+    await repo.saveVocabNote(const VocabNote(vocabId: '一|いち'));
+    expect(await repo.vocabNote('一|いち'), isNull);
   });
 }

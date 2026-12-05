@@ -90,6 +90,15 @@ void main() {
       await expectRejected(f, 'versi aplikasi yang lebih baru');
     });
 
+    test('backup skema 1 lolos validasi', () async {
+      final f = File('${dir.path}/v1.db');
+      sqlite3.open(f.path)
+        ..execute(File('test/support/schema_v1.sql').readAsStringSync())
+        ..execute('PRAGMA user_version = 1')
+        ..close();
+      expect(await validateBackup(f), isA<BackupOk>());
+    });
+
     test('file kosong', () async {
       await expectRejected(File('${dir.path}/kosong.db')..writeAsBytesSync([]), 'bukan file backup');
     });

@@ -57,13 +57,24 @@ class PriorityQueue extends Table {
   Set<Column> get primaryKey => {literal};
 }
 
-@DataClassName('PendingLessonRow')
-class PendingLessons extends Table {
-  TextColumn get literal => text()();
+/// Item yang halaman pengenalannya sudah dilihat tapi belum dites. Kunci: ID kartu.
+@DataClassName('PendingIntroRow')
+class PendingIntros extends Table {
+  TextColumn get cardId => text()();
   DateTimeColumn get seenAt => dateTime()();
 
   @override
-  Set<Column> get primaryKey => {literal};
+  Set<Column> get primaryKey => {cardId};
+}
+
+@DataClassName('VocabNoteRow')
+class VocabNotes extends Table {
+  TextColumn get vocabId => text()();
+  TextColumn get meaningOverride => text().nullable()();
+  TextColumn get readingOverride => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {vocabId};
 }
 
 @DataClassName('SettingRow')
@@ -77,15 +88,27 @@ class SettingsTable extends Table {
   Set<Column> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [CardStates, ReviewLogs, KanjiNotes, PriorityQueue, PendingLessons, SettingsTable])
+@DriftDatabase(tables: [CardStates, ReviewLogs, KanjiNotes, PriorityQueue, PendingIntros, VocabNotes, SettingsTable])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
-  static const currentSchemaVersion = 1;
+  static const currentSchemaVersion = 2;
 
   @override
   int get schemaVersion => currentSchemaVersion;
 
   @override
-  MigrationStrategy get migration => MigrationStrategy(onCreate: (m) => m.createAll());
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) => m.createAll(),
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            // Tahap 2: antrean pengenalan memakai ID kartu (kanji dan kosakata), dan catatan kosakata.
+            await m.createTable(pendingIntros);
+            await customStatement(
+                "INSERT INTO pending_intros (card_id, seen_at) SELECT 'kanji:' || literal, seen_at FROM pending_lessons");
+            await customStatement('DROP TABLE pending_lessons');
+            await m.createTable(vocabNotes);
+          }
+        },
+      );
 }

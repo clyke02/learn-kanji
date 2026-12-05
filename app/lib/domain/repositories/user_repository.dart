@@ -5,13 +5,13 @@ abstract interface class UserRepository {
   Future<CardState?> card(String cardId);
 
   /// Review: jatuh tempo sebelum awal besok (lokal). Learning/Relearning: jatuh tempo <= sekarang.
-  /// Kartu yang kanjinya tidak ada di content disembunyikan.
+  /// Kartu yang kanji atau katanya tidak ada di content disembunyikan.
   Future<List<CardState>> dueCards(DateTime nowLocal);
 
   Future<void> recordReview(CardState updated, Grade g,
       {required DateTime at, required int durationMs, required bool isFirst});
 
-  /// Kanji yang diperkenalkan pada hari lokal itu (kartu baru + pelajaran tertunda).
+  /// Kartu yang diperkenalkan pada hari lokal itu (kartu baru + pengenalan tertunda).
   Future<int> introducedOn(DateTime localDay);
 
   /// Jumlah penilaian pada hari lokal itu.
@@ -28,10 +28,17 @@ abstract interface class UserRepository {
   Future<void> enqueuePriority(String literal);
   Future<List<String>> priorityQueue();
 
-  /// `seenAt` pertama dipertahankan.
-  Future<void> markLessonSeen(String literal, DateTime at);
-  Future<List<String>> pendingLessons();
+  /// Catat bahwa halaman pengenalan kartu ini sudah dilihat. `seenAt` pertama dipertahankan.
+  Future<void> markIntroSeen(String cardId, DateTime at);
+
+  /// ID kartu yang sudah dikenalkan tapi belum dites, urut waktu dilihat.
+  Future<List<String>> pendingIntros();
   Future<Map<String, DateTime>> pendingSeenAt();
+
+  Future<VocabNote?> vocabNote(String vocabId);
+
+  /// Catatan tanpa isi menghapus baris.
+  Future<void> saveVocabNote(VocabNote n);
 
   /// Null kalau log masih < 50.
   Future<({double reviewSec, double newSec})?> avgDurations();
