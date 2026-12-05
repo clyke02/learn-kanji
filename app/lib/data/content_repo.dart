@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../domain/models.dart';
 import '../domain/search_query.dart';
+import '../domain/srs.dart' show masteredStability;
 import 'database.dart';
 import 'user_repo.dart';
 
@@ -46,6 +47,26 @@ class ContentRepo {
       if (!out.contains(k)) out.add(k);
     }
     return out;
+  }
+
+  /// Per level (5 → 2): kanji yang sudah diperkenalkan (punya kartu), dikuasai (stabilitas >= 21), dan total.
+  Future<Map<int, ({int introduced, int mastered, int total})>> levelProgress() async {
+    final rows = await db.customSelect(
+      'SELECT k.level AS level, COUNT(*) AS total, COUNT(cs.card_id) AS introduced, '
+      'COALESCE(SUM(cs.stability >= ?), 0) AS mastered '
+      "FROM content.kanji k LEFT JOIN card_states cs ON cs.card_id = 'kanji:' || k.literal "
+      'GROUP BY k.level ORDER BY k.level DESC',
+      variables: [Variable.withReal(masteredStability)],
+      readsFrom: {db.cardStates},
+    ).get();
+    return {
+      for (final r in rows)
+        r.read<int>('level'): (
+          introduced: r.read<int>('introduced'),
+          mastered: r.read<int>('mastered'),
+          total: r.read<int>('total'),
+        ),
+    };
   }
 
   Future<Map<int, int>> levelTotals() async {
