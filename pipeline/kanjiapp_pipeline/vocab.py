@@ -20,7 +20,8 @@ class Vocab:
 
 
 def _split(s: str) -> list[str]:
-    return [p.strip() for p in _PAREN.sub("", s).split(";") if p.strip()]
+    parts = ("".join(p.split()) for p in _PAREN.sub("", s).split(";"))
+    return [p for p in parts if p]
 
 
 def parse_vocab(paths: dict[int, Path]) -> list[Vocab]:

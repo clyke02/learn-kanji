@@ -31,6 +31,7 @@ def test_vocab_cleaning(fixtures):
     assert "結婚|けっこん" in v
     assert v["行く|いく"].variants == "ゆく"
     assert "～円|～えん" in v
+    assert "〜式|～しき" in v
     assert not any(x.written in ("いい", "じゃ") for x in v.values())
     assert v["会う|あう"].level == 5
     assert v["体|からだ"].level == 4

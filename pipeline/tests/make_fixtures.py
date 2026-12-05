@@ -28,6 +28,7 @@ N5_CSV = """expression,reading,meaning,tags,guid
 会う,あう,"to meet, to see",JLPT JLPT_N5,a6
 じゃ; じゃあ,じゃ; じゃあ,well then,JLPT JLPT_N5,a7
 休む,やすむ,to rest,JLPT JLPT_N5,a8
+〜 式,～ しき,ceremony,JLPT JLPT_N5,a9
 """
 N4_CSV = """expression,reading,meaning,tags,guid
 会う,あう,"to meet, to see",JLPT JLPT_N4,b1
