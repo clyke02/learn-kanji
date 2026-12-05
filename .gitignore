@@ -1,1 +1,7 @@
 .superpowers/
+data/raw/
+build/
+pipeline/.venv/
+data/translations/todo/
+__pycache__/
+.pytest_cache/
