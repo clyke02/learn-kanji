@@ -15,7 +15,7 @@ class SessionDoneView extends StatelessWidget {
         const Spacer(),
         Text('Selesai untuk hari ini', textAlign: TextAlign.center, style: context.titleStyle),
         const SizedBox(height: 8),
-        Text('${step.reviewed} ulangan · ${step.learned} kanji baru',
+        Text('${step.reviewed} ulangan · ${step.learned} kartu baru',
             textAlign: TextAlign.center, style: context.mutedStyle.copyWith(fontSize: 16)),
         const Spacer(),
         BottomActions(children: [FilledButton(onPressed: onBack, child: const Text('Kembali'))]),

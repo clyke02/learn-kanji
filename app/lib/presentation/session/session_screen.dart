@@ -1,17 +1,16 @@
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/widgets/bottom_actions.dart';
 import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/controller_scope.dart';
 import '../../core/widgets/state_views.dart';
+import '../../domain/entities/entities.dart';
 import '../../domain/services/session_engine.dart';
 import 'session_controller.dart';
-import 'widgets/grade_bar.dart';
-import 'widgets/lesson_view.dart';
-import 'widgets/review_view.dart';
+import 'widgets/session_actions.dart';
 import 'widgets/session_done_view.dart';
 import 'widgets/session_header.dart';
+import 'widgets/session_step_view.dart';
 import '../../core/utils/navigation.dart';
 
 class SessionScreen extends StatelessWidget {
@@ -54,35 +53,21 @@ class _SessionView extends StatelessWidget {
   Widget _body(BuildContext context) {
     if (c.failed.value) return ErrorView('Sesi gagal dimuat.', onRetry: () => context.pop<void>());
     if (!c.ready.value) return const LoadingView();
-    final step = c.step.value;
+    final step = c.shown;
     if (step is DoneStep) return SessionDoneView(step, onBack: () => context.pop<void>());
-    final d = c.detail.value;
-    if (d == null) return const ErrorView('Kanji ini tidak ditemukan.');
-    final isNew = step is LessonStep || (step is ReviewStep && step.isNew);
     final p = c.progress;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SessionHeader(
-        title: isNew ? 'Kanji baru' : 'Ulangan',
-        done: p.done,
-        total: p.total,
-        onClose: () => _confirmExit(context),
-      ),
+      SessionHeader(title: _title(step), done: p.done, total: p.total, onClose: () => _confirmExit(context)),
       Expanded(
-        child: ListView(padding: const EdgeInsets.fromLTRB(24, 16, 24, 24), children: [
-          switch (step) {
-            LessonStep() => LessonView(step: step, detail: d, romaji: c.romaji, mnemonic: c.mnemonic),
-            _ => ReviewView(detail: d, revealed: c.revealed.value, romaji: c.romaji),
-          },
-        ]),
+        child: ListView(padding: const EdgeInsets.fromLTRB(24, 16, 24, 24), children: [SessionStepView(c)]),
       ),
-      BottomActions(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
-        switch (step) {
-          LessonStep() => FilledButton(onPressed: c.busy.value ? null : c.nextLesson, child: const Text('Berikutnya')),
-          ReviewStep(:final card) when c.revealed.value =>
-            GradeBar(intervals: c.intervals(card), onGrade: c.grade, enabled: !c.busy.value),
-          _ => FilledButton(onPressed: c.reveal, child: const Text('Tampilkan jawaban')),
-        },
-      ]),
+      SessionActions(c),
     ]);
   }
+
+  static String _title(SessionStep s) => switch (s) {
+        LessonStep(kind: CardKind.kanji) || ReviewStep(isNew: true) => 'Kanji baru',
+        LessonStep() || ChoiceStep(isNew: true) => 'Kosakata baru',
+        _ => 'Ulangan',
+      };
 }

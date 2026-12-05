@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fsrs/fsrs.dart' as fsrs;
 import 'package:kanji_app/data/db/database.dart';
 import 'package:kanji_app/data/repositories/drift_user_repository.dart';
 import 'package:kanji_app/domain/entities/entities.dart';
@@ -39,11 +40,61 @@ void main() {
     await tester.tap(find.text('Ingat'));
     await settle(tester);
     expect(find.text('Selesai untuk hari ini'), findsOneWidget);
-    expect(find.text('0 ulangan · 1 kanji baru'), findsOneWidget);
+    expect(find.text('0 ulangan · 1 kartu baru'), findsOneWidget);
     final card = await tester.runAsync(() => user.card('kanji:日'));
     expect(card, isNotNull);
     final note = await tester.runAsync(() => user.note('日'));
     expect(note!.mnemonic, 'matahari bulat');
+  });
+
+  /// Kanji 一 sudah dikenal (jatuh tempo jauh di depan), jadi kata pertama yang terbuka adalah 一|いち.
+  Future<void> knowIchi() => user.recordReview(
+        CardState(
+          cardId: 'kanji:一',
+          card: fsrs.Card(cardId: 1, state: fsrs.State.review, stability: 30, difficulty: 5, due: DateTime.utc(2027)),
+          introducedAt: DateTime(2026, 11, 1),
+        ),
+        Grade.ingat,
+        at: DateTime(2026, 11, 1),
+        durationMs: 1,
+        isFirst: true,
+      );
+
+  Future<void> openWordChoice(WidgetTester tester) async {
+    await tester.runAsync(() async {
+      await setUp1();
+      await knowIchi();
+    });
+    await pumpScreen(tester, db, const SessionScreen(), clock: () => now);
+    expect(find.text('Kosakata baru'), findsOneWidget);
+    expect(find.text('Kata baru 1 / 1'), findsOneWidget);
+    expect(find.text('satu'), findsWidgets);
+    await tester.tap(find.text('Berikutnya'));
+    await settle(tester);
+    expect(find.text('Pilih bacaan yang benar'), findsOneWidget);
+  }
+
+  testWidgets('kata baru: pengenalan 一 いち lalu pilihan ganda, jawab benar, Lanjut', (tester) async {
+    await openWordChoice(tester);
+    expect(find.text('ichi'), findsOneWidget, reason: 'romaji di bawah opsi');
+    await tester.tap(find.widgetWithText(OutlinedButton, 'いち'));
+    await settle(tester);
+    expect(find.text('Jawaban benar'), findsOneWidget);
+    expect(find.text('Pilihanmu'), findsNothing);
+    final logs = await tester.runAsync(() => db.customSelect("SELECT rating FROM review_logs WHERE card_id = 'baca:一|いち'").get());
+    expect(logs!.single.read<int>('rating'), fsrs.Rating.good.value);
+    await tester.tap(find.text('Lanjut'));
+    await settle(tester);
+    expect(find.text('0 ulangan · 1 kartu baru'), findsOneWidget);
+  });
+
+  testWidgets('jawab salah: Pilihanmu dan Jawaban benar tampil', (tester) async {
+    await openWordChoice(tester);
+    await tester.tap(find.widgetWithText(OutlinedButton, 'いつ'));
+    await settle(tester);
+    expect(find.text('Pilihanmu'), findsOneWidget);
+    expect(find.text('Jawaban benar'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Lanjut'), findsOneWidget);
   });
 
   testWidgets('romaji mati: teks romaji tidak tampil', (tester) async {

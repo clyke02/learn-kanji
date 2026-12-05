@@ -63,5 +63,24 @@ void main() {
         expect(tester.getSize(find.text(g)).height, lessThan(oneLine), reason: g);
       }
     });
+
+    testWidgets('kata 9 karakter dan 4 opsi muat di layar kecil (${mode.name})', (tester) async {
+      smallPhone(tester);
+      await tester.runAsync(() async {
+        final u = DriftUserRepository(db);
+        await u.saveSettings((await u.settings())
+          ..themeMode = mode
+          ..newPerDay = 0);
+        await u.markIntroSeen('baca:行っていらっしゃい|いっていらっしゃい', now);
+      });
+      await pumpScreen(tester, db, const SessionScreen(), clock: () => now);
+      expect(find.text('Kata baru 1 / 1'), findsOneWidget);
+      await tester.tap(find.text('Berikutnya'));
+      await settle(tester);
+      expect(find.text('Pilih bacaan yang benar'), findsOneWidget);
+      await tester.tap(find.byType(OutlinedButton).first);
+      await settle(tester);
+      expect(find.text('Lanjut'), findsOneWidget);
+    });
   }
 }

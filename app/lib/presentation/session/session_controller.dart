@@ -9,11 +9,20 @@ import '../../domain/repositories/user_repository.dart';
 import '../../domain/services/session_engine.dart';
 import '../../domain/services/srs.dart';
 
-/// State layar sesi di atas [SessionEngine]: langkah aktif, detail kanjinya, dan durasi tiap kartu.
+/// Soal pilihan ganda yang baru dijawab. Tetap tampil sampai pengguna menekan Lanjut;
+/// penilaiannya sudah tersimpan.
+class ChoiceFeedback {
+  const ChoiceFeedback(this.step, this.chosen, this.detail);
+  final ChoiceStep step;
+  final int chosen;
+  final VocabDetail? detail;
+}
+
+/// State layar sesi di atas [SessionEngine]: langkah aktif, detail kanji/katanya, dan durasi tiap kartu.
 class SessionController extends GetxController {
   SessionController({this.extraNew = 0});
 
-  /// Kanji baru tambahan di luar kuota harian ("Tambah 5 kanji").
+  /// Kartu baru tambahan di luar kuota harian ("Tambah 5 kartu").
   final int extraNew;
 
   final UserRepository _user = Get.find();
@@ -33,12 +42,21 @@ class SessionController extends GetxController {
   final busy = false.obs;
   final revealed = false.obs;
   final step = Rx<SessionStep>(const DoneStep(0, 0));
+
+  /// Detail kanji untuk langkah kanji.
   final detail = Rxn<KanjiDetail>();
+
+  /// Detail kata untuk langkah kosakata.
+  final vocab = Rxn<VocabDetail>();
+  final feedback = Rxn<ChoiceFeedback>();
 
   ({int done, int total}) get progress => _engine.progress;
 
+  /// Langkah yang sedang tampil: soal yang baru dijawab selama umpan baliknya masih terbuka.
+  SessionStep get shown => feedback.value?.step ?? step.value;
+
   /// Sebelum siap, setelah selesai, atau saat galat, kembali langsung keluar tanpa dialog.
-  bool get canLeaveFreely => !ready.value || failed.value || step.value is DoneStep;
+  bool get canLeaveFreely => !ready.value || failed.value || (step.value is DoneStep && feedback.value == null);
 
   @override
   void onInit() {
@@ -70,6 +88,24 @@ class SessionController extends GetxController {
 
   Future<void> grade(Grade g) => _run(() => _engine.grade(g, durationMs: _watch.elapsedMilliseconds));
 
+  /// Jawab pilihan ganda. Penilaian langsung tersimpan; umpan balik tampil sampai [next].
+  Future<void> pick(int option) async {
+    final s = step.value;
+    if (s is! ChoiceStep || feedback.value != null) return;
+    final answered = vocab.value;
+    await _run(() async {
+      await _engine.answer(option, durationMs: _watch.elapsedMilliseconds);
+      feedback.value = ChoiceFeedback(s, option, answered);
+    });
+  }
+
+  void next() {
+    feedback.value = null;
+    _watch
+      ..reset()
+      ..start();
+  }
+
   Future<void> nextLesson() => _run(() async {
         await _saveMnemonic();
         await _engine.nextLesson();
@@ -77,8 +113,10 @@ class SessionController extends GetxController {
 
   Future<void> _saveMnemonic() async {
     final d = detail.value;
+    final s = step.value;
+    if (d == null || s is! LessonStep || s.kind != CardKind.kanji) return;
     final text = mnemonic.text.trim();
-    if (d == null || text == (d.note?.mnemonic ?? '')) return;
+    if (text == (d.note?.mnemonic ?? '')) return;
     await _user.saveNote(d.noteOrEmpty.withMnemonic(text.isEmpty ? null : text));
     _detailFor = null; // muat ulang catatan kalau kanji yang sama muncul lagi
   }
@@ -96,18 +134,23 @@ class SessionController extends GetxController {
     }
   }
 
-  /// Muat detail kanji langkah aktif, reset jawaban dan stopwatch, lalu tampilkan langkahnya.
+  /// Muat detail kanji/kata langkah aktif, reset jawaban dan stopwatch, lalu tampilkan langkahnya.
   Future<void> _sync() async {
     final current = _engine.current;
-    final literal = switch (current) {
-      ReviewStep(:final card) => card.literal,
-      LessonStep(:final literal, :final kind) when kind == CardKind.kanji => literal,
-      LessonStep() || ChoiceStep() || DoneStep() => null,
+    final cardId = switch (current) {
+      ReviewStep(:final card) || ChoiceStep(:final card) => card.cardId,
+      LessonStep(:final cardId) => cardId,
+      DoneStep() => null,
     };
-    if (literal != null && literal != _detailFor) {
-      detail.value = await _content.detail(literal, user: _user);
-      _detailFor = literal;
-      mnemonic.text = detail.value?.note?.mnemonic ?? '';
+    if (cardId != null && cardId != _detailFor) {
+      final key = CardState.keyOf(cardId);
+      if (CardState.kindOf(cardId) == CardKind.kanji) {
+        detail.value = await _content.detail(key, user: _user);
+        mnemonic.text = detail.value?.note?.mnemonic ?? '';
+      } else {
+        vocab.value = await _content.vocab(key, user: _user);
+      }
+      _detailFor = cardId;
     }
     revealed.value = false;
     _watch
