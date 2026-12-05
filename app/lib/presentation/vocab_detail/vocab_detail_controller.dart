@@ -21,11 +21,20 @@ class VocabDetailController extends GetxController with AsyncLoader {
   final DataChanges _changes = Get.find();
 
   final state = Rx<AsyncState<VocabDetailData>>(const AsyncLoading());
+  late final Worker _reload;
 
   @override
   void onInit() {
     super.onInit();
     load();
+    // Arti kanji penyusun bisa diedit di detail kanji yang dibuka dari sini.
+    _reload = ever(_changes.version, (_) => load());
+  }
+
+  @override
+  void onClose() {
+    _reload.dispose();
+    super.onClose();
   }
 
   Future<void> load() => loadInto(state, () async => (

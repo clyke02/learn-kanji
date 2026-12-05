@@ -71,4 +71,38 @@ void main() {
     await settle(tester);
     expect(find.text('Baca: belum dipelajari'), findsOneWidget);
   });
+
+  Future<void> editMeaning(WidgetTester tester, String text) async {
+    await tester.scrollUntilVisible(find.text('Edit arti dan bacaan'), 200, scrollable: list());
+    await tester.tap(find.text('Edit arti dan bacaan'));
+    await settle(tester);
+    await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)).first, text);
+    await tester.tap(find.text('Simpan'));
+    await settle(tester);
+  }
+
+  testWidgets('edit arti kata contoh lalu kembali: contoh di detail kanji ikut berubah', (tester) async {
+    await pumpScreen(tester, db, const KanjiDetailScreen('休'), clock: () => now);
+    await tester.scrollUntilVisible(find.text('休む'), 200, scrollable: list());
+    await tester.ensureVisible(find.text('休む'));
+    await settle(tester);
+    await tester.tap(find.text('休む'));
+    await settle(tester);
+    await editMeaning(tester, 'rehat sebentar');
+    await tester.pageBack();
+    await settle(tester);
+    expect(find.text('rehat sebentar'), findsOneWidget);
+  });
+
+  testWidgets('edit arti kanji lalu kembali: baris kanji di detail kosakata ikut berubah', (tester) async {
+    await pumpScreen(tester, db, const VocabDetailScreen('休む|やすむ'), clock: () => now);
+    final semantics = tester.ensureSemantics();
+    await tester.tap(find.bySemanticsLabel(RegExp('^Kanji 休')));
+    semantics.dispose();
+    await settle(tester);
+    await editMeaning(tester, 'rehat kanji');
+    await tester.pageBack();
+    await settle(tester);
+    expect(find.text('rehat kanji'), findsOneWidget);
+  });
 }

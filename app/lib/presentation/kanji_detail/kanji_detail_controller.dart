@@ -25,6 +25,7 @@ class KanjiDetailController extends GetxController with AsyncLoader {
   final mnemonic = TextEditingController();
   final mnemonicFocus = FocusNode();
   bool _mnemonicLoaded = false;
+  late final Worker _reload;
 
   KanjiDetail? get _d => state.value.valueOrNull?.detail;
 
@@ -35,10 +36,13 @@ class KanjiDetailController extends GetxController with AsyncLoader {
       if (!mnemonicFocus.hasFocus) saveMnemonic();
     });
     load();
+    // Arti kanji atau kata contoh bisa diedit di layar yang dibuka dari sini.
+    _reload = ever(_changes.version, (_) => load());
   }
 
   @override
   void onClose() {
+    _reload.dispose();
     saveMnemonic();
     mnemonic.dispose();
     mnemonicFocus.dispose();
