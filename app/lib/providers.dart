@@ -63,3 +63,11 @@ void refreshAll(WidgetRef ref) {
   ref.invalidate(settingsProvider);
   ref.invalidate(todayProvider);
 }
+
+typedef DetailData = ({KanjiDetail? detail, bool queued});
+
+final detailProvider = FutureProvider.family<DetailData, String>((ref, literal) async {
+  final user = ref.watch(userRepoProvider);
+  final d = await ref.watch(contentRepoProvider).detail(literal, user: user);
+  return (detail: d, queued: (await user.priorityQueue()).contains(literal));
+});
