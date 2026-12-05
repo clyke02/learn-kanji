@@ -315,6 +315,31 @@ class DriftContentRepository implements ContentRepository {
   }
 
   @override
+  Future<List<VocabEntry>> searchVocab(String input, {required UserRepository user, int limit = 50}) async {
+    final text = input.trim();
+    if (text.isEmpty) return [];
+    final String where;
+    final List<Variable> vars;
+    if (hasKanji(text)) {
+      where = "v.written LIKE '%' || ? || '%'";
+      vars = [Variable.withString(text)];
+    } else {
+      final q = toFtsQuery(text);
+      if (q == null) return [];
+      where = 'v.id IN (SELECT id FROM content.vocab_fts WHERE vocab_fts MATCH ?) '
+          "OR n.meaning_override LIKE '%' || ? || '%'";
+      vars = [Variable.withString(q), Variable.withString(text)];
+    }
+    final rows = await db.customSelect(
+      'SELECT $_vocabCols $_vocabFrom WHERE $where '
+      'ORDER BY v.in_path DESC, v.learn_order, v.level DESC, v.id LIMIT ?',
+      variables: [...vars, Variable.withInt(limit)],
+      readsFrom: {db.vocabNotes},
+    ).get();
+    return [for (final r in rows) _entry(r)];
+  }
+
+  @override
   Future<List<VocabEntry>> examples(String literal, {required UserRepository user}) async {
     final rows = await db.customSelect(
       'SELECT $_vocabCols FROM content.kanji_example e JOIN content.vocab v ON v.id = e.vocab_id '

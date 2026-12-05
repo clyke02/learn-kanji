@@ -114,4 +114,30 @@ void main() {
   test('vocab ID tidak dikenal → null', () async {
     expect(await repo.vocab('運転|うんてんする', user: u), isNull);
   });
+
+  test('searchVocab taberu → 食べる|たべる paling atas', () async {
+    final r = await repo.searchVocab('taberu', user: u);
+    expect(r.first.id, '食べる|たべる');
+  });
+
+  test('searchVocab 休 memuat 休む|やすむ dan 休み|やすみ', () async {
+    final ids = (await repo.searchVocab('休', user: u)).map((e) => e.id);
+    expect(ids, containsAll(['休む|やすむ', '休み|やすみ']));
+  });
+
+  test('searchVocab menemukan override arti kosakata', () async {
+    await u.saveVocabNote(const VocabNote(vocabId: '休む|やすむ', meaningOverride: 'rehat zzkata'));
+    final r = await repo.searchVocab('zzkata', user: u);
+    expect(r.map((e) => e.id), ['休む|やすむ']);
+    expect(r.single.meaning, 'rehat zzkata');
+  });
+
+  test('searchVocab: urutan jalur belajar dulu, input aneh tidak crash', () async {
+    final r = await repo.searchVocab('yasu', user: u);
+    final firstOut = r.indexWhere((e) => !e.inPath);
+    if (firstOut >= 0) expect(r.skip(firstOut).every((e) => !e.inPath), isTrue);
+    for (final bad in ['', '"', '*', '😀']) {
+      expect(await repo.searchVocab(bad, user: u), isEmpty, reason: bad);
+    }
+  });
 }

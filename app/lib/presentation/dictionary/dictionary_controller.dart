@@ -7,6 +7,16 @@ import '../../domain/entities/entities.dart';
 import '../../domain/repositories/content_repository.dart';
 import '../../domain/repositories/user_repository.dart';
 
+/// Hasil kamus: kanji dan kata, masing-masing sudah terurut.
+class DictionaryResults {
+  const DictionaryResults({required this.kanji, required this.vocab});
+
+  final List<KanjiDetail> kanji;
+  final List<VocabEntry> vocab;
+
+  bool get isEmpty => kanji.isEmpty && vocab.isEmpty;
+}
+
 class DictionaryController extends GetxController {
   final UserRepository _user = Get.find();
   final ContentRepository _content = Get.find();
@@ -16,7 +26,7 @@ class DictionaryController extends GetxController {
   final query = ''.obs;
 
   /// Null selama belum ada yang diketik.
-  final results = Rxn<AsyncState<List<KanjiDetail>>>();
+  final results = Rxn<AsyncState<DictionaryResults>>();
 
   @override
   void onInit() {
@@ -44,7 +54,9 @@ class DictionaryController extends GetxController {
     }
     results.value ??= const AsyncLoading();
     try {
-      final found = await _content.search(q, user: _user);
+      final kanji = _content.search(q, user: _user);
+      final vocab = _content.searchVocab(q, user: _user);
+      final found = DictionaryResults(kanji: await kanji, vocab: await vocab);
       if (q == query.value.trim()) results.value = AsyncData(found);
     } catch (e) {
       results.value = AsyncFailure(e);

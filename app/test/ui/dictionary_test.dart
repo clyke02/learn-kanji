@@ -26,7 +26,7 @@ void main() {
 
   Future<void> openKyu(WidgetTester tester) async {
     await pumpScreen(tester, db, const DictionaryScreen());
-    expect(find.text('Contoh: 休, やすむ, yasumu, istirahat'), findsOneWidget);
+    expect(find.text('Contoh: 休, やすむ, yasumu, istirahat, taberu'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'istirahat');
     await settle(tester);
     expect(find.text('休'), findsOneWidget);
@@ -36,6 +36,19 @@ void main() {
     expect(find.text('Bentuk tulisan tangan'), findsOneWidget);
     expect(find.text('Belum dipelajari'), findsOneWidget);
   }
+
+  testWidgets('cari 休: bagian Kanji dan Kosakata tampil, ketuk 休む membuka detail kosakata', (tester) async {
+    await pumpScreen(tester, db, const DictionaryScreen());
+    await tester.enterText(find.byType(TextField), '休');
+    await settle(tester);
+    expect(find.text('Kanji'), findsOneWidget);
+    expect(find.text('Kosakata'), findsOneWidget);
+    final results = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.text('休む'), 200, scrollable: results);
+    await tester.tap(find.text('休む'));
+    await settle(tester);
+    expect(find.text('Baca: belum dipelajari'), findsOneWidget);
+  });
 
   testWidgets('tidak ditemukan', (tester) async {
     await pumpScreen(tester, db, const DictionaryScreen());

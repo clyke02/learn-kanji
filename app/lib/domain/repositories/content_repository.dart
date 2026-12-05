@@ -23,6 +23,10 @@ abstract interface class ContentRepository {
   /// Hasil yang cocok lewat bacaan utama didahulukan, lalu `learn_order`.
   Future<List<KanjiDetail>> search(String input, {required UserRepository user, int limit = 50});
 
+  /// Input berkanji dicari di tulisan; input lain lewat FTS (tulisan, bacaan, romaji, arti) dan arti hasil edit.
+  /// Kata di jalur belajar didahulukan, lalu `learn_order`, level, ID.
+  Future<List<VocabEntry>> searchVocab(String input, {required UserRepository user, int limit = 50});
+
   /// Kata dengan arti/bacaan hasil edit, kanji penyusun, status kartu, dan pengecoh. Null kalau ID tidak ada.
   Future<VocabDetail?> vocab(String id, {required UserRepository user});
 

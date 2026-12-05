@@ -1,14 +1,10 @@
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/theme.dart';
 import '../../core/widgets/async_state_view.dart';
 import '../../core/widgets/state_views.dart';
-import '../../domain/entities/entities.dart';
-import '../kanji_detail/kanji_detail_screen.dart';
 import 'dictionary_controller.dart';
-import 'widgets/kanji_result_tile.dart';
-import '../../core/utils/navigation.dart';
+import 'widgets/dictionary_results_list.dart';
 
 class DictionaryScreen extends GetView<DictionaryController> {
   const DictionaryScreen({super.key});
@@ -30,21 +26,14 @@ class DictionaryScreen extends GetView<DictionaryController> {
             Expanded(
               child: Obx(() {
                 final r = controller.results.value;
-                if (r == null) return const EmptyView('Contoh: 休, やすむ, yasumu, istirahat');
-                return AsyncStateView<List<KanjiDetail>>(
+                if (r == null) return const EmptyView('Contoh: 休, やすむ, yasumu, istirahat, taberu');
+                return AsyncStateView<DictionaryResults>(
                   state: r,
                   errorMessage: 'Pencarian gagal.',
                   onRetry: controller.search,
-                  builder: (rows) => rows.isEmpty
+                  builder: (found) => found.isEmpty
                       ? const EmptyView('Tidak ditemukan. Coba romaji atau arti dalam bahasa Inggris.')
-                      : ListView.separated(
-                          itemCount: rows.length,
-                          separatorBuilder: (_, _) => Divider(height: 1, color: context.kc.line),
-                          itemBuilder: (_, i) => KanjiResultTile(
-                            rows[i],
-                            onTap: () => context.push<void>(KanjiDetailScreen(rows[i].literal)),
-                          ),
-                        ),
+                      : DictionaryResultsList(found),
                 );
               }),
             ),
