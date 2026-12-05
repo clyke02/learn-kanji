@@ -1,0 +1,55 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kanji_app/data/content_repo.dart';
+import 'package:kanji_app/data/user_repo.dart';
+import 'package:kanji_app/domain/models.dart';
+import 'package:kanji_app/domain/planner.dart';
+import 'package:kanji_app/domain/srs.dart';
+
+import '../support/test_db.dart';
+
+void main() {
+  test('rem: >200 setengah, >300 nol, batas 0 = mati', () {
+    expect(planDay(dueCount: 200, introducedToday: 0, s: Settings()).newQuota, 15);
+    final half = planDay(dueCount: 201, introducedToday: 0, s: Settings());
+    expect((half.newQuota, half.braked), (7, true));
+    expect(planDay(dueCount: 301, introducedToday: 0, s: Settings()).newQuota, 0);
+    expect(planDay(dueCount: 900, introducedToday: 0, s: Settings()..brakeLimit = 0).newQuota, 15);
+  });
+
+  test('kuota berkurang oleh yang sudah diperkenalkan hari ini, tambah 5 menambah', () {
+    expect(planDay(dueCount: 0, introducedToday: 15, s: Settings()).newQuota, 0);
+    expect(planDay(dueCount: 0, introducedToday: 20, s: Settings()).newQuota, 0);
+    expect(planDay(dueCount: 0, introducedToday: 15, s: Settings(), extraNew: 5).newQuota, 5);
+  });
+
+  test('perkiraan default 8 dtk + 45 dtk, lalu rata-rata nyata', () {
+    expect(planDay(dueCount: 34, introducedToday: 0, s: Settings()).estimate.inMinutes, 15); // 272+675 dtk
+    expect(planDay(dueCount: 10, introducedToday: 0, s: Settings()..newPerDay = 0, avg: (reviewSec: 12, newSec: 60)).estimate,
+        const Duration(seconds: 120));
+  });
+
+  group('ContentRepo', () {
+    test('kanji baru: pending, lalu prioritas, lalu urutan belajar; mulai dari 日', () async {
+      final r = ContentRepo(await openTestDb());
+      expect(await r.nextNewKanji(3, priority: [], pending: []), ['日', '一', '国']);
+      expect(await r.nextNewKanji(3, priority: ['休'], pending: ['木']), ['木', '休', '日']);
+      await r.db.close();
+    });
+
+    test('kanji yang sudah punya kartu, duplikat, dan kanji di luar content dilewati', () async {
+      final db = await openTestDb();
+      final r = ContentRepo(db), u = UserRepo(db);
+      final card = Srs(fuzz: false).newCard('kanji:日', DateTime.utc(2026, 12, 5));
+      await u.recordReview(card, Grade.ingat, at: DateTime(2026, 12, 5), durationMs: 1, isFirst: true);
+      expect(await r.nextNewKanji(3, priority: ['鬱', '一', '日'], pending: ['一']), ['一', '国', '人']);
+      expect(await r.nextNewKanji(0, priority: [], pending: []), isEmpty);
+      await db.close();
+    });
+
+    test('total per level', () async {
+      final r = ContentRepo(await openTestDb());
+      expect(await r.levelTotals(), {5: 79, 4: 166, 3: 367, 2: 367});
+      await r.db.close();
+    });
+  });
+}

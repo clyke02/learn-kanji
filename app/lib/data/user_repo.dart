@@ -5,10 +5,9 @@ import 'package:flutter/material.dart' show ThemeMode;
 import 'package:fsrs/fsrs.dart' as fsrs;
 
 import '../domain/models.dart';
+import '../domain/planner.dart' show defaultNewSec, defaultReviewSec;
 import 'database.dart';
 
-const defaultReviewSec = 8.0;
-const defaultNewSec = 45.0;
 const _minLogsForAverage = 50;
 const backupReminderAfter = Duration(days: 14);
 
