@@ -1,0 +1,1002 @@
+[
+ {
+  "id": "vocab:～日|～にち",
+  "meaning_id": "tanggal ~, selama ~ hari",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:一|いち",
+  "meaning_id": "satu",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:一つ|ひとつ",
+  "meaning_id": "satu (buah)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:一日|いちにち",
+  "meaning_id": "satu hari, sehari",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:一日|ついたち",
+  "meaning_id": "tanggal satu",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:国|くに",
+  "meaning_id": "negara, kampung halaman",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:一人|ひとり",
+  "meaning_id": "satu orang, sendirian",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:人|ひと",
+  "meaning_id": "orang, manusia",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～人|～じん",
+  "meaning_id": "orang ~ (kebangsaan)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～人|～にん",
+  "meaning_id": "satuan hitung orang",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:年|とし",
+  "meaning_id": "tahun, umur",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～年|～ねん",
+  "meaning_id": "~ tahun, tahun ~",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:大きい|おおきい",
+  "meaning_id": "besar",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:大きな|おおきな",
+  "meaning_id": "besar",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:大人|おとな",
+  "meaning_id": "orang dewasa",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:十|じゅう",
+  "meaning_id": "sepuluh",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:十|とお",
+  "meaning_id": "sepuluh (buah)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:十日|とおか",
+  "meaning_id": "sepuluh hari, tanggal sepuluh",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:二|に",
+  "meaning_id": "dua",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:二つ|ふたつ",
+  "meaning_id": "dua (buah)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:二人|ふたり",
+  "meaning_id": "dua orang, berdua",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:二十日|はつか",
+  "meaning_id": "dua puluh hari, tanggal dua puluh",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:二日|ふつか",
+  "meaning_id": "dua hari, tanggal dua",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:中|なか",
+  "meaning_id": "dalam, tengah, di antara",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～中|～じゅう",
+  "meaning_id": "sepanjang ~, seluruh ~",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～中|～ちゅう",
+  "meaning_id": "sedang ~, selama ~",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:長い|ながい",
+  "meaning_id": "panjang, lama",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:三|さん",
+  "meaning_id": "tiga",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:三つ|みっつ",
+  "meaning_id": "tiga (buah)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:三日|みっか",
+  "meaning_id": "tiga hari, tanggal tiga",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:行く|いく",
+  "meaning_id": "pergi",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:見せる|みせる",
+  "meaning_id": "memperlihatkan, menunjukkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:見る|みる",
+  "meaning_id": "melihat, menonton",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:一月|ひとつき",
+  "meaning_id": "satu bulan, sebulan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～か月|～かげつ",
+  "meaning_id": "~ bulan (lamanya)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～月|～がつ",
+  "meaning_id": "bulan ~ (nama bulan)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:後|あと",
+  "meaning_id": "sesudah, nanti, sisanya",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:後ろ|うしろ",
+  "meaning_id": "belakang",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:前|まえ",
+  "meaning_id": "depan, sebelum, dulu",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～前|～まえ",
+  "meaning_id": "~ yang lalu, sebelum ~",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:生まれる|うまれる",
+  "meaning_id": "lahir",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:五|ご",
+  "meaning_id": "lima",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:五つ|いつつ",
+  "meaning_id": "lima (buah)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:五日|いつか",
+  "meaning_id": "lima hari, tanggal lima",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:上|うえ",
+  "meaning_id": "atas, di atas",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:上げる|あげる",
+  "meaning_id": "menaikkan, mengangkat, memberi",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:四|し",
+  "meaning_id": "empat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:四つ|よっつ",
+  "meaning_id": "empat (buah)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:四日|よっか",
+  "meaning_id": "empat hari, tanggal empat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:今|いま",
+  "meaning_id": "sekarang",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:今年|ことし",
+  "meaning_id": "tahun ini",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:今日|きょう",
+  "meaning_id": "hari ini",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:今月|こんげつ",
+  "meaning_id": "bulan ini",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:お金|おかね",
+  "meaning_id": "uang",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:九|きゅう",
+  "meaning_id": "sembilan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:九|く",
+  "meaning_id": "sembilan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:九つ|ここのつ",
+  "meaning_id": "sembilan (buah)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:九日|ここのか",
+  "meaning_id": "sembilan hari, tanggal sembilan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:入る|はいる",
+  "meaning_id": "masuk, memuat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:入れる|いれる",
+  "meaning_id": "memasukkan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:高い|たかい",
+  "meaning_id": "tinggi, mahal",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～円|～えん",
+  "meaning_id": "~ yen (satuan uang)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:大学|だいがく",
+  "meaning_id": "universitas, perguruan tinggi",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:学生|がくせい",
+  "meaning_id": "mahasiswa, pelajar",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:外|そと",
+  "meaning_id": "luar",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:外|ほか",
+  "meaning_id": "lain, yang lain",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:外国|がいこく",
+  "meaning_id": "luar negeri",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:外国人|がいこくじん",
+  "meaning_id": "orang asing",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:八|はち",
+  "meaning_id": "delapan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:八つ|やっつ",
+  "meaning_id": "delapan (buah)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:八日|ようか",
+  "meaning_id": "delapan hari, tanggal delapan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:六|ろく",
+  "meaning_id": "enam",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:六つ|むっつ",
+  "meaning_id": "enam (buah)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:六日|むいか",
+  "meaning_id": "enam hari, tanggal enam",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:下|した",
+  "meaning_id": "bawah, di bawah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:下さい|ください",
+  "meaning_id": "tolong (berikan), mohon",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:小さい|ちいさい",
+  "meaning_id": "kecil",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:小さな|ちいさな",
+  "meaning_id": "kecil",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:七|しち",
+  "meaning_id": "tujuh",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:七つ|ななつ",
+  "meaning_id": "tujuh (buah)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:七日|なのか",
+  "meaning_id": "tujuh hari, tanggal tujuh",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:山|やま",
+  "meaning_id": "gunung",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:出かける|でかける",
+  "meaning_id": "pergi keluar, berangkat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:出す|だす",
+  "meaning_id": "mengeluarkan, menyerahkan, mengirim",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:出る|でる",
+  "meaning_id": "keluar, berangkat, muncul",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:話|はなし",
+  "meaning_id": "pembicaraan, cerita",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:話す|はなす",
+  "meaning_id": "berbicara",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:女|おんな",
+  "meaning_id": "perempuan, wanita",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:女の子|おんなのこ",
+  "meaning_id": "anak perempuan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:北|きた",
+  "meaning_id": "utara",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:午前|ごぜん",
+  "meaning_id": "pagi, a.m.",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:午後|ごご",
+  "meaning_id": "siang, sore, p.m.",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:書く|かく",
+  "meaning_id": "menulis",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:名前|なまえ",
+  "meaning_id": "nama",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:川|かわ",
+  "meaning_id": "sungai",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:千|せん",
+  "meaning_id": "seribu",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:水|みず",
+  "meaning_id": "air",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:半|はん",
+  "meaning_id": "setengah, ... lewat setengah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:男|おとこ",
+  "meaning_id": "laki-laki, pria",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:男の子|おとこのこ",
+  "meaning_id": "anak laki-laki",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:西|にし",
+  "meaning_id": "barat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～語|～ご",
+  "meaning_id": "bahasa ~",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:時々|ときどき",
+  "meaning_id": "kadang-kadang",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:時間|じかん",
+  "meaning_id": "waktu, jam (lamanya)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～時|～じ",
+  "meaning_id": "pukul ~",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～時|～とき",
+  "meaning_id": "ketika ~, waktu ~",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～時間|～じかん",
+  "meaning_id": "~ jam (lamanya)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:先|さき",
+  "meaning_id": "depan, ujung, lebih dulu",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:先月|せんげつ",
+  "meaning_id": "bulan lalu",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:先生|せんせい",
+  "meaning_id": "guru, dosen, dokter",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:木|き",
+  "meaning_id": "pohon, kayu",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:本|ほん",
+  "meaning_id": "buku",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～本|～ほん",
+  "meaning_id": "satuan hitung benda panjang",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:東|ひがし",
+  "meaning_id": "timur",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:さ来年|さらいねん",
+  "meaning_id": "dua tahun lagi",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:来る|くる",
+  "meaning_id": "datang",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:来年|らいねん",
+  "meaning_id": "tahun depan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:来月|らいげつ",
+  "meaning_id": "bulan depan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:聞く|きく",
+  "meaning_id": "mendengar, bertanya",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:食べる|たべる",
+  "meaning_id": "makan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:車|くるま",
+  "meaning_id": "mobil, kendaraan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:何|なん",
+  "meaning_id": "apa",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:何～|なん～",
+  "meaning_id": "berapa ~, ~ apa",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:南|みなみ",
+  "meaning_id": "selatan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:万|まん",
+  "meaning_id": "sepuluh ribu",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:白|しろ",
+  "meaning_id": "putih (warna)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:白い|しろい",
+  "meaning_id": "putih",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:百|ひゃく",
+  "meaning_id": "seratus",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:天気|てんき",
+  "meaning_id": "cuaca",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:お母さん|おかあさん",
+  "meaning_id": "ibu",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:母|はは",
+  "meaning_id": "ibu (saya)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:毎年|まいねん",
+  "meaning_id": "setiap tahun",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:毎日|まいにち",
+  "meaning_id": "setiap hari",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:毎月|まいげつ",
+  "meaning_id": "setiap bulan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:右|みぎ",
+  "meaning_id": "kanan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:読む|よむ",
+  "meaning_id": "membaca",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:左|ひだり",
+  "meaning_id": "kiri",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:休み|やすみ",
+  "meaning_id": "libur, istirahat, absen",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:休む|やすむ",
+  "meaning_id": "beristirahat, libur, absen",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:お父さん|おとうさん",
+  "meaning_id": "ayah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:父|ちち",
+  "meaning_id": "ayah (saya)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:学校|がっこう",
+  "meaning_id": "sekolah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:雨|あめ",
+  "meaning_id": "hujan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:電気|でんき",
+  "meaning_id": "listrik, lampu",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:電話|でんわ",
+  "meaning_id": "telepon",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:電車|でんしゃ",
+  "meaning_id": "kereta listrik",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:会う|あう",
+  "meaning_id": "bertemu",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:会社|かいしゃ",
+  "meaning_id": "perusahaan, kantor",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:方|かた",
+  "meaning_id": "orang (sopan), cara ~",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:立つ|たつ",
+  "meaning_id": "berdiri",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:新しい|あたらしい",
+  "meaning_id": "baru",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:新聞|しんぶん",
+  "meaning_id": "koran, surat kabar",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:開く|あく",
+  "meaning_id": "terbuka",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:開ける|あける",
+  "meaning_id": "membuka",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:上手|じょうず",
+  "meaning_id": "pandai, mahir",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:下手|へた",
+  "meaning_id": "tidak pandai, payah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:手|て",
+  "meaning_id": "tangan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:明るい|あかるい",
+  "meaning_id": "terang, ceria",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:明後日|あさって",
+  "meaning_id": "lusa",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:明日|あした",
+  "meaning_id": "besok",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:目|め",
+  "meaning_id": "mata",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:自動車|じどうしゃ",
+  "meaning_id": "mobil",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:言う|いう",
+  "meaning_id": "berkata, mengatakan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:体|からだ",
+  "meaning_id": "badan, kesehatan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:作る|つくる",
+  "meaning_id": "membuat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～度|～ど",
+  "meaning_id": "~ kali, ~ derajat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:強い|つよい",
+  "meaning_id": "kuat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:持つ|もつ",
+  "meaning_id": "memegang, membawa, memiliki",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:家|いえ",
+  "meaning_id": "rumah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:安い|やすい",
+  "meaning_id": "murah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:教える|おしえる",
+  "meaning_id": "mengajar, memberi tahu",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:作文|さくぶん",
+  "meaning_id": "karangan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:元気|げんき",
+  "meaning_id": "sehat, bersemangat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:重い|おもい",
+  "meaning_id": "berat, serius",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:近い|ちかい",
+  "meaning_id": "dekat",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:近く|ちかく",
+  "meaning_id": "dekat, sekitar",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:海|うみ",
+  "meaning_id": "laut, pantai",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:売る|うる",
+  "meaning_id": "menjual",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:道|みち",
+  "meaning_id": "jalan, arah",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:時計|とけい",
+  "meaning_id": "jam (alat), arloji",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:私|わたくし",
+  "meaning_id": "saya (sangat sopan)",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:私|わたし",
+  "meaning_id": "saya",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:今朝|けさ",
+  "meaning_id": "tadi pagi, pagi ini",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:朝|あさ",
+  "meaning_id": "pagi",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:毎朝|まいあさ",
+  "meaning_id": "setiap pagi",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:終る|おわる",
+  "meaning_id": "berakhir, selesai",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:広い|ひろい",
+  "meaning_id": "luas, lebar",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:住む|すむ",
+  "meaning_id": "tinggal, bertempat tinggal",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:有る|ある",
+  "meaning_id": "ada, memiliki",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:有名|ゆうめい",
+  "meaning_id": "terkenal",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:入口|いりぐち",
+  "meaning_id": "pintu masuk",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:出口|でぐち",
+  "meaning_id": "pintu keluar",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:口|くち",
+  "meaning_id": "mulut, lowongan",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:同じ|おなじ",
+  "meaning_id": "sama",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:問題|もんだい",
+  "meaning_id": "masalah, soal",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:知る|しる",
+  "meaning_id": "tahu, mengetahui",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:使う|つかう",
+  "meaning_id": "menggunakan, memakai",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:始まる|はじまる",
+  "meaning_id": "dimulai",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:～台|～だい",
+  "meaning_id": "satuan hitung kendaraan/mesin",
+  "perlu_cek": false
+ },
+ {
+  "id": "vocab:少し|すこし",
+  "meaning_id": "sedikit",
+  "perlu_cek": false
+ }
+]
