@@ -5,6 +5,7 @@ import pytest
 
 from make_fixtures import LEVELS, write_all
 from kanjiapp_pipeline.build_db import build_content_db, load_pipeline_data, todo_entries
+from kanjiapp_pipeline.checks import run_checks
 from kanjiapp_pipeline.translations import TranslationError
 
 
@@ -44,7 +45,9 @@ def test_build_is_deterministic(tmp_path, fixtures, tr_fixture):
     ca, cb = sqlite3.connect(tmp_path / "a.db"), sqlite3.connect(tmp_path / "b.db")
     for q in ("select literal, learn_order from kanji order by learn_order",
               "select id, learn_order from vocab order by id",
-              "select literal, rank, similar from kanji_similar order by 1, 2"):
+              "select literal, rank, similar from kanji_similar order by 1, 2",
+              "select literal, rank, vocab_id from kanji_example order by 1, 2",
+              "select vocab_id, kind, rank, text from vocab_distractor order by 1, 2, 3"):
         assert ca.execute(q).fetchall() == cb.execute(q).fetchall()
 
 
@@ -85,3 +88,26 @@ def test_write_all_extra_rows(tmp_path):
     raw = write_all(tmp_path / "raw", extra={4: "大体,だいたい,mostly,JLPT JLPT_N4,x1\n"})
     d = load_pipeline_data(raw)
     assert any(v.id == "大体|だいたい" and v.level == 4 for v in d.vocab)
+
+
+def test_build_writes_examples_and_distractors(tmp_path, fixtures, tr_fixture):
+    r = build_content_db(tmp_path / "c.db", fixtures, tr_fixture, 1)
+    assert r.violations == []
+    c = sqlite3.connect(tmp_path / "c.db")
+    assert c.execute("select vocab_id from kanji_example where literal='休'").fetchall() == [("休む|やすむ",)]
+    assert c.execute("select kind, count(*) from vocab_distractor where vocab_id='体|からだ' group by kind "
+                     "order by kind").fetchall() == [("baca", 3), ("tulis", 3)]
+    assert "Kosakata tanpa meaning_id" in r.report_md
+
+
+def test_checks_catch_bad_rows(tmp_path, fixtures, tr_fixture):
+    build_content_db(tmp_path / "c.db", fixtures, tr_fixture, 1)
+    c = sqlite3.connect(tmp_path / "c.db")
+    with c:
+        c.execute("update vocab_distractor set text='からだ' where vocab_id='体|からだ' and kind='baca' and rank=1")
+        c.execute("delete from vocab_distractor where vocab_id='休む|やすむ' and kind='tulis' and rank=3")
+        c.execute("insert into kanji_example values('休', 9, '体|からだ')")
+    v = run_checks(c, LEVELS)
+    assert any("体|からだ" in x and "baca" in x for x in v)
+    assert any("休む|やすむ" in x and "tulis" in x for x in v)
+    assert any("休" in x and "体|からだ" in x for x in v)

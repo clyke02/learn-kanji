@@ -27,7 +27,7 @@ def charset(db_path: Path) -> str:
     conn = sqlite3.connect(db_path)
     try:
         for sql in ("SELECT literal FROM kanji", "SELECT char FROM component", "SELECT kana FROM kanji_reading",
-                    "SELECT written FROM vocab", "SELECT reading FROM vocab"):
+                    "SELECT written FROM vocab", "SELECT reading FROM vocab", "SELECT text FROM vocab_distractor"):
             for (text,) in conn.execute(sql):
                 chars.update(text)
     finally:

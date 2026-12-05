@@ -38,6 +38,10 @@ CREATE TABLE vocab(id TEXT PRIMARY KEY, written TEXT NOT NULL, reading TEXT NOT 
   variants TEXT NOT NULL DEFAULT '', in_path INTEGER NOT NULL, learn_order INTEGER UNIQUE);
 CREATE TABLE vocab_kanji(vocab_id TEXT NOT NULL REFERENCES vocab, pos INTEGER NOT NULL, literal TEXT NOT NULL,
   PRIMARY KEY(vocab_id, pos));
+CREATE TABLE kanji_example(literal TEXT NOT NULL REFERENCES kanji, rank INTEGER NOT NULL,
+  vocab_id TEXT NOT NULL REFERENCES vocab, PRIMARY KEY(literal, rank));
+CREATE TABLE vocab_distractor(vocab_id TEXT NOT NULL REFERENCES vocab, kind TEXT NOT NULL CHECK(kind IN('baca','tulis')),
+  rank INTEGER NOT NULL, text TEXT NOT NULL, PRIMARY KEY(vocab_id, kind, rank), UNIQUE(vocab_id, kind, text));
 CREATE VIRTUAL TABLE kanji_fts USING fts5(literal UNINDEXED, meaning_id, meaning_en, kana, romaji,
   tokenize="unicode61 remove_diacritics 2");
 CREATE VIRTUAL TABLE vocab_fts USING fts5(id UNINDEXED, written, reading, romaji, meaning_id, meaning_en,
@@ -181,6 +185,12 @@ def _write(conn: sqlite3.Connection, d: PipelineData, tr: dict[str, Translation]
         conn.executemany("INSERT INTO vocab_kanji VALUES(?,?,?)", [(v.id, i, c) for i, c in enumerate(chars)])
         conn.execute("INSERT INTO vocab_fts VALUES(?,?,?,?,?,?)", (
             v.id, v.written, plain, to_romaji(plain), t.meaning_id if t else "", v.meaning_en))
+    for k, vids in d.examples.items():
+        conn.executemany("INSERT INTO kanji_example VALUES(?,?,?)", [(k, r, vid) for r, vid in enumerate(vids, start=1)])
+    for vid, sets in d.distractors.items():
+        for kind in ("baca", "tulis"):
+            conn.executemany("INSERT INTO vocab_distractor VALUES(?,?,?,?)",
+                             [(vid, kind, r, text) for r, text in enumerate(sets[kind], start=1)])
 
 
 def build_content_db(out_path: Path, raw_dir: Path, translations_dir: Path, content_version: int) -> BuildResult:

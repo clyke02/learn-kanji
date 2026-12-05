@@ -40,3 +40,12 @@ def test_kanji_charset_excludes_vocab_only_chars(tmp_path, fixtures):
     build_content_db(db, fixtures, tmp_path / "none", 1)
     ks = set(kanji_charset(db))
     assert {"休", "亻", "あ"} <= ks and "婚" not in ks and "婚" in charset(db)
+
+
+def test_charset_includes_distractor_text(tmp_path, fixtures):
+    import sqlite3
+    from kanjiapp_pipeline.build_db import build_content_db
+    db = tmp_path / "c.db"
+    build_content_db(db, fixtures, tmp_path / "none", 1)
+    texts = [t for (t,) in sqlite3.connect(db).execute("select text from vocab_distractor")]
+    assert texts and set("".join(texts)) <= set(charset(db))

@@ -1,6 +1,8 @@
 """Pemeriksaan wajib content.db (spec 6.7). Daftar kosong = lolos."""
 import sqlite3
 
+from .distractors import plain_reading
+
 
 def run_checks(conn: sqlite3.Connection, levels: dict[str, int]) -> list[str]:
     v: list[str] = []
@@ -23,4 +25,35 @@ def run_checks(conn: sqlite3.Connection, levels: dict[str, int]) -> list[str]:
     v += [f"{vid}: kanji {k} tidak ada di tabel kanji" for vid, k in conn.execute(
         "SELECT vk.vocab_id, vk.literal FROM vocab_kanji vk JOIN vocab ON vocab.id = vk.vocab_id "
         "WHERE vocab.in_path = 1 AND vk.literal NOT IN (SELECT literal FROM kanji)")]
+    v += _phase2_checks(conn)
+    return v
+
+
+def _phase2_checks(conn: sqlite3.Connection) -> list[str]:
+    v = [f"{k}: contoh {vid} (N{vl}) lebih sulit dari kanji ini (N{kl})" for k, vid, vl, kl in conn.execute(
+        "SELECT e.literal, e.vocab_id, vocab.level, kanji.level FROM kanji_example e "
+        "JOIN vocab ON vocab.id = e.vocab_id JOIN kanji ON kanji.literal = e.literal WHERE vocab.level < kanji.level")]
+    v += [f"{k}: contoh {vid} tidak memuat kanji ini" for k, vid in conn.execute(
+        "SELECT literal, vocab_id FROM kanji_example e WHERE NOT EXISTS "
+        "(SELECT 1 FROM vocab_kanji vk WHERE vk.vocab_id = e.vocab_id AND vk.literal = e.literal)")]
+    for kind in ("baca", "tulis"):
+        v += [f"{vid}: pengecoh {kind} berjumlah {n}, harus 3" for vid, n in conn.execute(
+            "SELECT id, (SELECT count(*) FROM vocab_distractor x WHERE x.vocab_id = vocab.id AND x.kind = ?) AS n "
+            "FROM vocab WHERE in_path = 1 AND n != 3", (kind,))]
+    words = conn.execute("SELECT id, written, reading FROM vocab").fetchall()
+    readings_of: dict[str, set[str]] = {}
+    writings_of: dict[str, set[str]] = {}
+    for _, w, r in words:
+        readings_of.setdefault(w, set()).add(plain_reading(r))
+        writings_of.setdefault(plain_reading(r), set()).add(w)
+    word = {vid: (w, r) for vid, w, r in words}
+    for vid, kind, text in conn.execute("SELECT vocab_id, kind, text FROM vocab_distractor ORDER BY 1, 2, 3"):
+        w, r = word[vid]
+        if (kind == "baca" and plain_reading(text) in readings_of[w]) or                 (kind == "tulis" and text in writings_of[plain_reading(r)]):
+            v.append(f"{vid}: pengecoh {kind} {text} adalah jawaban sah")
+    v += [f"{vid}: meaning_en kosong" for (vid,) in conn.execute(
+        "SELECT id FROM vocab WHERE in_path = 1 AND trim(meaning_en) = ''")]
+    (n_vocab,), (n_fts,) = conn.execute("SELECT count(*) FROM vocab"), conn.execute("SELECT count(*) FROM vocab_fts")
+    if n_vocab != n_fts:
+        v.append(f"vocab_fts berisi {n_fts} baris, vocab {n_vocab}")
     return v

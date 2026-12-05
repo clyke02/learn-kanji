@@ -147,7 +147,8 @@ def nearest_kanji_swaps(written: str, order: list[str]) -> list[str]:
     return out
 
 
-def _plain(reading: str) -> str:
+def plain_reading(reading: str) -> str:
+    """Hiragana tanpa ～, untuk membandingkan bacaan."""
     return kata_to_hira("".join(ch for ch in reading if ch not in TILDES))
 
 
@@ -161,12 +162,12 @@ def build_distractors(d) -> dict[str, dict[str, list[str]]]:
     readings_of: dict[str, set[str]] = {}
     writings_of: dict[str, set[str]] = {}
     for v in d.vocab:
-        readings_of.setdefault(v.written, set()).add(_plain(v.reading))
-        writings_of.setdefault(_plain(v.reading), set()).add(v.written)
+        readings_of.setdefault(v.written, set()).add(plain_reading(v.reading))
+        writings_of.setdefault(plain_reading(v.reading), set()).add(v.written)
     by_id = {v.id: v for v in d.vocab}
     by_len: dict[int, list[str]] = {}
     for vid in d.vocab_order:
-        h = _plain(by_id[vid].reading)
+        h = plain_reading(by_id[vid].reading)
         by_len.setdefault(len(h), []).append(h)
 
     def fallback_readings(h: str) -> list[str]:
@@ -181,9 +182,9 @@ def build_distractors(d) -> dict[str, dict[str, list[str]]]:
     result: dict[str, dict[str, list[str]]] = {}
     for vid in d.vocab_order:
         v = by_id[vid]
-        h = _plain(v.reading)
+        h = plain_reading(v.reading)
         variants = [x for x in v.variants.split("; ") if x]
-        bad_baca = {h} | readings_of[v.written] | {_plain(x) for x in variants if not has_kanji(x)}
+        bad_baca = {h} | readings_of[v.written] | {plain_reading(x) for x in variants if not has_kanji(x)}
         pre = v.reading[0] if v.reading[0] in TILDES else ""
         suf = v.reading[-1] if v.reading[-1] in TILDES else ""
         if pre and h:
