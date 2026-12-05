@@ -3,6 +3,7 @@ import 'package:fsrs/fsrs.dart' as fsrs;
 import 'package:kanji_app/data/db/database.dart';
 import 'package:kanji_app/data/repositories/drift_user_repository.dart';
 import 'package:kanji_app/domain/entities/entities.dart';
+import 'package:kanji_app/domain/services/srs.dart';
 
 import '../support/test_db.dart';
 
@@ -144,5 +145,60 @@ void main() {
     expect((await repo.vocabNote('一|いち'))!.meaningOverride, 'satu buah');
     await repo.saveVocabNote(const VocabNote(vocabId: '一|いち'));
     expect(await repo.vocabNote('一|いち'), isNull);
+  });
+
+  group('stats', () {
+    final srs = Srs(fuzz: false);
+    Future<void> log(DateTime at, [Grade g = Grade.ingat]) async {
+      final c = srs.newCard('kanji:日', at.toUtc());
+      await repo.recordReview(srs.review(c, g, at).card, g, at: at, durationMs: 1, isFirst: false);
+    }
+
+    test('streak: belajar 3 hari berturut-turut sampai kemarin, hari ini belum → 3', () async {
+      for (final d in [2, 3, 4]) {
+        await log(DateTime(2026, 12, d, 20));
+      }
+      expect((await repo.stats(DateTime(2026, 12, 5, 10))).streak, 3);
+      await log(DateTime(2026, 12, 5, 9));
+      expect((await repo.stats(DateTime(2026, 12, 5, 10))).streak, 4, reason: 'hari ini ikut dihitung');
+    });
+
+    test('streak putus: ada hari kosong → hitung dari hari sesudahnya', () async {
+      for (final d in [1, 3, 4]) {
+        await log(DateTime(2026, 12, d, 20));
+      }
+      expect((await repo.stats(DateTime(2026, 12, 5, 10))).streak, 2);
+      expect((await repo.stats(DateTime(2026, 12, 6, 10))).streak, 0, reason: 'kemarin kosong');
+    });
+
+    test('23.50 dan 00.10 dihitung dua hari', () async {
+      await log(DateTime(2026, 12, 3, 23, 50));
+      await log(DateTime(2026, 12, 4, 0, 10));
+      final s = await repo.stats(DateTime(2026, 12, 4, 10));
+      expect(s.streak, 2);
+      expect(s.last14.reversed.take(2).map((d) => d.reviews), [1, 1]);
+    });
+
+    test('akurasi: 3 Ingat + 1 Lupa → 0,75; tanpa log → null', () async {
+      final now = DateTime(2026, 12, 5, 10);
+      expect((await repo.stats(now)).accuracy30, isNull);
+      for (final g in [Grade.ingat, Grade.mudah, Grade.sulit, Grade.lupa]) {
+        await log(DateTime(2026, 12, 5, 9), g);
+      }
+      await log(DateTime(2026, 11, 1, 9), Grade.lupa); // lebih dari 30 hari lalu, tidak dihitung
+      expect((await repo.stats(now)).accuracy30, 0.75);
+    });
+
+    test('last14: 14 item, hari ini terakhir', () async {
+      await log(DateTime(2026, 12, 5, 8));
+      await log(DateTime(2026, 12, 5, 9));
+      await log(DateTime(2026, 11, 22, 9));
+      await log(DateTime(2026, 11, 21, 9)); // di luar 14 hari
+      final l = (await repo.stats(DateTime(2026, 12, 5, 10))).last14;
+      expect(l.length, 14);
+      expect((l.first.day, l.first.reviews), (DateTime(2026, 11, 22), 1));
+      expect((l.last.day, l.last.reviews), (DateTime(2026, 12, 5), 2));
+      expect(l.fold<int>(0, (a, d) => a + d.reviews), 3);
+    });
   });
 }

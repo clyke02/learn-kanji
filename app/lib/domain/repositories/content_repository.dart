@@ -15,6 +15,9 @@ abstract interface class ContentRepository {
 
   /// Per level (5 → 2).
   Future<Map<int, LevelProgress>> levelProgress();
+
+  /// Kata di jalur belajar per level: diperkenalkan = punya kartu baca, dikuasai = stabilitas baca >= 21.
+  Future<Map<int, LevelProgress>> vocabLevelProgress();
   Future<Map<int, int>> levelTotals();
   Future<String> contentVersion();
 

@@ -115,6 +115,12 @@ void main() {
     expect(await repo.vocab('運転|うんてんする', user: u), isNull);
   });
 
+  test('vocabLevelProgress N5: total 510', () async {
+    final p = await repo.vocabLevelProgress();
+    expect(p[5], (introduced: 0, mastered: 0, total: 510));
+    expect(p.keys, [5, 4, 3, 2]);
+  });
+
   test('searchVocab taberu → 食べる|たべる paling atas', () async {
     final r = await repo.searchVocab('taberu', user: u);
     expect(r.first.id, '食べる|たべる');

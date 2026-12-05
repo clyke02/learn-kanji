@@ -7,7 +7,12 @@ import '../../domain/entities/entities.dart';
 import '../../domain/repositories/content_repository.dart';
 import '../../domain/repositories/user_repository.dart';
 
-typedef ProgressData = ({Map<int, LevelProgress> levels, int reviewsToday});
+typedef ProgressData = ({
+  Map<int, LevelProgress> levels,
+  Map<int, LevelProgress> vocabLevels,
+  int reviewsToday,
+  StudyStats stats,
+});
 
 class ProgressController extends GetxController with AsyncLoader {
   final UserRepository _user = Get.find();
@@ -24,8 +29,13 @@ class ProgressController extends GetxController with AsyncLoader {
     ever(_changes.version, (_) => load());
   }
 
-  Future<void> load() => loadInto(state, () async => (
-        levels: await _content.levelProgress(),
-        reviewsToday: await _user.reviewsOn(_clock.now()),
-      ));
+  Future<void> load() => loadInto(state, () async {
+        final now = _clock.now();
+        return (
+          levels: await _content.levelProgress(),
+          vocabLevels: await _content.vocabLevelProgress(),
+          reviewsToday: await _user.reviewsOn(now),
+          stats: await _user.stats(now),
+        );
+      });
 }

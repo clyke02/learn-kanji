@@ -138,6 +138,26 @@ class DriftContentRepository implements ContentRepository {
   }
 
   @override
+  Future<Map<int, LevelProgress>> vocabLevelProgress() async {
+    final rows = await db.customSelect(
+      'SELECT v.level AS level, COUNT(*) AS total, COUNT(cs.card_id) AS introduced, '
+      'COALESCE(SUM(cs.stability >= ?), 0) AS mastered '
+      "FROM content.vocab v LEFT JOIN card_states cs ON cs.card_id = 'baca:' || v.id "
+      'WHERE v.in_path = 1 GROUP BY v.level ORDER BY v.level DESC',
+      variables: [Variable.withReal(masteredStability)],
+      readsFrom: {db.cardStates},
+    ).get();
+    return {
+      for (final r in rows)
+        r.read<int>('level'): (
+          introduced: r.read<int>('introduced'),
+          mastered: r.read<int>('mastered'),
+          total: r.read<int>('total'),
+        ),
+    };
+  }
+
+  @override
   Future<String> contentVersion() async {
     final r = await db.customSelect("SELECT value FROM content.meta WHERE key = 'content_version'").getSingleOrNull();
     return r?.read<String>('value') ?? '-';

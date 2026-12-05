@@ -230,6 +230,40 @@ class DriftUserRepository implements UserRepository {
         ));
   }
 
+  @override
+  Future<StudyStats> stats(DateTime nowLocal) async {
+    final today = startOfDay(nowLocal);
+    DateTime back(int days) => DateTime(today.year, today.month, today.day - days);
+    // Semua waktu penilaian dikelompokkan per hari lokal di Dart (bukan SQL) supaya batas hari
+    // sama persis dengan zona waktu aplikasi. Satu kolom per log, cukup ringan untuk data pribadi.
+    final rows = await (db.selectOnly(db.reviewLogs)
+          ..addColumns([db.reviewLogs.reviewedAt, db.reviewLogs.rating])
+          ..where(db.reviewLogs.reviewedAt.isSmallerThanValue(startOfNextDay(nowLocal))))
+        .get();
+    final perDay = <DateTime, int>{};
+    final since30 = back(29);
+    var total30 = 0, correct30 = 0;
+    for (final r in rows) {
+      final day = startOfDay(r.read(db.reviewLogs.reviewedAt)!.toLocal());
+      perDay[day] = (perDay[day] ?? 0) + 1;
+      if (!day.isBefore(since30)) {
+        total30++;
+        if (r.read(db.reviewLogs.rating)! != fsrs.Rating.again.value) correct30++;
+      }
+    }
+    var streak = 0;
+    var d = perDay.containsKey(today) ? 0 : 1;
+    while (perDay.containsKey(back(d))) {
+      streak++;
+      d++;
+    }
+    return StudyStats(
+      accuracy30: total30 == 0 ? null : correct30 / total30,
+      streak: streak,
+      last14: [for (var i = 13; i >= 0; i--) (day: back(i), reviews: perDay[back(i)] ?? 0)],
+    );
+  }
+
   /// Rata-rata durasi nyata (detik). Null kalau log masih < 50.
   @override
   Future<({double reviewSec, double newSec})?> avgDurations() async {

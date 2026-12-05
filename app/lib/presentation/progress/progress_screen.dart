@@ -5,7 +5,9 @@ import '../../core/theme/theme.dart';
 import '../../core/widgets/async_state_view.dart';
 import '../../core/widgets/state_views.dart';
 import 'progress_controller.dart';
+import 'widgets/daily_chart.dart';
 import 'widgets/level_progress_row.dart';
+import 'widgets/stats_summary.dart';
 
 class ProgressScreen extends GetView<ProgressController> {
   const ProgressScreen({super.key});
@@ -22,14 +24,16 @@ class ProgressScreen extends GetView<ProgressController> {
                   children: [
                     Text('Progres', style: context.titleStyle),
                     const SizedBox(height: 4),
-                    Text('Ulangan hari ini: ${p.reviewsToday}', style: context.mutedStyle),
+                    StatsSummary(reviewsToday: p.reviewsToday, stats: p.stats),
                     const SizedBox(height: 24),
+                    DailyChart(p.stats.last14),
+                    const SizedBox(height: 32),
                     if (!p.levels.values.any((l) => l.introduced > 0))
                       const EmptyView('Belum ada kanji yang dipelajari.')
                     else
                       for (final e in p.levels.entries) ...[
-                        LevelProgressRow(level: e.key, p: e.value),
-                        const SizedBox(height: 20),
+                        LevelProgressRow(level: e.key, kanji: e.value, vocab: p.vocabLevels[e.key]),
+                        const SizedBox(height: 24),
                       ],
                   ],
                 ),

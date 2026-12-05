@@ -44,4 +44,7 @@ abstract interface class UserRepository {
   Future<({double reviewSec, double newSec})?> avgDurations();
 
   Future<bool> backupDue(DateTime now);
+
+  /// Akurasi 30 hari, streak, dan jumlah penilaian 14 hari terakhir, per hari lokal [nowLocal].
+  Future<StudyStats> stats(DateTime nowLocal);
 }
