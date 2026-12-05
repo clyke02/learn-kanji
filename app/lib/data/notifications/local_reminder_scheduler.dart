@@ -3,13 +3,14 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../core/utils/once_async.dart';
 import '../../domain/services/reminders.dart';
 
 /// Pengingat lewat notifikasi lokal Android. Jadwal tidak tepat menit (inexact) supaya tidak butuh
 /// izin alarm tepat waktu.
 class LocalReminderScheduler implements ReminderScheduler {
   final _plugin = FlutterLocalNotificationsPlugin();
-  Future<void>? _ready;
+  late final _init = OnceAsync(_initialize);
 
   static const _details = NotificationDetails(
     android: AndroidNotificationDetails(
@@ -19,14 +20,15 @@ class LocalReminderScheduler implements ReminderScheduler {
     ),
   );
 
-  Future<void> _init() => _ready ??= () async {
-        tz_data.initializeTimeZones();
-        final zone = await FlutterTimezone.getLocalTimezone();
-        tz.setLocalLocation(tz.getLocation(zone.identifier));
-        await _plugin.initialize(
-          settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')),
-        );
-      }();
+  /// Gagal (mis. zona waktu tidak terbaca) tidak disimpan: penjadwalan berikutnya mencoba lagi.
+  Future<void> _initialize() async {
+    tz_data.initializeTimeZones();
+    final zone = await FlutterTimezone.getLocalTimezone();
+    tz.setLocalLocation(tz.getLocation(zone.identifier));
+    await _plugin.initialize(
+      settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')),
+    );
+  }
 
   AndroidFlutterLocalNotificationsPlugin? get _android =>
       _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
