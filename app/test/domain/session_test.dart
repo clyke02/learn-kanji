@@ -1,7 +1,9 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fsrs/fsrs.dart' as fsrs;
 import 'package:kanji_app/data/repositories/drift_content_repository.dart';
+import 'package:drift/drift.dart' show Variable;
 import 'package:kanji_app/data/db/database.dart';
 import 'package:kanji_app/data/repositories/drift_user_repository.dart';
 import 'package:kanji_app/domain/entities/entities.dart';
@@ -28,6 +30,26 @@ void main() {
     await user.recordReview(r.card, Grade.mudah, at: DateTime(2026, 11, 1), durationMs: 1, isFirst: true);
   }
 
+  /// Kartu tahap review dengan jatuh tempo [due] (default: jauh di depan, jadi tidak muncul sebagai ulangan).
+  Future<void> seedCard(String cardId, {double stability = 30, DateTime? due}) => user.recordReview(
+        CardState(
+          cardId: cardId,
+          card: fsrs.Card(cardId: 1, state: fsrs.State.review, stability: stability, difficulty: 5,
+              due: (due ?? DateTime(2027, 6, 1)).toUtc()),
+          introducedAt: DateTime(2026, 11, 1),
+        ),
+        Grade.ingat,
+        at: DateTime(2026, 11, 1),
+        durationMs: 1,
+        isFirst: true,
+      );
+
+  Future<void> knowKanji(List<String> literals) async {
+    for (final l in literals) {
+      await seedCard(CardState.idFor(l));
+    }
+  }
+
   setUp(() async {
     db = await openTestDb();
     user = DriftUserRepository(db);
@@ -38,8 +60,9 @@ void main() {
 
   test('urutan: ulangan, lalu 5 pelajaran, lalu 5 tes acak', () async {
     await setNewPerDay(5);
-    await seedDue('水');
-    await seedDue('火');
+    // 曜 dan 週 tidak membuka kata apa pun, jadi kelompok baru tetap kanji.
+    await seedDue('曜');
+    await seedDue('週');
     final e = engine();
     await e.start();
     final reviewed = <String>{};
@@ -49,7 +72,7 @@ void main() {
       reviewed.add(s.card.literal);
       await e.grade(Grade.ingat, durationMs: 4000);
     }
-    expect(reviewed, {'水', '火'});
+    expect(reviewed, {'曜', '週'});
     final lessons = <String>[];
     for (var i = 1; i <= 5; i++) {
       final s = e.current as LessonStep;
@@ -155,5 +178,131 @@ void main() {
     final e = engine();
     await e.start(extraNew: 5);
     expect((e.current as LessonStep).groupSize, 5);
+  });
+
+  Future<int> answerCorrectly(SessionEngine e) async {
+    final s = e.current as ChoiceStep;
+    expect(await e.answer(s.question.correct, durationMs: 2000), isTrue);
+    return s.question.correct;
+  }
+
+  test('kata baru: 5 pengenalan baca, lalu 5 pilihan ganda', () async {
+    await knowKanji(['日', '一']);
+    await setNewPerDay(5);
+    final e = engine();
+    await e.start();
+    final lessons = <String>[];
+    for (var i = 1; i <= 5; i++) {
+      final s = e.current as LessonStep;
+      expect((s.kind, s.index, s.groupSize), (CardKind.baca, i, 5));
+      lessons.add(s.cardId);
+      await e.nextLesson();
+    }
+    expect(lessons, ['baca:～日|～にち', 'baca:一|いち', 'baca:一つ|ひとつ', 'baca:一日|いちにち', 'baca:一日|ついたち']);
+    final tested = <String>{};
+    for (var i = 0; i < 5; i++) {
+      final s = e.current as ChoiceStep;
+      expect((s.isNew, s.question.kind), (true, CardKind.baca));
+      tested.add(s.card.cardId);
+      await answerCorrectly(e);
+    }
+    expect(tested, lessons.toSet());
+    final d = e.current as DoneStep;
+    expect((d.reviewed, d.learned), (0, 5));
+    expect(await user.card('baca:一|いち'), isNotNull);
+  });
+
+  test('jawaban benar = Ingat; salah = Lupa dan diulang di akhir kelompok', () async {
+    await knowKanji(['一']);
+    await setNewPerDay(2);
+    final e = engine();
+    await e.start();
+    await e.nextLesson();
+    await e.nextLesson();
+    final first = e.current as ChoiceStep;
+    final wrong = (first.question.correct + 1) % first.question.options.length;
+    expect(await e.answer(wrong, durationMs: 1000), isFalse);
+    final second = e.current as ChoiceStep;
+    expect(second.card.cardId, isNot(first.card.cardId));
+    await answerCorrectly(e);
+    final again = e.current as ChoiceStep;
+    expect(again.card.cardId, first.card.cardId);
+    await answerCorrectly(e);
+    expect(e.current, isA<DoneStep>());
+    final ratings = await db.customSelect('SELECT rating FROM review_logs WHERE card_id = ? ORDER BY id',
+        variables: [Variable.withString(first.card.cardId)]).get();
+    expect(ratings.map((r) => r.read<int>('rating')), [fsrs.Rating.again.value, fsrs.Rating.good.value]);
+  });
+
+  test('kelompok tulis langsung pilihan ganda tanpa pengenalan', () async {
+    await knowKanji(['一']);
+    await seedCard('baca:一|いち', stability: 10);
+    await seedCard('baca:一つ|ひとつ', stability: 1);
+    await setNewPerDay(1);
+    final e = engine();
+    await e.start();
+    final s = e.current as ChoiceStep;
+    expect((s.card.cardId, s.isNew, s.question.kind), ('tulis:一|いち', true, CardKind.tulis));
+    expect(s.question.options[s.question.correct], '一');
+    await answerCorrectly(e);
+    expect(e.current, isA<DoneStep>());
+    expect(await user.card('tulis:一|いち'), isNotNull);
+  });
+
+  test('pengenalan kata yang terputus dilanjutkan tanpa memakai jatah', () async {
+    await knowKanji(['一']);
+    await setNewPerDay(2);
+    final e1 = engine();
+    await e1.start();
+    await e1.nextLesson();
+    expect((e1.current as LessonStep).cardId, 'baca:一つ|ひとつ');
+    expect(await user.introducedOn(now), 2);
+
+    now = now.add(const Duration(hours: 2));
+    final e2 = engine();
+    await e2.start();
+    final seen = <String>[];
+    while (e2.current is LessonStep) {
+      seen.add((e2.current as LessonStep).cardId);
+      await e2.nextLesson();
+    }
+    expect(seen, ['baca:一|いち', 'baca:一つ|ひとつ']);
+    expect(await user.introducedOn(now), 2);
+  });
+
+  test('pengenalan tertunda beda jenis tidak hilang', () async {
+    await knowKanji(['一']);
+    await setNewPerDay(0);
+    await user.markIntroSeen('baca:一|いち', now);
+    await user.markIntroSeen('kanji:国', now.add(const Duration(minutes: 1)));
+    final e = engine();
+    await e.start();
+    final seen = <String>[];
+    while (e.current is! DoneStep) {
+      final s = e.current;
+      if (s is LessonStep) {
+        seen.add(s.cardId);
+        await e.nextLesson();
+      } else if (s is ChoiceStep) {
+        await answerCorrectly(e);
+      } else {
+        await e.grade(Grade.ingat, durationMs: 1);
+      }
+    }
+    expect(seen, ['baca:一|いち', 'kanji:国']);
+  });
+
+  test('kartu baca jatuh tempo muncul sebagai ChoiceStep di antara ulangan', () async {
+    await knowKanji(['一']);
+    await seedCard('baca:一|いち', stability: 3, due: DateTime(2026, 12, 4));
+    await setNewPerDay(0);
+    final e = engine();
+    await e.start();
+    final s = e.current as ChoiceStep;
+    expect((s.card.cardId, s.isNew), ('baca:一|いち', false));
+    expect(s.question.options, contains('いち'));
+    await answerCorrectly(e);
+    final d = e.current as DoneStep;
+    expect((d.reviewed, d.learned), (1, 0));
   });
 }

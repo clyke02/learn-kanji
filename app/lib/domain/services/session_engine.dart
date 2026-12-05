@@ -3,6 +3,7 @@ import 'dart:math';
 import '../entities/entities.dart';
 import '../repositories/content_repository.dart';
 import '../repositories/user_repository.dart';
+import 'choice_question.dart';
 import 'planner.dart';
 import 'srs.dart';
 
@@ -12,21 +13,37 @@ sealed class SessionStep {
   const SessionStep();
 }
 
+/// Kartu kanji: pengguna mengingat lalu menilai sendiri.
 class ReviewStep extends SessionStep {
   const ReviewStep(this.card, this.isNew);
   final CardState card;
 
-  /// True untuk tes pertama kanji yang baru diperkenalkan di sesi ini.
+  /// True untuk tes pertama kartu yang baru diperkenalkan di sesi ini.
   final bool isNew;
 }
 
+/// Kartu baca/tulis: pilihan ganda, dinilai otomatis.
+class ChoiceStep extends SessionStep {
+  const ChoiceStep(this.card, this.isNew, this.question);
+  final CardState card;
+  final bool isNew;
+  final ChoiceQuestion question;
+}
+
+/// Halaman pengenalan kanji atau kata baru.
 class LessonStep extends SessionStep {
-  const LessonStep(this.literal, this.index, this.groupSize);
-  final String literal;
+  const LessonStep(this.cardId, this.index, this.groupSize);
+  final String cardId;
 
   /// Mulai dari 1.
   final int index;
   final int groupSize;
+
+  CardKind get kind => CardState.kindOf(cardId);
+
+  /// Karakter kanji atau ID kata.
+  String get key => CardState.keyOf(cardId);
+  String get literal => key;
 }
 
 class DoneStep extends SessionStep {
@@ -40,10 +57,13 @@ class _Test {
   CardState card;
   final bool isNew;
   bool persisted = false;
+  ChoiceQuestion? question;
 }
 
-/// Alur satu sesi: ulangan (acak, Lupa diulang di akhir), lalu kanji baru per 5:
-/// lima pelajaran, lalu lima tes acak (Lupa diulang di akhir kelompok).
+/// Alur satu sesi (spec 8.4, tahap 2):
+/// 1. ulangan jatuh tempo semua jenis, diacak; yang Lupa diulang di akhir;
+/// 2. kartu baru per kelompok (maksimal 5, satu jenis per kelompok, urutan dari [ContentRepository.nextNewCards]):
+///    kanji dan kata baru dikenalkan dulu lalu dites acak, kartu tulis langsung dites.
 /// Setiap penilaian langsung disimpan, jadi sesi boleh berhenti kapan saja.
 class SessionEngine {
   SessionEngine({
@@ -98,63 +118,55 @@ class SessionEngine {
     final seen = await user.pendingSeenAt();
     _pending
       ..clear()
-      ..addAll([
-        for (final id in await user.pendingIntros())
-          if (CardState.kindOf(id) == CardKind.kanji) CardState.keyOf(id),
-      ]);
+      ..addAll(await user.pendingIntros());
     _seenAt
       ..clear()
-      ..addAll({for (final e in seen.entries) CardState.keyOf(e.key): e.value});
+      ..addAll(seen);
     await _advance();
   }
 
   Future<void> nextLesson() async {
     final s = _current;
-    if (s is! LessonStep) throw StateError('Bukan langkah pelajaran');
-    _lessonMs[s.literal] = clock().difference(_lessonShownAt!).inMilliseconds;
+    if (s is! LessonStep) throw StateError('Bukan langkah pengenalan');
+    _lessonMs[s.cardId] = clock().difference(_lessonShownAt!).inMilliseconds;
     _lessonIndex++;
     if (_lessonIndex < _lessons.length) {
       await _showLesson();
       return;
     }
-    final now = clock().toUtc();
-    _tests
-      ..clear()
-      ..addAll([
-        for (final l in _lessons)
-          _Test(
-            CardState(
-              cardId: CardState.idFor(l),
-              card: srs.newCard(CardState.idFor(l), now).card,
-              introducedAt: _seenAt[l] ?? now.toLocal(),
-            ),
-            true,
-          ),
-      ])
-      ..shuffle(_random);
+    _startTests(_lessons);
     _lessons = [];
     _lessonIndex = 0;
     await _advance();
   }
 
+  /// Nilai sendiri untuk kartu kanji.
   Future<void> grade(Grade g, {required int durationMs}) async {
-    final List<_Test> queue;
-    if (_reviews.isNotEmpty) {
-      queue = _reviews;
-    } else if (_tests.isNotEmpty) {
-      queue = _tests;
-    } else {
-      throw StateError('Tidak ada kartu untuk dinilai');
-    }
+    if (_current is! ReviewStep) throw StateError('Bukan kartu kanji');
+    await _grade(g, durationMs);
+  }
+
+  /// Jawab pilihan ganda. Benar = Ingat, salah = Lupa. Mengembalikan true kalau benar.
+  Future<bool> answer(int option, {required int durationMs}) async {
+    final s = _current;
+    if (s is! ChoiceStep) throw StateError('Bukan kartu pilihan ganda');
+    final correct = option == s.question.correct;
+    await _grade(correct ? Grade.ingat : Grade.lupa, durationMs);
+    return correct;
+  }
+
+  Future<void> _grade(Grade g, int durationMs) async {
+    final queue = _reviews.isNotEmpty ? _reviews : _tests;
     final t = queue.removeAt(0);
     final now = clock();
     final isFirst = t.isNew && !t.persisted;
-    final ms = durationMs + (isFirst ? _lessonMs[t.card.literal] ?? 0 : 0);
+    final ms = durationMs + (isFirst ? _lessonMs[t.card.cardId] ?? 0 : 0);
     final r = srs.review(t.card, g, now, durationMs: ms);
     await user.recordReview(r.card, g, at: now, durationMs: ms, isFirst: isFirst);
     t
       ..card = r.card
-      ..persisted = true;
+      ..persisted = true
+      ..question = null; // kalau diulang, opsinya diacak lagi
     if (g == Grade.lupa) {
       queue.add(t);
     } else if (t.isNew) {
@@ -165,40 +177,37 @@ class SessionEngine {
     await _advance();
   }
 
+  void _startTests(List<String> cardIds) {
+    final now = clock().toUtc();
+    _tests
+      ..clear()
+      ..addAll([
+        for (final id in cardIds)
+          _Test(
+            CardState(cardId: id, card: srs.newCard(id, now).card, introducedAt: _seenAt[id] ?? now.toLocal()),
+            true,
+          ),
+      ])
+      ..shuffle(_random);
+  }
+
   Future<void> _advance() async {
     if (_reviews.isNotEmpty) {
-      _current = ReviewStep(_reviews.first.card, false);
+      _current = await _stepFor(_reviews.first);
       return;
     }
     if (_tests.isNotEmpty) {
-      _current = ReviewStep(_tests.first.card, true);
+      _current = await _stepFor(_tests.first);
       return;
     }
-    final n = min(groupSize, _budget + _pending.length);
-    final next = n == 0
-        ? <String>[]
-        : [
-            // Sementara (Task 4): hanya kartu kanji; kartu kosakata menyusul di Task 5.
-            for (final id in await content.nextNewCards(n + 500,
-                priority: await user.priorityQueue(), pending: [for (final l in _pending) CardState.idFor(l)]))
-              if (CardState.kindOf(id) == CardKind.kanji) CardState.keyOf(id),
-          ].take(n).toList();
-    // Pelajaran tertunda tidak memakai kuota; kanji baru hanya selama kuota masih ada.
-    final group = <String>[];
-    // nextNewCards mengisi dari pending lebih dulu; kalau ia kurang dari n atau sudah mengambil
-    // kanji non-pending, sisa pending pasti tidak valid (hilang dari content atau sudah punya kartu).
-    final pendingExhausted = next.length < n || next.any((l) => !_pending.contains(l));
-    for (final l in next) {
-      if (_pending.remove(l)) {
-        group.add(l);
-      } else if (_budget > 0) {
-        _budget--;
-        group.add(l);
-      }
-    }
-    if (pendingExhausted) _pending.clear();
+    final group = await _nextGroup();
     if (group.isEmpty) {
       _current = DoneStep(_reviewed, _learned);
+      return;
+    }
+    if (CardState.kindOf(group.first) == CardKind.tulis) {
+      _startTests(group);
+      await _advance();
       return;
     }
     _lessons = group;
@@ -206,12 +215,48 @@ class SessionEngine {
     await _showLesson();
   }
 
+  /// Kelompok berikutnya: awalan satu jenis dari antrean kartu baru. Pengenalan tertunda tidak memakai
+  /// jatah; kartu baru hanya selama jatah masih ada.
+  Future<List<String>> _nextGroup() async {
+    final n = min(groupSize, _budget + _pending.length);
+    if (n == 0) return [];
+    final next = await content.nextNewCards(n, priority: await user.priorityQueue(), pending: List.of(_pending));
+    // Pending selalu di depan. Kalau hasilnya kurang dari n atau sudah memuat item non-pending, pending
+    // yang tidak muncul pasti tidak sah lagi (hilang dari konten atau sudah punya kartu).
+    if (next.length < n || next.any((id) => !_pending.contains(id))) _pending.retainWhere(next.contains);
+    final group = <String>[];
+    for (final id in next) {
+      if (group.isNotEmpty && CardState.kindOf(id) != CardState.kindOf(group.first)) break;
+      if (_pending.remove(id)) {
+        group.add(id);
+      } else if (_budget > 0) {
+        _budget--;
+        group.add(id);
+      } else {
+        break;
+      }
+    }
+    return group;
+  }
+
+  Future<SessionStep> _stepFor(_Test t) async {
+    if (t.card.kind == CardKind.kanji) return ReviewStep(t.card, t.isNew);
+    final q = t.question ??= await _question(t.card);
+    return ChoiceStep(t.card, t.isNew, q);
+  }
+
+  Future<ChoiceQuestion> _question(CardState c) async {
+    final d = await content.vocab(c.key, user: user);
+    if (d == null) throw StateError('Kata ${c.key} tidak ada di konten');
+    return buildQuestion(d, c.kind, _random);
+  }
+
   Future<void> _showLesson() async {
-    final l = _lessons[_lessonIndex];
+    final id = _lessons[_lessonIndex];
     final now = clock();
-    await user.markIntroSeen(CardState.idFor(l), now);
-    _seenAt.putIfAbsent(l, () => now);
+    await user.markIntroSeen(id, now);
+    _seenAt.putIfAbsent(id, () => now);
     _lessonShownAt = now;
-    _current = LessonStep(l, _lessonIndex + 1, _lessons.length);
+    _current = LessonStep(id, _lessonIndex + 1, _lessons.length);
   }
 }

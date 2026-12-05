@@ -101,8 +101,8 @@ class SessionController extends GetxController {
     final current = _engine.current;
     final literal = switch (current) {
       ReviewStep(:final card) => card.literal,
-      LessonStep(:final literal) => literal,
-      DoneStep() => null,
+      LessonStep(:final literal, :final kind) when kind == CardKind.kanji => literal,
+      LessonStep() || ChoiceStep() || DoneStep() => null,
     };
     if (literal != null && literal != _detailFor) {
       detail.value = await _content.detail(literal, user: _user);
