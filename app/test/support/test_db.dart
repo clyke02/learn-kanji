@@ -1,15 +1,18 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show ApplyInterceptor, QueryInterceptor;
 import 'package:drift/native.dart';
 import 'package:kanji_app/data/db/database.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 /// `content.db` asli (dari assets) disalin ke folder temp; `user.db` di memori.
-Future<AppDatabase> openTestDb() async {
+/// [interceptor] untuk test yang menghitung query.
+Future<AppDatabase> openTestDb({QueryInterceptor? interceptor}) async {
   final dir = await Directory.systemTemp.createTemp('kanji_test');
   final content = File('${dir.path}/content.db');
   await File('assets/content.db').copy(content.path);
-  return AppDatabase(NativeDatabase.memory(setup: (db) => attachContent(db, content)));
+  final executor = NativeDatabase.memory(setup: (db) => attachContent(db, content));
+  return AppDatabase(interceptor == null ? executor : executor.interceptWith(interceptor));
 }
 
 /// Isi file SQLite kecil yang hanya punya `meta.content_version`.

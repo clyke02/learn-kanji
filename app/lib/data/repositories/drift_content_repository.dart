@@ -181,33 +181,7 @@ class DriftContentRepository implements ContentRepository {
       'SELECT kind, kana, romaji, is_primary FROM content.kanji_reading WHERE literal = ? ORDER BY is_primary DESC, pos',
       variables: [Variable.withString(literal)],
     ).get();
-    var readings = [
-      for (final r in rows)
-        Reading(
-          kind: r.read<String>('kind'),
-          kana: r.read<String>('kana'),
-          romaji: r.read<String>('romaji'),
-          isPrimary: r.read<int>('is_primary') == 1,
-        ),
-    ];
-    if (note?.readingOverride case final o?) {
-      final byKana = {for (final r in readings) r.kana: r};
-      final custom = [
-        for (final kana in o.split(RegExp(r'[、,，]')).map((x) => x.trim()).where((x) => x.isNotEmpty))
-          Reading(
-            kind: kataToHira(kana) == kana ? 'kun' : 'on',
-            kana: kana,
-            romaji: byKana[kana]?.romaji ?? '',
-            isPrimary: true,
-          ),
-      ];
-      final kept = {for (final r in custom) r.kana};
-      readings = [
-        ...custom,
-        for (final r in readings)
-          if (!kept.contains(r.kana)) Reading(kind: r.kind, kana: r.kana, romaji: r.romaji, isPrimary: false),
-      ];
-    }
+    final readings = _withOverride([for (final r in rows) _reading(r)], note?.readingOverride);
     final comps = await db.customSelect(
       'SELECT kc.component AS c, COALESCE(c.meaning_id, c.meaning_en, \'\') AS m '
       'FROM content.kanji_component kc LEFT JOIN content.component c ON c.char = kc.component '
@@ -237,11 +211,77 @@ class DriftContentRepository implements ContentRepository {
     );
   }
 
+  static Reading _reading(QueryRow r) => Reading(
+        kind: r.read<String>('kind'),
+        kana: r.read<String>('kana'),
+        romaji: r.read<String>('romaji'),
+        isPrimary: r.read<int>('is_primary') == 1,
+      );
+
+  /// Bacaan hasil edit menjadi bacaan utama (urut ketikan); bacaan lain turun jadi bukan utama.
+  static List<Reading> _withOverride(List<Reading> readings, String? override) {
+    if (override == null) return readings;
+    final byKana = {for (final r in readings) r.kana: r};
+    final custom = [
+      for (final kana in override.split(RegExp(r'[、,，]')).map((x) => x.trim()).where((x) => x.isNotEmpty))
+        Reading(
+          kind: kataToHira(kana) == kana ? 'kun' : 'on',
+          kana: kana,
+          romaji: byKana[kana]?.romaji ?? '',
+          isPrimary: true,
+        ),
+    ];
+    final kept = {for (final r in custom) r.kana};
+    return [
+      ...custom,
+      for (final r in readings)
+        if (!kept.contains(r.kana)) Reading(kind: r.kind, kana: r.kana, romaji: r.romaji, isPrimary: false),
+    ];
+  }
+
+  /// Urutkan [literals]: yang cocok lewat bacaan utama (termasuk hasil edit) dulu, lalu `learn_order`.
+  /// Memakai dua query ringan, bukan detail lengkap per kanji. Kanji yang tidak ada di konten dibuang.
+  Future<List<String>> _rankByPrimary(List<String> literals, List<String> tokens) async {
+    if (literals.isEmpty) return [];
+    final marks = List.filled(literals.length, '?').join(',');
+    final vars = [for (final l in literals) Variable.withString(l)];
+    final heads = await db.customSelect(
+      'SELECT k.literal AS l, k.learn_order AS o, n.reading_override AS ro FROM content.kanji k '
+      'LEFT JOIN kanji_notes n ON n.literal = k.literal WHERE k.literal IN ($marks)',
+      variables: vars,
+      readsFrom: {db.kanjiNotes},
+    ).get();
+    final rows = await db.customSelect(
+      'SELECT literal, kind, kana, romaji, is_primary FROM content.kanji_reading '
+      'WHERE literal IN ($marks) ORDER BY is_primary DESC, pos',
+      variables: vars,
+    ).get();
+    final readings = <String, List<Reading>>{};
+    for (final r in rows) {
+      (readings[r.read<String>('literal')] ??= []).add(_reading(r));
+    }
+    bool viaPrimary(String l, String? override) =>
+        _withOverride(readings[l] ?? const [], override).where((r) => r.isPrimary).any((r) {
+          final kana = kataToHira(r.kana).replaceAll('.', '');
+          final romaji = foldRomaji(r.romaji.replaceAll('.', ''));
+          return tokens.any((t) => kana.startsWith(t) || romaji.startsWith(t));
+        });
+    final ranked = [
+      for (final h in heads)
+        (
+          literal: h.read<String>('l'),
+          primary: viaPrimary(h.read<String>('l'), h.readNullable<String>('ro')) ? 0 : 1,
+          order: h.read<int>('o'),
+        ),
+    ]..sort((a, b) => a.primary != b.primary ? a.primary - b.primary : a.order - b.order);
+    return [for (final r in ranked) r.literal];
+  }
+
   /// Cari kanji. Input berisi kanji dicocokkan per karakter; selain itu FTS (arti ID/EN, kana, romaji)
   /// ditambah arti hasil edit. Hasil yang cocok lewat bacaan utama didahulukan, lalu `learn_order`.
   @override
   Future<List<KanjiDetail>> search(String input, {required UserRepository user, int limit = 50}) async {
-    final List<String> literals;
+    List<String> literals;
     if (hasKanji(input)) {
       literals = kanjiChars(input).toSet().toList();
     } else {
@@ -261,25 +301,15 @@ class DriftContentRepository implements ContentRepository {
         if (input.trim().isNotEmpty) ...edited.map((r) => r.read<String>('l')),
         ...fts.map((r) => r.read<String>('l')),
       }.toList();
+      literals = await _rankByPrimary(literals, searchTokens(input).map(foldRomaji).toList());
     }
     final out = <KanjiDetail>[];
     for (final l in literals) {
+      if (out.length == limit) break;
       final d = await detail(l, user: user);
       if (d != null) out.add(d);
     }
-    if (!hasKanji(input)) {
-      final tokens = searchTokens(input).map(foldRomaji).toList();
-      bool viaPrimary(KanjiDetail d) => d.primaryReadings.any((r) {
-            final kana = kataToHira(r.kana).replaceAll('.', '');
-            final romaji = foldRomaji(r.romaji.replaceAll('.', ''));
-            return tokens.any((t) => kana.startsWith(t) || romaji.startsWith(t));
-          });
-      out.sort((a, b) {
-        final pa = viaPrimary(a) ? 0 : 1, pb = viaPrimary(b) ? 0 : 1;
-        return pa != pb ? pa - pb : a.learnOrder - b.learnOrder;
-      });
-    }
-    return out.take(limit).toList();
+    return out;
   }
   static const _vocabCols = 'v.id, v.written, v.reading, v.romaji, v.level, v.meaning_en, v.meaning_id, '
       'v.perlu_cek, v.in_path, n.meaning_override AS mo, n.reading_override AS ro';

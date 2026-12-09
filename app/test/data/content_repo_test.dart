@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show QueryExecutor, QueryInterceptor;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kanji_app/data/repositories/drift_content_repository.dart';
 import 'package:kanji_app/data/db/database.dart';
@@ -69,6 +70,28 @@ void main() {
     final isPrimary = [for (final d in r) d.primaryReadings.any((x) => fold(x.romaji).startsWith('ryo'))];
     expect(isPrimary, contains(false), reason: 'ada hasil lewat bacaan non-utama');
     expect(isPrimary.indexOf(false), greaterThan(isPrimary.lastIndexOf(true)));
+  });
+
+  test('bacaan hasil edit ikut dihitung sebagai bacaan utama saat mengurutkan', () async {
+    String fold(String x) => x.replaceAll('ō', 'o').replaceAll('ū', 'u');
+    bool viaPrimary(KanjiDetail d) => d.primaryReadings.any((x) => fold(x.romaji).startsWith('ryo'));
+    final before = await repo.search('ryo', user: u);
+    final other = before.firstWhere((d) => !viaPrimary(d));
+    final reading = other.otherReadings.firstWhere((x) => fold(x.romaji).startsWith('ryo'));
+    await u.saveNote(KanjiNote(literal: other.literal, readingOverride: reading.kana));
+    final after = await repo.search('ryo', user: u);
+    final firstOther = after.indexWhere((d) => !viaPrimary(d));
+    expect(after.indexWhere((d) => d.literal == other.literal), lessThan(firstOther));
+  });
+
+  test('satu huruf: detail lengkap hanya dimuat untuk hasil yang tampil', () async {
+    final counter = _SelectCounter();
+    final counted = await openTestDb(interceptor: counter);
+    addTearDown(counted.close);
+    final r = await DriftContentRepository(counted).search('k', user: DriftUserRepository(counted), limit: 50);
+    expect(r, hasLength(50));
+    // Sebelumnya ~300 kandidat × 6 query detail. Sekarang beberapa query ringan + 50 detail.
+    expect(counter.selects, lessThan(50 * 7 + 10));
   });
 
   for (final bad in ['', '   ', '"', '*', '-', '(', 'a"b', '😀', 'NOT', 'AND OR']) {
@@ -146,4 +169,14 @@ void main() {
       expect(await repo.searchVocab(bad, user: u), isEmpty, reason: bad);
     }
   });
+}
+
+class _SelectCounter extends QueryInterceptor {
+  int selects = 0;
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(QueryExecutor executor, String statement, List<Object?> args) {
+    selects++;
+    return super.runSelect(executor, statement, args);
+  }
 }
