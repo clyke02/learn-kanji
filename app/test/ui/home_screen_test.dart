@@ -48,6 +48,27 @@ void main() {
     expect(find.text('25 / 79 diperkenalkan'), findsOneWidget);
   });
 
+  testWidgets('dibuka lagi keesokan harinya: Hari ini dimuat ulang', (tester) async {
+    await tester.runAsync(() async {
+      final u = DriftUserRepository(db), srs = Srs(fuzz: false);
+      for (final l in '日一国人年大十二中長出三時行見月後前生五上下今四六'.split('')) {
+        final c = srs.newCard(CardState.idFor(l), now.toUtc());
+        await u.recordReview(srs.review(c, Grade.ingat, now).card, Grade.ingat, at: now, durationMs: 1, isFirst: true);
+      }
+    });
+    var clock = now;
+    await pumpApp(tester, db, clock: () => clock);
+    expect(find.widgetWithText(FilledButton, 'Belajar lagi besok'), findsOneWidget);
+    clock = DateTime(2026, 12, 6, 8);
+    for (final s in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused,
+        AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await settle(tester);
+    expect(find.text('Minggu, 6 Des'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Mulai sesi'), findsOneWidget);
+  });
+
   testWidgets('pengingat backup muncul setelah 14 hari', (tester) async {
     await tester.runAsync(() async {
       final u = DriftUserRepository(db), srs = Srs(fuzz: false);
