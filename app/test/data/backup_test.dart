@@ -48,6 +48,24 @@ void main() {
     await phoneB.close();
   });
 
+  test('backup gagal disalin (mis. memori penuh): DB tidak ditutup dan user.db tidak berubah', () async {
+    final userDb = File('${dir.path}/user.db');
+    final db = open(userDb);
+    await addCard(db, '休');
+    final backup = await exportBackup(db, dir, now);
+    await db.close();
+    final before = userDb.readAsBytesSync();
+    Directory('${userDb.path}.restore.tmp').createSync(); // penyalinan ke sini pasti gagal
+
+    var closed = false;
+    await expectLater(
+      restoreBackup(backup, userDb: userDb, closeDb: () async => closed = true, now: now),
+      throwsA(isA<BackupException>().having((e) => e.reason, 'reason', contains('memori HP'))),
+    );
+    expect(closed, isFalse);
+    expect(userDb.readAsBytesSync(), before);
+  });
+
   group('file backup tidak valid ditolak dan user.db tidak berubah', () {
     Future<void> expectRejected(File bad, String reasonPart) async {
       final userDb = File('${dir.path}/user.db');

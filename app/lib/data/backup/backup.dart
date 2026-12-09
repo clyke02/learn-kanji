@@ -67,7 +67,8 @@ Future<BackupCheck> validateBackup(File f) async {
 }
 
 /// Ganti `user.db` dengan isi backup. File lama disimpan sebagai `user.db.sebelum-restore-<waktu>`.
-/// Backup yang tidak valid ditolak sebelum DB ditutup, jadi data sekarang tidak berubah.
+/// Backup yang tidak valid atau gagal disalin ditolak sebelum DB ditutup, jadi data sekarang tidak
+/// berubah. Setelah DB ditutup hanya ada rename di folder yang sama.
 Future<void> restoreBackup(
   File f, {
   required File userDb,
@@ -75,10 +76,15 @@ Future<void> restoreBackup(
   required DateTime now,
 }) async {
   if (await validateBackup(f) case BackupInvalid(:final reason)) throw BackupException(reason);
+  final File tmp;
+  try {
+    tmp = await f.copy('${userDb.path}.restore.tmp');
+  } on FileSystemException {
+    throw const BackupException('Backup gagal disalin. Pastikan memori HP cukup, lalu coba lagi.');
+  }
   await closeDb();
   final stamp = '${_ymd(now)}-${_two(now.hour)}${_two(now.minute)}${_two(now.second)}';
-  if (userDb.existsSync()) await userDb.copy('${userDb.path}.sebelum-restore-$stamp');
-  final tmp = await f.copy('${userDb.path}.restore.tmp');
+  if (userDb.existsSync()) await userDb.rename('${userDb.path}.sebelum-restore-$stamp');
   await tmp.rename(userDb.path);
   for (final suffix in ['-wal', '-shm', '-journal']) {
     final side = File('${userDb.path}$suffix');

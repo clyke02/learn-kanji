@@ -99,12 +99,16 @@ class SettingsController extends GetxController with AsyncLoader {
       };
 
   /// Pulihkan lalu buka ulang aplikasi. Mengembalikan alasan kalau gagal.
+  /// Galat I/O bisa terjadi setelah DB ditutup, jadi aplikasi tetap dibuka ulang.
   Future<String?> restore(File f) async {
     final env = Get.find<AppEnv>();
     try {
       await restoreBackup(f, userDb: env.userDb, closeDb: Get.find<AppDatabase>().close, now: _clock.now());
     } on BackupException catch (e) {
       return e.reason;
+    } catch (_) {
+      await env.restart();
+      return 'Backup gagal dipulihkan. Coba lagi.';
     }
     await env.restart();
     return null;
