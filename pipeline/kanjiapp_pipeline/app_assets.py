@@ -10,6 +10,8 @@ def export_app_assets(build_dir: Path, app_dir: Path) -> list[Path]:
     for d in (fonts, licenses):
         d.mkdir(parents=True, exist_ok=True)
     src = build_dir / "content.db"
+    if not src.exists():  # sqlite3.connect akan membuat file kosong dan galatnya membingungkan
+        raise FileNotFoundError(f"{src} tidak ada. Jalankan build dulu sampai tanpa pelanggaran.")
     with sqlite3.connect(src) as c:
         version = c.execute("select value from meta where key='content_version'").fetchone()[0]
     out = [Path(shutil.copyfile(src, assets / "content.db"))]

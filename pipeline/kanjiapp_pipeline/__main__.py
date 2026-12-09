@@ -34,7 +34,9 @@ def _build() -> int:
     (BUILD / "report.md").write_text(result.report_md, encoding="utf-8")
     print(f"content.db versi {version} -> {BUILD / 'content.db'}")
     if result.violations:
-        print(f"{len(result.violations)} pelanggaran:")
+        # Ganti nama supaya perintah `app` tidak bisa menyalin hasil yang gagal pemeriksaan.
+        failed = (BUILD / "content.db").replace(BUILD / "content.gagal.db")
+        print(f"{len(result.violations)} pelanggaran (hasil disimpan sebagai {failed.name}):")
         for v in result.violations:
             print(f"  - {v}")
         return 1
