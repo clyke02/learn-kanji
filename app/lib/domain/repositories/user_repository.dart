@@ -31,8 +31,7 @@ abstract interface class UserRepository {
   /// Catat bahwa halaman pengenalan kartu ini sudah dilihat. `seenAt` pertama dipertahankan.
   Future<void> markIntroSeen(String cardId, DateTime at);
 
-  /// ID kartu yang sudah dikenalkan tapi belum dites, urut waktu dilihat.
-  Future<List<String>> pendingIntros();
+  /// Kartu yang sudah dikenalkan tapi belum dites, dengan waktu pertama dilihat; urut waktu dilihat.
   Future<Map<String, DateTime>> pendingSeenAt();
 
   Future<VocabNote?> vocabNote(String vocabId);

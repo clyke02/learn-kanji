@@ -38,7 +38,6 @@ void main() {
     });
     final db = AppDatabase(NativeDatabase(f, setup: (d) => attachContent(d, content)));
     final user = DriftUserRepository(db);
-    expect(await user.pendingIntros(), ['kanji:国', 'kanji:人']);
     expect((await user.pendingSeenAt()).keys, ['kanji:国', 'kanji:人']);
     expect((await user.note('日'))!.mnemonic, 'matahari');
     expect(await user.vocabNote('一|いち'), isNull);

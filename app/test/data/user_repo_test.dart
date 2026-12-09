@@ -54,7 +54,7 @@ void main() {
     await repo.recordReview(cs('kanji:一', due: now, introduced: DateTime(2026, 12, 4, 23, 59)), Grade.ingat, at: now, durationMs: 1, isFirst: true);
     await repo.markIntroSeen('kanji:国', DateTime(2026, 12, 5, 9));
     await repo.markIntroSeen('kanji:国', DateTime(2026, 12, 6, 9)); // seenAt pertama dipertahankan
-    expect(await repo.pendingIntros(), ['kanji:国']);
+    expect((await repo.pendingSeenAt()).keys, ['kanji:国']);
     expect(await repo.introducedOn(DateTime(2026, 12, 5)), 2);
     expect(await repo.introducedOn(DateTime(2026, 12, 6)), 0);
   });
@@ -66,7 +66,7 @@ void main() {
     await repo.enqueuePriority('木');
     expect(await repo.priorityQueue(), ['休', '木']);
     await repo.recordReview(cs('kanji:休', due: now), Grade.ingat, at: now, durationMs: 1, isFirst: true);
-    expect(await repo.pendingIntros(), ['baca:休む|やすむ']);
+    expect((await repo.pendingSeenAt()).keys, ['baca:休む|やすむ']);
     expect(await repo.priorityQueue(), ['木']);
   });
 

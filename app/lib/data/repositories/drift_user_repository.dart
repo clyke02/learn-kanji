@@ -182,13 +182,6 @@ class DriftUserRepository implements UserRepository {
             mode: InsertMode.insertOrIgnore,
           );
 
-  @override
-  Future<List<String>> pendingIntros() async {
-    final rows = await db.customSelect('SELECT card_id FROM pending_intros ORDER BY seen_at, rowid',
-        readsFrom: {db.pendingIntros}).get();
-    return [for (final r in rows) r.read<String>('card_id')];
-  }
-
   /// Jumlah penilaian yang dicatat pada hari lokal itu.
   @override
   Future<int> reviewsOn(DateTime localDay) async {

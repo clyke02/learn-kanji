@@ -118,7 +118,7 @@ class SessionEngine {
     final seen = await user.pendingSeenAt();
     _pending
       ..clear()
-      ..addAll(await user.pendingIntros());
+      ..addAll(seen.keys);
     _seenAt
       ..clear()
       ..addAll(seen);
