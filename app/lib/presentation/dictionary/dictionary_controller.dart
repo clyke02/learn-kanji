@@ -59,7 +59,7 @@ class DictionaryController extends GetxController {
       final found = DictionaryResults(kanji: kanji, vocab: vocab);
       if (q == query.value.trim()) results.value = AsyncData(found);
     } catch (e) {
-      results.value = AsyncFailure(e);
+      if (q == query.value.trim()) results.value = AsyncFailure(e);
     }
   }
 }

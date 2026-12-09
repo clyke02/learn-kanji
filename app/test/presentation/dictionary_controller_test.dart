@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:kanji_app/core/state/async_state.dart';
@@ -16,6 +18,26 @@ class _FailingContent implements ContentRepository {
   @override
   Future<List<VocabEntry>> searchVocab(String input, {required UserRepository user, int limit = 50}) =>
       Future.error(StateError('kosakata'));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Pencarian 'a' gagal setelah [failA] diselesaikan; pencarian lain langsung kosong.
+class _SlowFailContent implements ContentRepository {
+  final failA = Completer<void>();
+
+  Future<List<T>> _run<T>(String input) async {
+    if (input != 'a') return [];
+    await failA.future;
+    throw StateError('lama');
+  }
+
+  @override
+  Future<List<KanjiDetail>> search(String input, {required UserRepository user, int limit = 50}) => _run(input);
+
+  @override
+  Future<List<VocabEntry>> searchVocab(String input, {required UserRepository user, int limit = 50}) => _run(input);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -42,6 +64,20 @@ void main() {
     await c.search();
     expect(c.results.value, isA<AsyncFailure<DictionaryResults>>());
     await Future<void>.delayed(Duration.zero);
+    c.onClose();
+  });
+
+  test('galat pencarian lama tidak menimpa hasil ketikan terbaru', () async {
+    final content = _SlowFailContent();
+    Get.replace<ContentRepository>(content);
+    final c = DictionaryController();
+    c.query.value = 'a';
+    final old = c.search();
+    c.query.value = 'ab';
+    await c.search();
+    content.failA.complete();
+    await old;
+    expect(c.results.value, isA<AsyncData<DictionaryResults>>());
     c.onClose();
   });
 }
