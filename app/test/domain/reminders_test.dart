@@ -12,28 +12,28 @@ import '../support/test_db.dart';
 void main() {
   const at19 = 19 * 60;
 
-  test('belum belajar, jam belum lewat: mulai hari ini', () {
-    final t = reminderTimes(DateTime(2026, 12, 5, 10), at19, studiedToday: false);
-    expect(t.length, 30);
-    expect(t.first, DateTime(2026, 12, 5, 19));
-    expect(t.last, DateTime(2027, 1, 3, 19));
+  // Pengingat harian berulang tanpa batas: tidak berhenti walau aplikasi lama tidak dibuka.
+  test('belum belajar, jam belum lewat: hari ini, lalu setiap hari mulai besok', () {
+    expect(reminderPlan(DateTime(2026, 12, 5, 10), at19, studiedToday: false),
+        (today: DateTime(2026, 12, 5, 19), daily: DateTime(2026, 12, 6, 19)));
   });
 
-  test('sudah belajar hari ini: mulai besok', () {
-    final t = reminderTimes(DateTime(2026, 12, 5, 10), at19, studiedToday: true);
-    expect(t.first, DateTime(2026, 12, 6, 19));
-    expect(t.length, 29);
+  test('sudah belajar hari ini: hanya setiap hari mulai besok', () {
+    expect(reminderPlan(DateTime(2026, 12, 5, 10), at19, studiedToday: true),
+        (today: null, daily: DateTime(2026, 12, 6, 19)));
   });
 
-  test('jam sudah lewat: mulai besok', () {
-    final t = reminderTimes(DateTime(2026, 12, 5, 19, 0, 1), at19, studiedToday: false);
-    expect(t.first, DateTime(2026, 12, 6, 19));
-    expect(t.length, 29);
+  test('jam sudah lewat: hanya setiap hari mulai besok', () {
+    expect(reminderPlan(DateTime(2026, 12, 5, 19, 0, 1), at19, studiedToday: false),
+        (today: null, daily: DateTime(2026, 12, 6, 19)));
+  });
+
+  test('akhir bulan: besok jatuh di bulan berikutnya', () {
+    expect(reminderPlan(DateTime(2026, 12, 31, 20), at19, studiedToday: false).daily, DateTime(2027, 1, 1, 19));
   });
 
   test('batas hari lokal: 00.10 setelah belajar 23.50 kemarin masih menjadwalkan hari ini', () {
-    final t = reminderTimes(DateTime(2026, 12, 6, 0, 10), 7 * 60, studiedToday: false);
-    expect(t.first, DateTime(2026, 12, 6, 7));
+    expect(reminderPlan(DateTime(2026, 12, 6, 0, 10), 7 * 60, studiedToday: false).today, DateTime(2026, 12, 6, 7));
   });
 
   group('ReminderService', () {
@@ -48,22 +48,22 @@ void main() {
     });
     tearDown(() => db.close());
 
-    test('refresh dengan pengingat mati: replaceAll([])', () async {
+    test('refresh dengan pengingat mati: replace(null)', () async {
       await ReminderService(user, fake, Clock(() => now)).refresh();
-      expect(fake.calls, [isEmpty]);
+      expect(fake.calls, [null]);
     });
 
     test('refresh setelah penilaian hari ini: tidak ada jadwal hari ini', () async {
       await user.saveSettings((await user.settings())..reminderMinutes = at19);
       final service = ReminderService(user, fake, Clock(() => now));
       await service.refresh();
-      expect(fake.calls.last.first, DateTime(2026, 12, 5, 19));
+      expect(fake.calls.last!.today, DateTime(2026, 12, 5, 19));
 
       final srs = Srs(fuzz: false);
       final c = srs.newCard('kanji:日', now.toUtc());
       await user.recordReview(srs.review(c, Grade.ingat, now).card, Grade.ingat, at: now, durationMs: 1, isFirst: true);
       await service.refresh();
-      expect(fake.calls.last.first, DateTime(2026, 12, 6, 19));
+      expect(fake.calls.last, (today: null, daily: DateTime(2026, 12, 6, 19)));
     });
 
     test('reminderMinutes tersimpan, null menghapus kunci', () async {

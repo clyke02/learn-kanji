@@ -40,7 +40,7 @@ void main() {
     await settle(tester);
     expect(find.text('Tampilkan jawaban'), findsOneWidget, reason: 'sesi belum selesai');
     expect(fake.calls, isNotEmpty);
-    expect(fake.calls.last.first, DateTime(2026, 12, 6, 19));
+    expect(fake.calls.last, (today: null, daily: DateTime(2026, 12, 6, 19)));
   });
 
   testWidgets('satu kanji baru: pelajaran, tes, selesai, kartu tersimpan', (tester) async {

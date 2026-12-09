@@ -39,19 +39,22 @@ class LocalReminderScheduler implements ReminderScheduler {
     return await _android?.requestNotificationsPermission() ?? false;
   }
 
-  @override
-  Future<void> replaceAll(List<DateTime> localTimes) async {
-    await _init();
-    await _plugin.cancelAll();
-    for (final (i, t) in localTimes.indexed) {
-      await _plugin.zonedSchedule(
-        id: i,
-        scheduledDate: tz.TZDateTime.from(t, tz.local),
+  Future<void> _schedule(int id, DateTime at, {DateTimeComponents? repeat}) => _plugin.zonedSchedule(
+        id: id,
+        scheduledDate: tz.TZDateTime.from(at, tz.local),
         notificationDetails: _details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        matchDateTimeComponents: repeat,
         title: 'Waktunya belajar kanji',
         body: 'Buka aplikasi untuk ulangan dan kartu baru hari ini.',
       );
-    }
+
+  @override
+  Future<void> replace(ReminderPlan? plan) async {
+    await _init();
+    await _plugin.cancelAll();
+    if (plan == null) return;
+    if (plan.today case final t?) await _schedule(0, t);
+    await _schedule(1, plan.daily, repeat: DateTimeComponents.time);
   }
 }

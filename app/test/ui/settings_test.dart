@@ -64,14 +64,13 @@ void main() {
     await settle(tester);
     expect(find.text('19.00'), findsOneWidget);
     expect((await tester.runAsync(() => DriftUserRepository(db).settings()))!.reminderMinutes, 19 * 60);
-    expect(fake.calls.last, isNotEmpty);
-    expect(fake.calls.last.first, DateTime(2026, 12, 5, 19));
+    expect(fake.calls.last, (today: DateTime(2026, 12, 5, 19), daily: DateTime(2026, 12, 6, 19)));
 
     await tester.tap(find.text('Matikan'));
     await settle(tester);
     expect(find.text('19.00'), findsNothing);
     expect((await tester.runAsync(() => DriftUserRepository(db).settings()))!.reminderMinutes, isNull);
-    expect(fake.calls.last, isEmpty);
+    expect(fake.calls.last, isNull);
   });
 
   testWidgets('izin ditolak: pesan tampil, tetap Mati', (tester) async {
