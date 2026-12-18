@@ -8,6 +8,7 @@ import '../data/repositories/drift_content_repository.dart';
 import '../data/repositories/drift_user_repository.dart';
 import '../domain/repositories/content_repository.dart';
 import '../domain/repositories/user_repository.dart';
+import '../domain/services/exam_service.dart';
 import '../domain/services/reminders.dart';
 import '../domain/services/srs.dart';
 import '../presentation/dictionary/dictionary_controller.dart';
@@ -26,15 +27,18 @@ void registerDependencies({
   ReminderScheduler? reminders,
 }) {
   final user = DriftUserRepository(db);
+  final content = DriftContentRepository(db);
+  final srsService = srs ?? Srs();
   final changes = DataChanges();
   final scheduler = reminders ?? LocalReminderScheduler();
   final reminderService = ReminderService(user, scheduler, clock ??= Clock());
   Get
     ..put<AppDatabase>(db, permanent: true)
     ..put<Clock>(clock, permanent: true)
-    ..put<Srs>(srs ?? Srs(), permanent: true)
+    ..put<Srs>(srsService, permanent: true)
     ..put<UserRepository>(user, permanent: true)
-    ..put<ContentRepository>(DriftContentRepository(db), permanent: true)
+    ..put<ContentRepository>(content, permanent: true)
+    ..put(ExamService(user: user, content: content, srs: srsService, clock: clock.now), permanent: true)
     ..put(changes, permanent: true)
     ..put<ReminderScheduler>(scheduler, permanent: true)
     ..put(reminderService, permanent: true);
