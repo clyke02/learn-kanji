@@ -45,7 +45,7 @@ void main() {
       final card = Srs(fuzz: false).newCard('kanji:日', DateTime.utc(2026, 12, 5));
       await u.recordReview(card, Grade.ingat, at: DateTime(2026, 12, 5), durationMs: 1, isFirst: true);
       // 日 sudah dikenal, jadi ～日 terbuka dan didahulukan sebelum kanji baru.
-      expect(await r.nextNewCards(3, priority: ['鬱', '一', '日'], pending: ['kanji:一']),
+      expect(await r.nextNewCards(3, priority: ['仝', '一', '日'], pending: ['kanji:一']),
           ['kanji:一', 'baca:～日|～にち', 'kanji:国']);
       expect(await r.nextNewCards(0, priority: [], pending: []), isEmpty);
       await db.close();
@@ -53,7 +53,7 @@ void main() {
 
     test('total per level', () async {
       final r = DriftContentRepository(await openTestDb());
-      expect(await r.levelTotals(), {5: 79, 4: 166, 3: 367, 2: 367});
+      expect(await r.levelTotals(), {5: 79, 4: 166, 3: 367, 2: 367, 1: 1232});
       await r.db.close();
     });
   });

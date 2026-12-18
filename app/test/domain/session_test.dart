@@ -147,7 +147,7 @@ void main() {
 
   test('pelajaran tertunda yang kanjinya hilang dari content tidak memakai kuota', () async {
     await setNewPerDay(0);
-    await user.markIntroSeen('kanji:鬱', now);
+    await user.markIntroSeen('kanji:仝', now);
     final e = engine();
     await e.start();
     expect(e.current, isA<DoneStep>());

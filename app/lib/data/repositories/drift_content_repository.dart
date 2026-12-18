@@ -27,7 +27,8 @@ class DriftContentRepository implements ContentRepository {
     return {for (final r in rows) r.read<String>('literal')};
   }
 
-  /// [n] kanji berikutnya: prioritas yang sah, lalu `learn_order`. Kanji yang sudah punya kartu dilewati.
+  /// [n] kanji berikutnya: prioritas yang sah (boleh level 0), lalu `learn_order` jalur belajar.
+  /// Kanji yang sudah punya kartu dilewati.
   Future<List<String>> _nextKanji(int n, List<String> priority) async {
     if (n <= 0) return [];
     final ok = await _existing(priority);
@@ -37,8 +38,8 @@ class DriftContentRepository implements ContentRepository {
       if (ok.contains(k) && !out.contains(k)) out.add(k);
     }
     final rows = await db.customSelect(
-      "SELECT literal FROM content.kanji WHERE 'kanji:' || literal NOT IN (SELECT card_id FROM card_states) "
-      'ORDER BY learn_order LIMIT ?',
+      'SELECT literal FROM content.kanji WHERE learn_order IS NOT NULL '
+      "AND 'kanji:' || literal NOT IN (SELECT card_id FROM card_states) ORDER BY learn_order LIMIT ?",
       variables: [Variable.withInt(n + out.length)],
       readsFrom: {db.cardStates},
     ).get();
@@ -58,7 +59,8 @@ class DriftContentRepository implements ContentRepository {
   /// Level kanji yang sedang diperkenalkan (angka terbesar yang masih punya kanji tanpa kartu); 0 = semua dikenal.
   Future<int> _activeLevel() async {
     final r = await db.customSelect(
-      "SELECT COALESCE(MAX(level), 0) AS a FROM content.kanji WHERE 'kanji:' || literal NOT IN (SELECT card_id FROM card_states)",
+      'SELECT COALESCE(MAX(level), 0) AS a FROM content.kanji '
+      "WHERE level > 0 AND 'kanji:' || literal NOT IN (SELECT card_id FROM card_states)",
       readsFrom: {db.cardStates},
     ).getSingle();
     return r.read<int>('a');
@@ -116,14 +118,14 @@ class DriftContentRepository implements ContentRepository {
     return out;
   }
 
-  /// Per level (5 → 2): kanji yang sudah diperkenalkan (punya kartu), dikuasai (stabilitas >= 21), dan total.
+  /// Per level (5 → 1): kanji yang sudah diperkenalkan (punya kartu), dikuasai (stabilitas >= 21), dan total.
   @override
   Future<Map<int, LevelProgress>> levelProgress() async {
     final rows = await db.customSelect(
       'SELECT k.level AS level, COUNT(*) AS total, COUNT(cs.card_id) AS introduced, '
       'COALESCE(SUM(cs.stability >= ?), 0) AS mastered '
       "FROM content.kanji k LEFT JOIN card_states cs ON cs.card_id = 'kanji:' || k.literal "
-      'GROUP BY k.level ORDER BY k.level DESC',
+      'WHERE k.level > 0 GROUP BY k.level ORDER BY k.level DESC',
       variables: [Variable.withReal(masteredStability)],
       readsFrom: {db.cardStates},
     ).get();
@@ -165,7 +167,7 @@ class DriftContentRepository implements ContentRepository {
 
   @override
   Future<Map<int, int>> levelTotals() async {
-    final rows = await db.customSelect('SELECT level, COUNT(*) AS n FROM content.kanji GROUP BY level ORDER BY level DESC').get();
+    final rows = await db.customSelect('SELECT level, COUNT(*) AS n FROM content.kanji WHERE level > 0 GROUP BY level ORDER BY level DESC').get();
     return {for (final r in rows) r.read<int>('level'): r.read<int>('n')};
   }
 
@@ -197,7 +199,7 @@ class DriftContentRepository implements ContentRepository {
     return KanjiDetail(
       literal: literal,
       level: k.read<int>('level'),
-      learnOrder: k.read<int>('learn_order'),
+      learnOrder: k.readNullable<int>('learn_order'),
       strokes: k.read<int>('strokes'),
       meaning: note?.meaningOverride ?? (idMeaning?.isNotEmpty == true ? idMeaning! : enMeaning),
       meaningEn: enMeaning,
@@ -239,14 +241,15 @@ class DriftContentRepository implements ContentRepository {
     ];
   }
 
-  /// Urutkan [literals]: yang cocok lewat bacaan utama (termasuk hasil edit) dulu, lalu `learn_order`.
+  /// Urutkan [literals]: yang cocok lewat bacaan utama (termasuk hasil edit) dulu, lalu `learn_order`
+  /// (jalur belajar sebelum level 0), lalu frekuensi KANJIDIC.
   /// Memakai dua query ringan, bukan detail lengkap per kanji. Kanji yang tidak ada di konten dibuang.
   Future<List<String>> _rankByPrimary(List<String> literals, List<String> tokens) async {
     if (literals.isEmpty) return [];
     final marks = List.filled(literals.length, '?').join(',');
     final vars = [for (final l in literals) Variable.withString(l)];
     final heads = await db.customSelect(
-      'SELECT k.literal AS l, k.learn_order AS o, n.reading_override AS ro FROM content.kanji k '
+      'SELECT k.literal AS l, k.learn_order AS o, k.freq AS f, n.reading_override AS ro FROM content.kanji k '
       'LEFT JOIN kanji_notes n ON n.literal = k.literal WHERE k.literal IN ($marks)',
       variables: vars,
       readsFrom: {db.kanjiNotes},
@@ -266,14 +269,22 @@ class DriftContentRepository implements ContentRepository {
           final romaji = foldRomaji(r.romaji.replaceAll('.', ''));
           return tokens.any((t) => kana.startsWith(t) || romaji.startsWith(t));
         });
+    const last = 1 << 30; // null diurutkan paling akhir
     final ranked = [
       for (final h in heads)
         (
           literal: h.read<String>('l'),
           primary: viaPrimary(h.read<String>('l'), h.readNullable<String>('ro')) ? 0 : 1,
-          order: h.read<int>('o'),
+          order: h.readNullable<int>('o') ?? last,
+          freq: h.readNullable<int>('f') ?? last,
         ),
-    ]..sort((a, b) => a.primary != b.primary ? a.primary - b.primary : a.order - b.order);
+    ]..sort((a, b) => a.primary != b.primary
+        ? a.primary - b.primary
+        : a.order != b.order
+            ? a.order - b.order
+            : a.freq != b.freq
+                ? a.freq - b.freq
+                : a.literal.compareTo(b.literal));
     return [for (final r in ranked) r.literal];
   }
 
@@ -289,7 +300,7 @@ class DriftContentRepository implements ContentRepository {
       if (q == null) return [];
       final fts = await db.customSelect(
         'SELECT f.literal AS l FROM content.kanji_fts f JOIN content.kanji k ON k.literal = f.literal '
-        'WHERE kanji_fts MATCH ? ORDER BY k.learn_order LIMIT 300',
+        'WHERE kanji_fts MATCH ? ORDER BY k.learn_order IS NULL, k.learn_order, k.freq IS NULL, k.freq LIMIT 300',
         variables: [Variable.withString(q)],
       ).get();
       final edited = await db.customSelect(
@@ -371,8 +382,9 @@ class DriftContentRepository implements ContentRepository {
     final String where;
     final List<Variable> vars;
     if (hasKanji(text)) {
-      where = "v.written LIKE '%' || ? || '%'";
-      vars = [Variable.withString(text)];
+      // Indeks vocab_kanji(literal) menyempitkan kandidat dulu; LIKE penuh di 200 ribu kata terlalu lambat.
+      where = "v.id IN (SELECT vocab_id FROM content.vocab_kanji WHERE literal = ?) AND v.written LIKE '%' || ? || '%'";
+      vars = [Variable.withString(kanjiChars(text).first), Variable.withString(text)];
     } else {
       final q = toFtsQuery(text);
       if (q == null) return [];
@@ -382,7 +394,7 @@ class DriftContentRepository implements ContentRepository {
     }
     final rows = await db.customSelect(
       'SELECT $_vocabCols $_vocabFrom WHERE $where '
-      'ORDER BY v.in_path DESC, v.learn_order, v.level DESC, v.id LIMIT ?',
+      'ORDER BY v.in_path DESC, v.learn_order, v.common DESC, v.level DESC, v.id LIMIT ?',
       variables: [...vars, Variable.withInt(limit)],
       readsFrom: {db.vocabNotes},
     ).get();

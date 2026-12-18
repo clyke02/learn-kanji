@@ -44,9 +44,9 @@ void main() {
   });
 
   test('kartu yang kanjinya hilang dari content disembunyikan, barisnya tetap', () async {
-    await repo.recordReview(cs('kanji:鬱', due: DateTime(2026, 12, 1)), Grade.ingat, at: now, durationMs: 1, isFirst: true);
+    await repo.recordReview(cs('kanji:仝', due: DateTime(2026, 12, 1)), Grade.ingat, at: now, durationMs: 1, isFirst: true);
     expect(await repo.dueCards(now), isEmpty);
-    expect(await repo.card('kanji:鬱'), isNotNull);
+    expect(await repo.card('kanji:仝'), isNotNull);
   });
 
   test('introducedOn menghitung kartu dan pelajaran tertunda hari itu', () async {

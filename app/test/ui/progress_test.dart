@@ -69,7 +69,7 @@ void main() {
     );
     await tester.scrollUntilVisible(find.text('Kosakata').first, 200,
         scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first);
-    expect(find.text('0 diperkenalkan · 0 dikuasai · 510 total'), findsOneWidget);
+    expect(find.text('0 diperkenalkan · 0 dikuasai · 544 total'), findsOneWidget);
     semantics.dispose();
   });
 }

@@ -34,7 +34,10 @@ class KanjiDetail {
   });
 
   final String literal;
-  final int level, learnOrder, strokes;
+  final int level, strokes;
+
+  /// Null untuk kanji di luar jalur belajar (level 0).
+  final int? learnOrder;
 
   /// Arti yang ditampilkan: override ?? Indonesia ?? Inggris.
   final String meaning;

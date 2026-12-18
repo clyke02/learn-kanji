@@ -48,7 +48,7 @@ void main() {
   });
 
   testWidgets('kata di luar jalur belajar diberi label dan tanpa status kartu', (tester) async {
-    await pumpScreen(tester, db, const VocabDetailScreen('暑い|あつい'), clock: () => now);
+    await pumpScreen(tester, db, const VocabDetailScreen('誰|だれ'), clock: () => now);
     expect(find.text('di luar jalur belajar'), findsOneWidget);
     expect(find.text('Kata ini hanya ada di kamus, tidak masuk jalur belajar.'), findsOneWidget);
     expect(find.textContaining('Baca:'), findsNothing);

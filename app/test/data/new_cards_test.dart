@@ -80,7 +80,7 @@ void main() {
   test('pending lebih dulu; pending yang hilang dari konten atau sudah punya kartu dilewati', () async {
     await seed('kanji:一');
     await seed('baca:一つ|ひとつ');
-    final out = await next(3, pending: ['baca:運転|うんてんする', 'baca:一つ|ひとつ', 'kanji:鬱', 'baca:一日|いちにち']);
+    final out = await next(3, pending: ['baca:運転|うんてんする', 'baca:一つ|ひとつ', 'kanji:仝', 'baca:一日|いちにち']);
     expect(out, ['baca:一日|いちにち', 'baca:一|いち', 'kanji:日']);
   });
 

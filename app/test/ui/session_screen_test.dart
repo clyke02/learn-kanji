@@ -110,7 +110,7 @@ void main() {
 
   testWidgets('jawab salah: Pilihanmu dan Jawaban benar tampil', (tester) async {
     await openWordChoice(tester);
-    await tester.tap(find.widgetWithText(OutlinedButton, 'いつ'));
+    await tester.tap(find.widgetWithText(OutlinedButton, 'いく'));
     await settle(tester);
     expect(find.text('Pilihanmu'), findsOneWidget);
     expect(find.text('Jawaban benar'), findsOneWidget);

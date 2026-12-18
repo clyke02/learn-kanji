@@ -38,7 +38,8 @@ CREATE TABLE vocab(id TEXT PRIMARY KEY, written TEXT NOT NULL, reading TEXT NOT 
   level INTEGER NOT NULL, meaning_en TEXT NOT NULL, meaning_id TEXT, perlu_cek INTEGER NOT NULL DEFAULT 0,
   variants TEXT NOT NULL DEFAULT '', in_path INTEGER NOT NULL, learn_order INTEGER UNIQUE,
   common INTEGER NOT NULL DEFAULT 0);
-CREATE INDEX vocab_path ON vocab(in_path, learn_order);
+-- searah ORDER BY pencarian kata di aplikasi: berhenti setelah 50 hasil, tidak mengurutkan puluhan ribu
+CREATE INDEX vocab_rank ON vocab(in_path DESC, learn_order, common DESC, level DESC, id);
 CREATE TABLE vocab_kanji(vocab_id TEXT NOT NULL REFERENCES vocab, pos INTEGER NOT NULL, literal TEXT NOT NULL,
   PRIMARY KEY(vocab_id, pos));
 CREATE INDEX vocab_kanji_literal ON vocab_kanji(literal);
