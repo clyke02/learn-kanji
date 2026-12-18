@@ -5,6 +5,7 @@ import '../../../core/widgets/bottom_actions.dart';
 import '../../../domain/entities/entities.dart';
 
 /// Hasil ujian (spec 4.4): 合格/不合格, nilai, kunci level berikutnya kalau gagal, dan jawaban yang salah.
+/// Jawaban benar adalah tulisan dan bacaan di baris pertama tiap soal, jadi tidak diulang.
 class ExamResultView extends StatelessWidget {
   const ExamResultView({super.key, required this.attempt, required this.wrong, required this.onDone});
 
@@ -61,8 +62,6 @@ class _WrongRow extends StatelessWidget {
             TextSpan(children: [
               const TextSpan(text: 'pilihanmu '),
               TextSpan(text: q.options[chosen], style: const TextStyle(decoration: TextDecoration.lineThrough)),
-              const TextSpan(text: ' · benar '),
-              TextSpan(text: q.options[q.correct], style: TextStyle(color: context.kc.ink, fontWeight: FontWeight.w600)),
             ]),
             style: context.mutedStyle,
           ),
