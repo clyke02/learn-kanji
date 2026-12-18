@@ -60,3 +60,13 @@ def test_charset_includes_distractor_text(tmp_path, fixtures):
     build_content_db(db, fixtures, tmp_path / "none", 1)
     texts = [t for (t,) in sqlite3.connect(db).execute("select text from vocab_distractor")]
     assert texts and set("".join(texts)) <= set(charset(db))
+
+
+def test_charset_includes_sentence_text(tmp_path, fixtures):
+    import sqlite3
+    from kanjiapp_pipeline.build_db import build_content_db
+    db = tmp_path / "c.db"
+    build_content_db(db, fixtures, tmp_path / "none", 1)
+    texts = [t for (t,) in sqlite3.connect(db).execute("select ja from sentence")]
+    assert any("「" in t for t in texts)
+    assert set("".join(texts)) <= set(charset(db))

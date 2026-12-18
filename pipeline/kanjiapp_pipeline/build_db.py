@@ -10,6 +10,7 @@ from .checks import run_checks
 from .distractors import build_distractors, plain_reading
 from .examples import kanji_examples
 from .jmdict import JmWord, merge_jmdict, parse_jmdict
+from .sentences import VocabRow, load_ind, parse_examples, pick_sentences
 from .strokes import normalize_path, parse_kanjivg
 from .kana import has_kanji, kata_to_hira, to_romaji
 from .kanjidic import KanjiInfo, parse_kanjidic
@@ -44,6 +45,10 @@ CREATE INDEX vocab_rank ON vocab(in_path DESC, learn_order, common DESC, level D
 CREATE TABLE vocab_kanji(vocab_id TEXT NOT NULL REFERENCES vocab, pos INTEGER NOT NULL, literal TEXT NOT NULL,
   PRIMARY KEY(vocab_id, pos));
 CREATE INDEX vocab_kanji_literal ON vocab_kanji(literal);
+CREATE TABLE sentence(id INTEGER PRIMARY KEY, ja TEXT NOT NULL, en TEXT NOT NULL, ind TEXT);
+CREATE TABLE vocab_sentence(vocab_id TEXT NOT NULL REFERENCES vocab, rank INTEGER NOT NULL,
+  sentence_id INTEGER NOT NULL REFERENCES sentence, start INTEGER NOT NULL, len INTEGER NOT NULL,
+  PRIMARY KEY(vocab_id, rank)) WITHOUT ROWID;
 CREATE TABLE kanji_stroke(literal TEXT NOT NULL REFERENCES kanji, pos INTEGER NOT NULL, path TEXT NOT NULL,
   PRIMARY KEY(literal, pos)) WITHOUT ROWID;
 CREATE TABLE kanji_example(literal TEXT NOT NULL REFERENCES kanji, rank INTEGER NOT NULL,
@@ -76,6 +81,8 @@ class PipelineData:
     extra: list[str] = field(default_factory=list)  # kanji di luar jalur (level 0), urut frekuensi
     jm: list[JmWord] = field(default_factory=list)  # kata JMdict di luar jalur, tanpa ID kata JLPT
     strokes: dict[str, list[str]] = field(default_factory=dict)  # literal -> path KanjiVG ternormalisasi
+    sentences: list[tuple[str, str, str | None]] = field(default_factory=list)  # (ja, en, ind) urut id
+    sentence_links: dict[str, list[tuple[int, int, int]]] = field(default_factory=dict)  # vocab_id -> (indeks, start, len)
 
 
 @dataclass
@@ -131,6 +138,13 @@ def load_pipeline_data(raw_dir: Path) -> PipelineData:
     d.strokes = {k: [normalize_path(p) for p in ps]
                  for k, ps in parse_kanjivg(raw_dir / "kanjivg.xml.gz").items() if k in all_kanji}
     d.examples = kanji_examples(d)
+    in_path = set(d.vocab_order)
+    rows = [VocabRow(v.id, v.written, tuple({*v.reading.split('; '), v.id.split('|', 1)[1]}), v.level,
+                     v.id in in_path, True) for v in vocab]
+    rows += [VocabRow(w.id, w.written, (w.reading,), 0, False, False) for w in jm]
+    ind = load_ind(raw_dir / "jpn_sentences.tsv.bz2", raw_dir / "ind_sentences.tsv.bz2",
+                   raw_dir / "jpn-ind_links.tsv.bz2")
+    d.sentences, d.sentence_links = pick_sentences(parse_examples(raw_dir / "examples.utf.gz"), rows, levels, ind)
     d.distractors = build_distractors(d)
     return d
 
@@ -222,6 +236,10 @@ def _write(conn: sqlite3.Connection, d: PipelineData, tr: dict[str, Translation]
     conn.executemany("INSERT INTO vocab_fts VALUES(?,?,?,?,?,?)", (
         (w.id, w.written, kata_to_hira(w.reading), to_romaji(kata_to_hira(w.reading)), "", w.meaning_en)
         for w in d.jm))
+    conn.executemany("INSERT INTO sentence VALUES(?,?,?,?)", [(i, *s) for i, s in enumerate(d.sentences, start=1)])
+    conn.executemany("INSERT INTO vocab_sentence VALUES(?,?,?,?,?)", [
+        (vid, rank, i + 1, start, n) for vid, picks in d.sentence_links.items()
+        for rank, (i, start, n) in enumerate(picks, start=1)])
     for k, vids in d.examples.items():
         conn.executemany("INSERT INTO kanji_example VALUES(?,?,?)", [(k, r, vid) for r, vid in enumerate(vids, start=1)])
     for vid, sets in d.distractors.items():

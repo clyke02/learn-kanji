@@ -1,4 +1,5 @@
 """Membuat file sumber mini (format sama dengan aslinya) untuk test."""
+import bz2
 import gzip
 import json
 import zipfile
@@ -96,11 +97,28 @@ def _kanjivg_xml(kanjivg: dict[str, int]) -> str:
     return "\n".join(parts)
 
 
+# Tanaka Corpus mini: kalimat hanya memakai kanji jalur fixture
+EXAMPLES = """A: 学校を休んだ。\tI was absent from school.#ID=1_2
+B: 学校 を 休む{休んだ}
+A: 体が大きい人だから休む。\tHe is big, so he rests.#ID=3_4
+B: 体(からだ) が 大きい 人(ひと) だから 休む~
+A: 「休むよ」と人がいった。\t"I'll rest," the person said.#ID=5_6
+B: 休む 人(ひと) が(#2028930) 言う{いった}
+"""
+
+
 def write_all(d: Path, kanji: dict = KANJI, levels: dict = LEVELS, extra: dict[int, str] | None = None,
               kanjivg: dict[str, int] | None = None) -> Path:
     d.mkdir(parents=True, exist_ok=True)
     if kanjivg is None:  # semua kanji fixture kecuali 鬱 (level 0 tanpa data goresan)
         kanjivg = {k: v[0] for k, v in kanji.items() if k != "鬱"}
+    with gzip.open(d / "examples.utf.gz", "wt", encoding="utf-8") as f:
+        f.write(EXAMPLES)
+    for name, text in (("jpn_sentences.tsv.bz2", "100\tjpn\t学校を休んだ。\n"),
+                       ("ind_sentences.tsv.bz2", "200\tind\tSaya tidak masuk sekolah.\n"),
+                       ("jpn-ind_links.tsv.bz2", "100\t200\n")):
+        with bz2.open(d / name, "wt", encoding="utf-8") as f:
+            f.write(text)
     with gzip.open(d / "kanjivg.xml.gz", "wt", encoding="utf-8") as f:
         f.write(_kanjivg_xml(kanjivg))
     with gzip.open(d / "kanjidic2.xml.gz", "wt", encoding="utf-8") as f:

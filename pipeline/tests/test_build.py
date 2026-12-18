@@ -189,3 +189,32 @@ def test_checks_catch_unnormalized_stroke_path(tmp_path, fixtures, tr_fixture):
     c = sqlite3.connect(tmp_path / "c.db")
     c.execute("UPDATE kanji_stroke SET path = 'M1,1c0,1 0,2 0,3' WHERE literal='人' AND pos=2")
     assert "人: path goresan 2 tidak dinormalisasi" in run_checks(c, LEVELS)
+
+
+def _u16(s, start, n):
+    return s.encode("utf-16-le")[2 * start:2 * (start + n)].decode("utf-16-le")
+
+
+def test_build_example_sentences(tmp_path, fixtures, tr_fixture):
+    r = build_content_db(tmp_path / "c.db", fixtures, tr_fixture, content_version=1)
+    assert r.violations == []
+    c = sqlite3.connect(tmp_path / "c.db")
+    rows = c.execute("SELECT s.ja, s.ind, vs.start, vs.len FROM vocab_sentence vs JOIN sentence s ON s.id = vs.sentence_id "
+                     "WHERE vs.vocab_id = '休む|やすむ' ORDER BY vs.rank").fetchall()
+    assert rows and all(_u16(ja, st, n).startswith("休") for ja, _, st, n in rows)
+    # kalimat berterjemahan Indonesia didahulukan
+    assert rows[0][:2] == ("学校を休んだ。", "Saya tidak masuk sekolah.")
+    assert c.execute("SELECT min(rank), min(sentence_id) FROM vocab_sentence").fetchone() == (1, 1)
+    assert "- Kata jalur dengan kalimat: " in r.report_md
+    assert "- Kalimat: " in r.report_md
+
+
+def test_checks_catch_bad_sentence_rows(tmp_path, fixtures, tr_fixture):
+    build_content_db(tmp_path / "c.db", fixtures, tr_fixture, content_version=1)
+    c = sqlite3.connect(tmp_path / "c.db")
+    sid = c.execute("SELECT sentence_id FROM vocab_sentence WHERE vocab_id = '休む|やすむ' AND rank = 1").fetchone()[0]
+    c.execute("UPDATE vocab_sentence SET start = 99 WHERE vocab_id = '休む|やすむ' AND rank = 1")
+    c.execute("UPDATE sentence SET ja = '鬱で休んだ。' WHERE id = ?", (sid,))
+    v = run_checks(c, LEVELS)
+    assert f"休む|やすむ: posisi kata di kalimat {sid} tidak sah" in v
+    assert f"休む|やすむ: kalimat {sid} memuat kanji di luar jalur" in v

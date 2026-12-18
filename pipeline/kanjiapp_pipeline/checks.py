@@ -2,6 +2,7 @@
 import sqlite3
 
 from .distractors import plain_reading
+from .sentences import sentence_level
 from .strokes import NORMALIZED
 
 
@@ -29,6 +30,24 @@ def run_checks(conn: sqlite3.Connection, levels: dict[str, int]) -> list[str]:
         "WHERE vocab.in_path = 1 AND vk.literal NOT IN (SELECT literal FROM kanji)")]
     v += _phase2_checks(conn)
     v += _stroke_checks(conn)
+    v += _sentence_checks(conn, levels)
+    return v
+
+
+def _sentence_checks(conn: sqlite3.Connection, levels: dict[str, int]) -> list[str]:
+    v: list[str] = []
+    rows = conn.execute("SELECT vs.vocab_id, vs.sentence_id, vs.start, vs.len, s.ja, vocab.in_path "
+                        "FROM vocab_sentence vs JOIN sentence s ON s.id = vs.sentence_id "
+                        "JOIN vocab ON vocab.id = vs.vocab_id ORDER BY 1, vs.rank")
+    for vid, sid, start, n, ja, in_path in rows:
+        u = ja.encode("utf-16-le")
+        units = len(u) // 2
+        def low_surrogate(i: int) -> bool:
+            return i < units and 0xDC00 <= int.from_bytes(u[2 * i:2 * i + 2], "little") <= 0xDFFF
+        if n <= 0 or start < 0 or start + n > units or low_surrogate(start) or low_surrogate(start + n):
+            v.append(f"{vid}: posisi kata di kalimat {sid} tidak sah")
+        if in_path and sentence_level(ja, levels) == 0:
+            v.append(f"{vid}: kalimat {sid} memuat kanji di luar jalur")
     return v
 
 

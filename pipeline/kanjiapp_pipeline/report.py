@@ -3,6 +3,7 @@ import sqlite3
 
 from .kana import has_kanji
 from .readings import align, build_candidates
+from .sentences import sentence_level
 
 
 def build_report(conn: sqlite3.Connection, d, violations: list[str]) -> str:
@@ -28,6 +29,18 @@ def build_report(conn: sqlite3.Connection, d, violations: list[str]) -> str:
     unaligned = sum(1 for v in d.vocab if align(v.written, v.reading, cands) is None)
     strokes_all, strokes_path = q(
         "SELECT count(*), coalesce(sum(level > 0), 0) FROM kanji WHERE literal IN (SELECT literal FROM kanji_stroke)")[0]
+    s_equal = s_harder = s_none = 0
+    first = dict(q("SELECT vs.vocab_id, s.ja FROM vocab_sentence vs JOIN sentence s ON s.id = vs.sentence_id "
+                   "WHERE vs.rank = 1"))
+    for vid, level in q("SELECT id, level FROM vocab WHERE in_path = 1"):
+        if vid not in first:
+            s_none += 1
+        elif sentence_level(first[vid], d.levels) >= level:
+            s_equal += 1
+        else:
+            s_harder += 1
+    s_words = len(first)
+    s_all, s_ind = q("SELECT count(*), count(ind) FROM sentence")[0]
     first10 = "".join(r[0] for r in q("SELECT literal FROM kanji WHERE learn_order IS NOT NULL ORDER BY learn_order LIMIT 10"))
     lines += ["", "## Terjemahan", "",
               f"- Kanji tanpa meaning_id: {k_missing}",
@@ -40,6 +53,9 @@ def build_report(conn: sqlite3.Connection, d, violations: list[str]) -> str:
               f"- Kanji di luar jalur: {k_extra}",
               f"- Kata JMdict: {len(d.jm)} (umum {jm_common})",
               f"- Kanji dengan data goresan: {strokes_all} (jalur {strokes_path})",
+              f"- Kata jalur dengan kalimat: {s_equal} setara level, {s_harder} lebih sulit, {s_none} tanpa kalimat",
+              f"- Kata dengan kalimat contoh: {s_words}",
+              f"- Kalimat: {s_all} (terjemahan Indonesia {s_ind})",
               f"- Kanji di kata JMdict yang tidak ada di KANJIDIC2: {', '.join(jm_unknown) or 'tidak ada'}",
               f"- Di daftar level tapi tidak ada di KANJIDIC2: {', '.join(d.missing) or 'tidak ada'}",
               f"- Kosakata yang gagal dijajarkan dengan kanji jalur saja: {unaligned}",

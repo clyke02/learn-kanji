@@ -40,7 +40,8 @@ def charset(db_path: Path) -> str:
     try:
         chars |= _shown_kanji(conn)
         for sql in ("SELECT kana FROM kanji_reading JOIN kanji USING(literal) WHERE level > 0",
-                    "SELECT written FROM vocab", "SELECT reading FROM vocab", "SELECT text FROM vocab_distractor"):
+                    "SELECT written FROM vocab", "SELECT reading FROM vocab", "SELECT text FROM vocab_distractor",
+                    "SELECT ja FROM sentence"):
             for (text,) in conn.execute(sql):
                 chars.update(text)
     finally:
