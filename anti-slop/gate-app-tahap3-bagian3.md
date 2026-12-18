@@ -37,7 +37,7 @@ Arah tetap dari spec 10.1 tahap 1: kertas dan tinta, aksen merah cap, kotak åŸç
 - **R-33 PASS:** semua perubahan ditulis di source.
 - **R-34 PASS:** terang dan gelap dites. Tidak ada `Color(0x` baru.
 - **R-35 PASS dengan catatan (temuan 3):**
-  - `flutter test` 207/207 dan `flutter analyze` bersih.
+  - `flutter test` 206/206 dan `flutter analyze` bersih.
   - `flutter build apk --release` sukses, ditandatangani `CN=Kanji`.
   - Pipeline 118/118, build 0 pelanggaran.
 - **R-37 PASS:** arah dan dial tetap.
