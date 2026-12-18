@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:drift/drift.dart';
 
 import '../../domain/entities/entities.dart';
@@ -29,7 +31,7 @@ class DriftContentRepository implements ContentRepository {
 
   /// [n] kanji berikutnya: prioritas yang sah (boleh level 0), lalu `learn_order` jalur belajar.
   /// Kanji yang sudah punya kartu dilewati.
-  Future<List<String>> _nextKanji(int n, List<String> priority) async {
+  Future<List<String>> _nextKanji(int n, List<String> priority, int lockedBelow) async {
     if (n <= 0) return [];
     final ok = await _existing(priority);
     final out = <String>[];
@@ -38,9 +40,9 @@ class DriftContentRepository implements ContentRepository {
       if (ok.contains(k) && !out.contains(k)) out.add(k);
     }
     final rows = await db.customSelect(
-      'SELECT literal FROM content.kanji WHERE learn_order IS NOT NULL '
+      'SELECT literal FROM content.kanji WHERE learn_order IS NOT NULL AND level >= ? '
       "AND 'kanji:' || literal NOT IN (SELECT card_id FROM card_states) ORDER BY learn_order LIMIT ?",
-      variables: [Variable.withInt(n + out.length)],
+      variables: [Variable.withInt(lockedBelow), Variable.withInt(n + out.length)],
       readsFrom: {db.cardStates},
     ).get();
     for (final r in rows) {
@@ -66,11 +68,25 @@ class DriftContentRepository implements ContentRepository {
     return r.read<int>('a');
   }
 
+  /// Batas bawah level kata yang terbuka: level aktif, atau level kunci ujian kalau lebih tinggi.
+  Future<int> _vocabFloor(int lockedBelow) async => max(await _activeLevel(), lockedBelow);
+
   @override
-  Future<int> vocabQueue() async {
+  Future<int> vocabQueue({int lockedBelow = 0}) async {
     final r = await db.customSelect('SELECT COUNT(*) AS n $_unlockedVocab',
-        variables: [Variable.withInt(await _activeLevel())], readsFrom: {db.cardStates}).getSingle();
+        variables: [Variable.withInt(await _vocabFloor(lockedBelow))], readsFrom: {db.cardStates}).getSingle();
     return r.read<int>('n');
+  }
+
+  @override
+  Future<List<String>> examWords(int level) async {
+    final rows = await db.customSelect(
+      'SELECT v.id, v.written FROM content.vocab v WHERE v.in_path = 1 AND v.level = ? '
+      "AND 'baca:' || v.id IN (SELECT card_id FROM card_states) ORDER BY v.learn_order",
+      variables: [Variable.withInt(level)],
+      readsFrom: {db.cardStates},
+    ).get();
+    return [for (final r in rows) if (hasKanji(r.read<String>('written'))) r.read<String>('id')];
   }
 
   /// ID kartu pending yang itemnya masih ada di konten dan kartunya belum ada.
@@ -89,7 +105,8 @@ class DriftContentRepository implements ContentRepository {
   }
 
   @override
-  Future<List<String>> nextNewCards(int n, {required List<String> priority, required List<String> pending}) async {
+  Future<List<String>> nextNewCards(int n,
+      {required List<String> priority, required List<String> pending, int lockedBelow = 0}) async {
     if (n <= 0) return [];
     final out = <String>[];
     void add(String id) {
@@ -100,18 +117,18 @@ class DriftContentRepository implements ContentRepository {
     pending.where(ok.contains).forEach(add);
     final limit = Variable.withInt(n + out.length);
     final baca = await db.customSelect("SELECT 'baca:' || v.id AS id $_unlockedVocab ORDER BY v.learn_order LIMIT ?",
-        variables: [Variable.withInt(await _activeLevel()), limit], readsFrom: {db.cardStates}).get();
+        variables: [Variable.withInt(await _vocabFloor(lockedBelow)), limit], readsFrom: {db.cardStates}).get();
     baca.map((r) => r.read<String>('id')).forEach(add);
     final tulis = await db.customSelect(
       "SELECT 'tulis:' || v.id AS id FROM content.vocab v JOIN card_states b ON b.card_id = 'baca:' || v.id "
-      "WHERE b.stability >= ? AND 'tulis:' || v.id NOT IN (SELECT card_id FROM card_states) "
+      "WHERE b.stability >= ? AND v.level >= ? AND 'tulis:' || v.id NOT IN (SELECT card_id FROM card_states) "
       'ORDER BY v.learn_order LIMIT ?',
-      variables: [Variable.withReal(tulisUnlockStability), limit],
+      variables: [Variable.withReal(tulisUnlockStability), Variable.withInt(lockedBelow), limit],
       readsFrom: {db.cardStates},
     ).get();
     tulis.map((r) => r.read<String>('id')).forEach(add);
-    if (out.length < n && await vocabQueue() < vocabQueueLimit) {
-      for (final k in await _nextKanji(n - out.length + pending.length, priority)) {
+    if (out.length < n && await vocabQueue(lockedBelow: lockedBelow) < vocabQueueLimit) {
+      for (final k in await _nextKanji(n - out.length + pending.length, priority, lockedBelow)) {
         add(CardState.idFor(k));
       }
     }

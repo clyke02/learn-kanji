@@ -1,6 +1,8 @@
+import 'package:drift/drift.dart' show Variable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kanji_app/data/db/database.dart';
 import 'package:kanji_app/data/repositories/drift_content_repository.dart';
+import 'package:kanji_app/domain/entities/entities.dart';
 
 import '../support/test_db.dart';
 
@@ -86,5 +88,39 @@ void main() {
 
   test('prioritas kanji dari kamus didahulukan di antara kanji baru', () async {
     expect(await next(2, priority: ['休']), ['kanji:休', 'kanji:日']);
+  });
+
+  group('kunci ujian (lockedBelow)', () {
+    Future<int> levelOf(String id) async {
+      final kanji = id.startsWith('kanji:');
+      final r = await db.customSelect(
+        kanji ? 'SELECT level FROM content.kanji WHERE literal = ?' : 'SELECT level FROM content.vocab WHERE id = ?',
+        variables: [Variable.withString(CardState.keyOf(id))],
+      ).getSingle();
+      return r.read<int>('level');
+    }
+
+    test('kanji dan kata level di bawah 5 tidak diberikan, kanji prioritas tetap', () async {
+      await seedKanji('level = 5');
+      expect([for (final id in await next(2000)) await levelOf(id)], contains(4)); // tanpa kunci
+      final locked = await repo.nextNewCards(2000, priority: const [], pending: const [], lockedBelow: 5);
+      expect(locked, isNotEmpty);
+      for (final id in locked) {
+        expect(await levelOf(id), greaterThanOrEqualTo(5), reason: id);
+      }
+      expect(await repo.vocabQueue(lockedBelow: 5), lessThan(await repo.vocabQueue()));
+      await db.customStatement(
+        "INSERT INTO card_states (card_id, fsrs_json, state, stability, due_utc, introduced_at) "
+        "SELECT 'baca:' || id, '{}', 2, 1, 1764900000, 1764900000 FROM content.vocab WHERE in_path = 1 AND level = 5",
+      );
+      expect(await repo.vocabQueue(lockedBelow: 5), 0);
+      final withPriority = await repo.nextNewCards(10, priority: ['凪'], pending: const [], lockedBelow: 5);
+      expect(withPriority, ['kanji:凪']);
+    });
+
+    test('lockedBelow 0 sama dengan tanpa kunci', () async {
+      await seedKanji('level = 5');
+      expect(await repo.nextNewCards(50, priority: const [], pending: const [], lockedBelow: 0), await next(50));
+    });
   });
 }

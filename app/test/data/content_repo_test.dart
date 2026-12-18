@@ -319,6 +319,20 @@ void main() {
     expect(await plan('人'), contains('vocab_kanji_literal'));
     await recorded.close();
   });
+
+  test('kata soal ujian: kata jalur berkanji level itu yang punya kartu baca', () async {
+    Future<void> seed(String id) => db.customStatement(
+          'INSERT INTO card_states (card_id, fsrs_json, state, stability, due_utc, introduced_at) '
+          "VALUES (?, '{}', 2, 1, 1764900000, 1764900000)",
+          [id],
+        );
+    for (final id in ['kanji:一', 'kanji:日', 'kanji:本', 'baca:一日|いちにち', 'baca:日本|にほん']) {
+      await seed(id);
+    }
+    expect(await repo.examWords(5), ['一日|いちにち']); // 本|ほん belum punya kartu baca
+    expect(await repo.examWords(3), ['日本|にほん']);
+    expect(await repo.examWords(1), isEmpty);
+  });
 }
 
 class _SqlRecorder extends QueryInterceptor {

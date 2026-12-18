@@ -6,11 +6,16 @@ abstract interface class ContentRepository {
   /// Maksimal [n] ID kartu baru (spec 8.3): pending yang masih sah, lalu `baca:` kata yang terbuka,
   /// lalu `tulis:` yang kartu bacanya stabil >= 7 hari, lalu `kanji:` (prioritas dulu) hanya kalau
   /// [vocabQueue] < 30. Item yang sudah punya kartu atau hilang dari konten dilewati.
-  Future<List<String>> nextNewCards(int n, {required List<String> priority, required List<String> pending});
+  /// [lockedBelow] > 0 (ujian gagal): kanji jalur dan kata dengan level di bawah angka itu tidak diberikan.
+  Future<List<String>> nextNewCards(int n,
+      {required List<String> priority, required List<String> pending, int lockedBelow = 0});
 
-  /// Kata di jalur belajar yang sudah terbuka (semua kanjinya dikenal, level tidak di atas level aktif)
-  /// tapi belum punya kartu baca.
-  Future<int> vocabQueue();
+  /// Kata di jalur belajar yang sudah terbuka (semua kanjinya dikenal, level tidak di atas level aktif
+  /// dan tidak di bawah [lockedBelow]) tapi belum punya kartu baca.
+  Future<int> vocabQueue({int lockedBelow = 0});
+
+  /// ID kata soal ujian level itu: kata jalur berkanji yang sudah punya kartu baca, urut `learn_order`.
+  Future<List<String>> examWords(int level);
 
 
   /// Per level (5 → 2).

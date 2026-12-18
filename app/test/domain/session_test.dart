@@ -305,4 +305,25 @@ void main() {
     final d = e.current as DoneStep;
     expect((d.reviewed, d.learned), (1, 0));
   });
+
+  test('ujian N5 gagal: kartu baru N4 tidak diberikan; lulus membuka lagi', () async {
+    await setNewPerDay(10);
+    final n5 = await db.customSelect(
+      "SELECT 'kanji:' || literal AS id FROM content.kanji WHERE level = 5 UNION ALL "
+      "SELECT 'baca:' || id FROM content.vocab WHERE in_path = 1 AND level = 5",
+    ).get();
+    for (final r in n5) {
+      await seedCard(r.read<String>('id'), stability: 1); // stabilitas rendah: kartu tulis belum terbuka
+    }
+    ExamAttempt attempt(int correct, DateTime at) =>
+        ExamAttempt(level: 5, takenAt: at, correct: correct, total: 20, lapsedCards: const []);
+    await user.recordExam(attempt(5, DateTime(2026, 12, 4)), []);
+    final locked = engine();
+    await locked.start();
+    expect(locked.current, isA<DoneStep>());
+    await user.recordExam(attempt(18, DateTime(2026, 12, 4, 12)), []);
+    final open = engine();
+    await open.start();
+    expect(open.current, isA<LessonStep>());
+  });
 }

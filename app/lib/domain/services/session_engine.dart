@@ -4,6 +4,7 @@ import '../entities/entities.dart';
 import '../repositories/content_repository.dart';
 import '../repositories/user_repository.dart';
 import 'choice_question.dart';
+import 'exam_rules.dart';
 import 'planner.dart';
 import 'srs.dart';
 
@@ -85,6 +86,9 @@ class SessionEngine {
   List<String> _lessons = [];
   int _lessonIndex = 0;
   int _budget = 0;
+
+  /// Level kunci dari ujian gagal (spec bagian 5, 4.3); 0 = tanpa kunci.
+  int _lock = 0;
   final _pending = <String>[];
   final _seenAt = <String, DateTime>{};
   final _lessonMs = <String, int>{};
@@ -115,6 +119,7 @@ class SessionEngine {
       ..clear()
       ..addAll(due.map((c) => _Test(c, false)..persisted = true));
     _budget = plan.newQuota;
+    _lock = examLockLevel((await user.latestExams()).values);
     final seen = await user.pendingSeenAt();
     _pending
       ..clear()
@@ -220,7 +225,8 @@ class SessionEngine {
   Future<List<String>> _nextGroup() async {
     final n = min(groupSize, _budget + _pending.length);
     if (n == 0) return [];
-    final next = await content.nextNewCards(n, priority: await user.priorityQueue(), pending: List.of(_pending));
+    final next = await content.nextNewCards(n,
+        priority: await user.priorityQueue(), pending: List.of(_pending), lockedBelow: _lock);
     // Pending selalu di depan. Kalau hasilnya kurang dari n atau sudah memuat item non-pending, pending
     // yang tidak muncul pasti tidak sah lagi (hilang dari konten atau sudah punya kartu).
     if (next.length < n || next.any((id) => !_pending.contains(id))) _pending.retainWhere(next.contains);
