@@ -17,6 +17,11 @@ const _sources = [
         'Sumber kata dan arti Inggris untuk kata di luar daftar JLPT.',
   ),
   (
+    'KanjiVG',
+    'Ulrich Apel dan kontributor KanjiVG, lisensi CC BY-SA 3.0. '
+        'Sumber bentuk, urutan, dan arah goresan untuk latihan menulis.',
+  ),
+  (
     'Daftar level JLPT',
     'Jonathan Waller (tanos.co.uk), lisensi CC BY. Diambil lewat kanji-data oleh David Luz Gouveia (MIT) '
         'dan open-anki-jlpt-decks oleh Jam Sinclair (MIT).',

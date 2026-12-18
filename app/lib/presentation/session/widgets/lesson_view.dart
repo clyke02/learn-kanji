@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/theme.dart';
+import '../../../core/utils/navigation.dart';
 import '../../../core/widgets/genko_box.dart';
 import '../../../domain/entities/entities.dart';
 import '../../../domain/services/session_engine.dart';
 import '../../shared/widgets/kanji_answer.dart';
+import '../../writing/writing_screen.dart';
 
-/// Pengenalan satu kanji baru: kotak, arti, bacaan, bagian, kanji mirip, dan kolom mnemonik.
+/// Pengenalan satu kanji baru: kotak, arti, bacaan, bagian, kanji mirip, latihan menulis, dan kolom mnemonik.
 class LessonView extends StatelessWidget {
   const LessonView({super.key, required this.step, required this.detail, required this.romaji, required this.mnemonic});
 
@@ -25,6 +27,13 @@ class LessonView extends StatelessWidget {
         if (detail.similar.isNotEmpty) ...[
           const SizedBox(height: 4),
           Text('Mirip: ${detail.similar.join('  ')}', style: context.mutedStyle.copyWith(fontSize: 14)),
+        ],
+        if (detail.hasStrokes) ...[
+          const SizedBox(height: 16),
+          OutlinedButton(
+            onPressed: () => context.push<void>(WritingScreen(detail.literal)),
+            child: const Text('Latihan menulis'),
+          ),
         ],
         const SizedBox(height: 20),
         TextField(

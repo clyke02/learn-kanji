@@ -2,8 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kanji_app/data/db/database.dart';
 import 'package:kanji_app/data/repositories/drift_user_repository.dart';
 import 'package:kanji_app/presentation/dictionary/dictionary_screen.dart';
+import 'package:kanji_app/presentation/kanji_detail/kanji_detail_screen.dart';
 import 'package:kanji_app/presentation/dictionary/widgets/kanji_result_tile.dart';
 import 'package:kanji_app/presentation/shared/widgets/vocab_tile.dart';
+import 'package:kanji_app/presentation/writing/writing_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/pump_app.dart';
@@ -133,5 +135,18 @@ void main() {
     await tester.pageBack();
     await settle(tester);
     expect((await tester.runAsync(() => DriftUserRepository(db).note('休')))!.mnemonic, 'orang bersandar di pohon');
+  });
+
+  testWidgets('detail 休: Latihan menulis membuka layar latihan', (tester) async {
+    await pumpScreen(tester, db, const KanjiDetailScreen('休'));
+    await tapScrolled(tester, 'Latihan menulis');
+    expect(find.byType(WritingScreen), findsOneWidget);
+    expect(find.text('Perhatikan urutan dan arah goresan.'), findsOneWidget);
+  });
+
+  testWidgets('detail kanji tanpa data goresan (咖): tanpa tombol Latihan menulis', (tester) async {
+    await pumpScreen(tester, db, const KanjiDetailScreen('咖'));
+    expect(find.text('Edit arti dan bacaan', skipOffstage: false), findsOneWidget);
+    expect(find.text('Latihan menulis', skipOffstage: false), findsNothing);
   });
 }

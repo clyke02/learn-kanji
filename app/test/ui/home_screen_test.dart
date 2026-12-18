@@ -32,6 +32,12 @@ void main() {
     expect(find.textContaining('2.211 kanji N5 sampai N1'), findsOneWidget);
   });
 
+  testWidgets('Tentang menyebut KanjiVG sebagai sumber goresan', (tester) async {
+    await pumpScreen(tester, db, const AboutScreen());
+    expect(find.text('KanjiVG'), findsOneWidget);
+    expect(find.textContaining('CC BY-SA 3.0'), findsOneWidget);
+  });
+
   testWidgets('hari pertama: 0 ulangan, 25 kartu baru, tombol Mulai sesi', (tester) async {
     await pumpApp(tester, db, clock: () => now);
     expect(find.text('Sabtu, 5 Des'), findsOneWidget);

@@ -7,6 +7,7 @@ import 'package:kanji_app/presentation/kanji_detail/kanji_detail_screen.dart';
 import 'package:kanji_app/presentation/session/session_screen.dart';
 import 'package:kanji_app/presentation/shared/widgets/vocab_tile.dart';
 import 'package:kanji_app/presentation/vocab_detail/vocab_detail_screen.dart';
+import 'package:kanji_app/presentation/writing/writing_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/pump_app.dart';
@@ -43,6 +44,20 @@ void main() {
   }
 
   for (final mode in [AppThemeMode.light, AppThemeMode.dark]) {
+    testWidgets('latihan menulis 休, keempat langkah, muat di layar kecil (${mode.name})', (tester) async {
+      smallPhone(tester);
+      await setMode(tester, mode);
+      await pumpScreen(tester, db, const WritingScreen('休'), clock: () => now);
+      expect(find.text('Putar ulang'), findsOneWidget);
+      for (final step in ['Jiplak', 'Samar', 'Kosong']) {
+        await tester.tap(find.text(step));
+        await settle(tester);
+        expect(find.text('Goresan 0 dari 6'), findsOneWidget, reason: step);
+        await scrollToEnd(tester);
+        expect(find.text('Ulangi'), findsOneWidget, reason: step);
+      }
+    });
+
     testWidgets('detail kosakata, detail kanji, kamus, progres, pengingat muat di layar kecil (${mode.name})',
         (tester) async {
       smallPhone(tester);

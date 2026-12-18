@@ -9,6 +9,7 @@ import '../../core/utils/navigation.dart';
 import '../shared/widgets/edit_meaning_dialog.dart';
 import '../shared/widgets/kanji_answer.dart';
 import '../vocab_detail/vocab_detail_screen.dart';
+import '../writing/writing_screen.dart';
 import 'kanji_detail_controller.dart';
 import 'widgets/detail_header.dart';
 import 'widgets/example_vocab.dart';
@@ -82,6 +83,13 @@ class _DetailBody extends StatelessWidget {
           decoration: const InputDecoration(labelText: 'Mnemonik kamu'),
         ),
         const SizedBox(height: 20),
+        if (d.hasStrokes) ...[
+          OutlinedButton(
+            onPressed: () => context.push<void>(WritingScreen(d.literal)),
+            child: const Text('Latihan menulis'),
+          ),
+          const SizedBox(height: 8),
+        ],
         OutlinedButton(onPressed: () => _edit(context), child: const Text('Edit arti dan bacaan')),
         if (d.card == null) ...[
           const SizedBox(height: 8),

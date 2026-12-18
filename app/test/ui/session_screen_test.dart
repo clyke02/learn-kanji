@@ -139,5 +139,19 @@ void main() {
     await settle(tester);
     expect(find.text('buka'), findsOneWidget);
   });
-}
 
+  testWidgets('pengenalan kanji baru: Latihan menulis, kembali, sesi dan mnemonik tetap', (tester) async {
+    await tester.runAsync(() => setUp1());
+    await pumpScreen(tester, db, const SessionScreen(), clock: () => now);
+    expect(find.text('Kanji baru 1 / 1'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'matahari bulat');
+    await tester.ensureVisible(find.text('Latihan menulis'));
+    await tester.tap(find.text('Latihan menulis'));
+    await settle(tester);
+    expect(find.text('Perhatikan urutan dan arah goresan.'), findsOneWidget);
+    await tester.pageBack();
+    await settle(tester);
+    expect(find.text('Kanji baru 1 / 1'), findsOneWidget);
+    expect(find.text('matahari bulat'), findsOneWidget);
+  });
+}
