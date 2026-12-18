@@ -41,6 +41,7 @@ void main() {
     expect((await user.pendingSeenAt()).keys, ['kanji:国', 'kanji:人']);
     expect((await user.note('日'))!.mnemonic, 'matahari');
     expect(await user.vocabNote('一|いち'), isNull);
+    expect(await user.latestExams(), isEmpty);
     expect(await user.reviewsOn(DateTime.fromMillisecondsSinceEpoch(1764900000 * 1000)), 1);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
     expect(version.data.values.first, AppDatabase.currentSchemaVersion);

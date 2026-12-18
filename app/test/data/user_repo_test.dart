@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show QueryExecutor, QueryInterceptor;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fsrs/fsrs.dart' as fsrs;
 import 'package:kanji_app/data/db/database.dart';
@@ -201,4 +202,50 @@ void main() {
       expect(l.fold<int>(0, (a, d) => a + d.reviews), 3);
     });
   });
+
+  group('ujian', () {
+    ExamAttempt attempt(DateTime at, int correct, List<String> lapsed) =>
+        ExamAttempt(level: 5, takenAt: at, correct: correct, total: 20, lapsedCards: lapsed);
+
+    test('recordExam menyimpan percobaan dan menilai kartu lapse dengan Lupa', () async {
+      await repo.recordReview(cs('baca:日本|にほん', due: now), Grade.ingat, at: now, durationMs: 1, isFirst: true);
+      await repo.recordExam(attempt(now, 18, []), []);
+      final at = now.add(const Duration(hours: 1));
+      final lapse = cs('baca:日本|にほん', state: fsrs.State.relearning, due: at);
+      await repo.recordExam(attempt(at, 10, ['baca:日本|にほん', 'kanji:日']), [(card: lapse, durationMs: 3000)]);
+      final last = (await repo.latestExams())[5]!;
+      expect((last.correct, last.passed, last.takenAt), (10, false, at));
+      expect(last.lapsedCards, ['baca:日本|にほん', 'kanji:日']);
+      final logs = await db.select(db.reviewLogs).get();
+      expect((logs.last.cardId, logs.last.rating, logs.last.reviewedAt, logs.last.isFirst),
+          ('baca:日本|にほん', Grade.lupa.toRating().value, at, false));
+      expect((await repo.card('baca:日本|にほん'))!.card.state, fsrs.State.relearning);
+    });
+
+    test('unreviewedSince: kartu yang belum dinilai lagi, kartu yang hilang tidak ditunggu', () async {
+      await repo.recordReview(cs('baca:a', due: now), Grade.lupa, at: now, durationMs: 1, isFirst: false);
+      expect(await repo.unreviewedSince(['baca:a', 'baca:hilang'], now), 1);
+      await repo.recordReview(cs('baca:a', due: now), Grade.ingat,
+          at: now.add(const Duration(minutes: 1)), durationMs: 1, isFirst: false);
+      expect(await repo.unreviewedSince(['baca:a', 'baca:hilang'], now), 0);
+      expect(await repo.unreviewedSince([], now), 0);
+    });
+
+    test('recordExam gagal di tengah: percobaan tidak tersimpan', () async {
+      final failing = await openTestDb(interceptor: _FailOnReviewLog());
+      final r = DriftUserRepository(failing);
+      await expectLater(
+          r.recordExam(attempt(now, 3, ['baca:a']), [(card: cs('baca:a', due: now), durationMs: 1)]), throwsA(anything));
+      expect(await r.latestExams(), isEmpty);
+      await failing.close();
+    });
+  });
+}
+
+class _FailOnReviewLog extends QueryInterceptor {
+  @override
+  Future<int> runInsert(QueryExecutor executor, String statement, List<Object?> args) {
+    if (statement.contains('review_logs')) throw StateError('gagal');
+    return super.runInsert(executor, statement, args);
+  }
 }

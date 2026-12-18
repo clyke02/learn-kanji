@@ -224,6 +224,51 @@ class DriftUserRepository implements UserRepository {
   }
 
   @override
+  Future<Map<int, ExamAttempt>> latestExams() async {
+    final rows = await (db.select(db.examAttempts)
+          ..orderBy([(t) => OrderingTerm.asc(t.takenAt), (t) => OrderingTerm.asc(t.id)]))
+        .get();
+    return {
+      for (final r in rows)
+        r.level: ExamAttempt(
+          level: r.level,
+          takenAt: r.takenAt,
+          correct: r.correct,
+          total: r.total,
+          lapsedCards: r.lapsedCards.isEmpty ? const [] : r.lapsedCards.split('\n'),
+        ),
+    };
+  }
+
+  @override
+  Future<int> unreviewedSince(List<String> cardIds, DateTime at) async {
+    if (cardIds.isEmpty) return 0;
+    final marks = List.filled(cardIds.length, '?').join(',');
+    final r = await db.customSelect(
+      'SELECT COUNT(*) AS n FROM card_states cs WHERE cs.card_id IN ($marks) AND NOT EXISTS '
+      '(SELECT 1 FROM review_logs l WHERE l.card_id = cs.card_id AND l.reviewed_at > ?)',
+      variables: [for (final id in cardIds) Variable.withString(id), Variable.withDateTime(at)],
+      readsFrom: {db.cardStates, db.reviewLogs},
+    ).getSingle();
+    return r.read<int>('n');
+  }
+
+  @override
+  Future<void> recordExam(ExamAttempt a, List<({CardState card, int durationMs})> lapses) => db.transaction(() async {
+        await db.into(db.examAttempts).insert(ExamAttemptsCompanion.insert(
+              level: a.level,
+              takenAt: a.takenAt,
+              correct: a.correct,
+              total: a.total,
+              passed: a.passed,
+              lapsedCards: a.lapsedCards.join('\n'),
+            ));
+        for (final l in lapses) {
+          await recordReview(l.card, Grade.lupa, at: a.takenAt, durationMs: l.durationMs, isFirst: false);
+        }
+      });
+
+  @override
   Future<StudyStats> stats(DateTime nowLocal) async {
     final today = startOfDay(nowLocal);
     DateTime back(int days) => DateTime(today.year, today.month, today.day - days);

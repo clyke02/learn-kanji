@@ -44,6 +44,15 @@ abstract interface class UserRepository {
 
   Future<bool> backupDue(DateTime now);
 
+  /// Percobaan ujian terakhir per level.
+  Future<Map<int, ExamAttempt>> latestExams();
+
+  /// Kartu di [cardIds] yang masih ada dan belum dinilai lagi setelah [at].
+  Future<int> unreviewedSince(List<String> cardIds, DateTime at);
+
+  /// Simpan percobaan dan nilai setiap kartu di [lapses] dengan Lupa pada waktu ujian, dalam satu transaksi.
+  Future<void> recordExam(ExamAttempt a, List<({CardState card, int durationMs})> lapses);
+
   /// Akurasi 30 hari, streak, dan jumlah penilaian 14 hari terakhir, per hari lokal [nowLocal].
   Future<StudyStats> stats(DateTime nowLocal);
 }

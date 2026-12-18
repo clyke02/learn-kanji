@@ -2084,6 +2084,455 @@ class SettingsTableCompanion extends UpdateCompanion<SettingRow> {
   }
 }
 
+class $ExamAttemptsTable extends ExamAttempts
+    with TableInfo<$ExamAttemptsTable, ExamAttemptRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExamAttemptsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _levelMeta = const VerificationMeta('level');
+  @override
+  late final GeneratedColumn<int> level = GeneratedColumn<int>(
+    'level',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _takenAtMeta = const VerificationMeta(
+    'takenAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> takenAt = GeneratedColumn<DateTime>(
+    'taken_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _correctMeta = const VerificationMeta(
+    'correct',
+  );
+  @override
+  late final GeneratedColumn<int> correct = GeneratedColumn<int>(
+    'correct',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalMeta = const VerificationMeta('total');
+  @override
+  late final GeneratedColumn<int> total = GeneratedColumn<int>(
+    'total',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _passedMeta = const VerificationMeta('passed');
+  @override
+  late final GeneratedColumn<bool> passed = GeneratedColumn<bool>(
+    'passed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("passed" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _lapsedCardsMeta = const VerificationMeta(
+    'lapsedCards',
+  );
+  @override
+  late final GeneratedColumn<String> lapsedCards = GeneratedColumn<String>(
+    'lapsed_cards',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    level,
+    takenAt,
+    correct,
+    total,
+    passed,
+    lapsedCards,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'exam_attempts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ExamAttemptRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('level')) {
+      context.handle(
+        _levelMeta,
+        level.isAcceptableOrUnknown(data['level']!, _levelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_levelMeta);
+    }
+    if (data.containsKey('taken_at')) {
+      context.handle(
+        _takenAtMeta,
+        takenAt.isAcceptableOrUnknown(data['taken_at']!, _takenAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_takenAtMeta);
+    }
+    if (data.containsKey('correct')) {
+      context.handle(
+        _correctMeta,
+        correct.isAcceptableOrUnknown(data['correct']!, _correctMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_correctMeta);
+    }
+    if (data.containsKey('total')) {
+      context.handle(
+        _totalMeta,
+        total.isAcceptableOrUnknown(data['total']!, _totalMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_totalMeta);
+    }
+    if (data.containsKey('passed')) {
+      context.handle(
+        _passedMeta,
+        passed.isAcceptableOrUnknown(data['passed']!, _passedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_passedMeta);
+    }
+    if (data.containsKey('lapsed_cards')) {
+      context.handle(
+        _lapsedCardsMeta,
+        lapsedCards.isAcceptableOrUnknown(
+          data['lapsed_cards']!,
+          _lapsedCardsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_lapsedCardsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ExamAttemptRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExamAttemptRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      level: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}level'],
+      )!,
+      takenAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}taken_at'],
+      )!,
+      correct: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}correct'],
+      )!,
+      total: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total'],
+      )!,
+      passed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}passed'],
+      )!,
+      lapsedCards: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lapsed_cards'],
+      )!,
+    );
+  }
+
+  @override
+  $ExamAttemptsTable createAlias(String alias) {
+    return $ExamAttemptsTable(attachedDatabase, alias);
+  }
+}
+
+class ExamAttemptRow extends DataClass implements Insertable<ExamAttemptRow> {
+  final int id;
+  final int level;
+  final DateTime takenAt;
+  final int correct;
+  final int total;
+  final bool passed;
+  final String lapsedCards;
+  const ExamAttemptRow({
+    required this.id,
+    required this.level,
+    required this.takenAt,
+    required this.correct,
+    required this.total,
+    required this.passed,
+    required this.lapsedCards,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['level'] = Variable<int>(level);
+    map['taken_at'] = Variable<DateTime>(takenAt);
+    map['correct'] = Variable<int>(correct);
+    map['total'] = Variable<int>(total);
+    map['passed'] = Variable<bool>(passed);
+    map['lapsed_cards'] = Variable<String>(lapsedCards);
+    return map;
+  }
+
+  ExamAttemptsCompanion toCompanion(bool nullToAbsent) {
+    return ExamAttemptsCompanion(
+      id: Value(id),
+      level: Value(level),
+      takenAt: Value(takenAt),
+      correct: Value(correct),
+      total: Value(total),
+      passed: Value(passed),
+      lapsedCards: Value(lapsedCards),
+    );
+  }
+
+  factory ExamAttemptRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExamAttemptRow(
+      id: serializer.fromJson<int>(json['id']),
+      level: serializer.fromJson<int>(json['level']),
+      takenAt: serializer.fromJson<DateTime>(json['takenAt']),
+      correct: serializer.fromJson<int>(json['correct']),
+      total: serializer.fromJson<int>(json['total']),
+      passed: serializer.fromJson<bool>(json['passed']),
+      lapsedCards: serializer.fromJson<String>(json['lapsedCards']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'level': serializer.toJson<int>(level),
+      'takenAt': serializer.toJson<DateTime>(takenAt),
+      'correct': serializer.toJson<int>(correct),
+      'total': serializer.toJson<int>(total),
+      'passed': serializer.toJson<bool>(passed),
+      'lapsedCards': serializer.toJson<String>(lapsedCards),
+    };
+  }
+
+  ExamAttemptRow copyWith({
+    int? id,
+    int? level,
+    DateTime? takenAt,
+    int? correct,
+    int? total,
+    bool? passed,
+    String? lapsedCards,
+  }) => ExamAttemptRow(
+    id: id ?? this.id,
+    level: level ?? this.level,
+    takenAt: takenAt ?? this.takenAt,
+    correct: correct ?? this.correct,
+    total: total ?? this.total,
+    passed: passed ?? this.passed,
+    lapsedCards: lapsedCards ?? this.lapsedCards,
+  );
+  ExamAttemptRow copyWithCompanion(ExamAttemptsCompanion data) {
+    return ExamAttemptRow(
+      id: data.id.present ? data.id.value : this.id,
+      level: data.level.present ? data.level.value : this.level,
+      takenAt: data.takenAt.present ? data.takenAt.value : this.takenAt,
+      correct: data.correct.present ? data.correct.value : this.correct,
+      total: data.total.present ? data.total.value : this.total,
+      passed: data.passed.present ? data.passed.value : this.passed,
+      lapsedCards: data.lapsedCards.present
+          ? data.lapsedCards.value
+          : this.lapsedCards,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExamAttemptRow(')
+          ..write('id: $id, ')
+          ..write('level: $level, ')
+          ..write('takenAt: $takenAt, ')
+          ..write('correct: $correct, ')
+          ..write('total: $total, ')
+          ..write('passed: $passed, ')
+          ..write('lapsedCards: $lapsedCards')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, level, takenAt, correct, total, passed, lapsedCards);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExamAttemptRow &&
+          other.id == this.id &&
+          other.level == this.level &&
+          other.takenAt == this.takenAt &&
+          other.correct == this.correct &&
+          other.total == this.total &&
+          other.passed == this.passed &&
+          other.lapsedCards == this.lapsedCards);
+}
+
+class ExamAttemptsCompanion extends UpdateCompanion<ExamAttemptRow> {
+  final Value<int> id;
+  final Value<int> level;
+  final Value<DateTime> takenAt;
+  final Value<int> correct;
+  final Value<int> total;
+  final Value<bool> passed;
+  final Value<String> lapsedCards;
+  const ExamAttemptsCompanion({
+    this.id = const Value.absent(),
+    this.level = const Value.absent(),
+    this.takenAt = const Value.absent(),
+    this.correct = const Value.absent(),
+    this.total = const Value.absent(),
+    this.passed = const Value.absent(),
+    this.lapsedCards = const Value.absent(),
+  });
+  ExamAttemptsCompanion.insert({
+    this.id = const Value.absent(),
+    required int level,
+    required DateTime takenAt,
+    required int correct,
+    required int total,
+    required bool passed,
+    required String lapsedCards,
+  }) : level = Value(level),
+       takenAt = Value(takenAt),
+       correct = Value(correct),
+       total = Value(total),
+       passed = Value(passed),
+       lapsedCards = Value(lapsedCards);
+  static Insertable<ExamAttemptRow> custom({
+    Expression<int>? id,
+    Expression<int>? level,
+    Expression<DateTime>? takenAt,
+    Expression<int>? correct,
+    Expression<int>? total,
+    Expression<bool>? passed,
+    Expression<String>? lapsedCards,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (level != null) 'level': level,
+      if (takenAt != null) 'taken_at': takenAt,
+      if (correct != null) 'correct': correct,
+      if (total != null) 'total': total,
+      if (passed != null) 'passed': passed,
+      if (lapsedCards != null) 'lapsed_cards': lapsedCards,
+    });
+  }
+
+  ExamAttemptsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? level,
+    Value<DateTime>? takenAt,
+    Value<int>? correct,
+    Value<int>? total,
+    Value<bool>? passed,
+    Value<String>? lapsedCards,
+  }) {
+    return ExamAttemptsCompanion(
+      id: id ?? this.id,
+      level: level ?? this.level,
+      takenAt: takenAt ?? this.takenAt,
+      correct: correct ?? this.correct,
+      total: total ?? this.total,
+      passed: passed ?? this.passed,
+      lapsedCards: lapsedCards ?? this.lapsedCards,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (level.present) {
+      map['level'] = Variable<int>(level.value);
+    }
+    if (takenAt.present) {
+      map['taken_at'] = Variable<DateTime>(takenAt.value);
+    }
+    if (correct.present) {
+      map['correct'] = Variable<int>(correct.value);
+    }
+    if (total.present) {
+      map['total'] = Variable<int>(total.value);
+    }
+    if (passed.present) {
+      map['passed'] = Variable<bool>(passed.value);
+    }
+    if (lapsedCards.present) {
+      map['lapsed_cards'] = Variable<String>(lapsedCards.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExamAttemptsCompanion(')
+          ..write('id: $id, ')
+          ..write('level: $level, ')
+          ..write('takenAt: $takenAt, ')
+          ..write('correct: $correct, ')
+          ..write('total: $total, ')
+          ..write('passed: $passed, ')
+          ..write('lapsedCards: $lapsedCards')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2094,6 +2543,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PendingIntrosTable pendingIntros = $PendingIntrosTable(this);
   late final $VocabNotesTable vocabNotes = $VocabNotesTable(this);
   late final $SettingsTableTable settingsTable = $SettingsTableTable(this);
+  late final $ExamAttemptsTable examAttempts = $ExamAttemptsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2106,6 +2556,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     pendingIntros,
     vocabNotes,
     settingsTable,
+    examAttempts,
   ];
 }
 
@@ -3377,6 +3828,249 @@ typedef $$SettingsTableTableProcessedTableManager =
       SettingRow,
       PrefetchHooks Function()
     >;
+typedef $$ExamAttemptsTableCreateCompanionBuilder =
+    ExamAttemptsCompanion Function({
+      Value<int> id,
+      required int level,
+      required DateTime takenAt,
+      required int correct,
+      required int total,
+      required bool passed,
+      required String lapsedCards,
+    });
+typedef $$ExamAttemptsTableUpdateCompanionBuilder =
+    ExamAttemptsCompanion Function({
+      Value<int> id,
+      Value<int> level,
+      Value<DateTime> takenAt,
+      Value<int> correct,
+      Value<int> total,
+      Value<bool> passed,
+      Value<String> lapsedCards,
+    });
+
+class $$ExamAttemptsTableFilterComposer
+    extends Composer<_$AppDatabase, $ExamAttemptsTable> {
+  $$ExamAttemptsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get takenAt => $composableBuilder(
+    column: $table.takenAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get correct => $composableBuilder(
+    column: $table.correct,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get total => $composableBuilder(
+    column: $table.total,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get passed => $composableBuilder(
+    column: $table.passed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lapsedCards => $composableBuilder(
+    column: $table.lapsedCards,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ExamAttemptsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ExamAttemptsTable> {
+  $$ExamAttemptsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get takenAt => $composableBuilder(
+    column: $table.takenAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get correct => $composableBuilder(
+    column: $table.correct,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get total => $composableBuilder(
+    column: $table.total,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get passed => $composableBuilder(
+    column: $table.passed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lapsedCards => $composableBuilder(
+    column: $table.lapsedCards,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ExamAttemptsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ExamAttemptsTable> {
+  $$ExamAttemptsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get level =>
+      $composableBuilder(column: $table.level, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get takenAt =>
+      $composableBuilder(column: $table.takenAt, builder: (column) => column);
+
+  GeneratedColumn<int> get correct =>
+      $composableBuilder(column: $table.correct, builder: (column) => column);
+
+  GeneratedColumn<int> get total =>
+      $composableBuilder(column: $table.total, builder: (column) => column);
+
+  GeneratedColumn<bool> get passed =>
+      $composableBuilder(column: $table.passed, builder: (column) => column);
+
+  GeneratedColumn<String> get lapsedCards => $composableBuilder(
+    column: $table.lapsedCards,
+    builder: (column) => column,
+  );
+}
+
+class $$ExamAttemptsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ExamAttemptsTable,
+          ExamAttemptRow,
+          $$ExamAttemptsTableFilterComposer,
+          $$ExamAttemptsTableOrderingComposer,
+          $$ExamAttemptsTableAnnotationComposer,
+          $$ExamAttemptsTableCreateCompanionBuilder,
+          $$ExamAttemptsTableUpdateCompanionBuilder,
+          (
+            ExamAttemptRow,
+            BaseReferences<_$AppDatabase, $ExamAttemptsTable, ExamAttemptRow>,
+          ),
+          ExamAttemptRow,
+          PrefetchHooks Function()
+        > {
+  $$ExamAttemptsTableTableManager(_$AppDatabase db, $ExamAttemptsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ExamAttemptsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ExamAttemptsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ExamAttemptsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> level = const Value.absent(),
+                Value<DateTime> takenAt = const Value.absent(),
+                Value<int> correct = const Value.absent(),
+                Value<int> total = const Value.absent(),
+                Value<bool> passed = const Value.absent(),
+                Value<String> lapsedCards = const Value.absent(),
+              }) => ExamAttemptsCompanion(
+                id: id,
+                level: level,
+                takenAt: takenAt,
+                correct: correct,
+                total: total,
+                passed: passed,
+                lapsedCards: lapsedCards,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int level,
+                required DateTime takenAt,
+                required int correct,
+                required int total,
+                required bool passed,
+                required String lapsedCards,
+              }) => ExamAttemptsCompanion.insert(
+                id: id,
+                level: level,
+                takenAt: takenAt,
+                correct: correct,
+                total: total,
+                passed: passed,
+                lapsedCards: lapsedCards,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ExamAttemptsTable, ExamAttemptRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ExamAttemptsTable,
+                    ExamAttemptRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ExamAttemptsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ExamAttemptsTable,
+      ExamAttemptRow,
+      $$ExamAttemptsTableFilterComposer,
+      $$ExamAttemptsTableOrderingComposer,
+      $$ExamAttemptsTableAnnotationComposer,
+      $$ExamAttemptsTableCreateCompanionBuilder,
+      $$ExamAttemptsTableUpdateCompanionBuilder,
+      (
+        ExamAttemptRow,
+        BaseReferences<_$AppDatabase, $ExamAttemptsTable, ExamAttemptRow>,
+      ),
+      ExamAttemptRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3395,4 +4089,6 @@ class $AppDatabaseManager {
       $$VocabNotesTableTableManager(_db, _db.vocabNotes);
   $$SettingsTableTableTableManager get settingsTable =>
       $$SettingsTableTableTableManager(_db, _db.settingsTable);
+  $$ExamAttemptsTableTableManager get examAttempts =>
+      $$ExamAttemptsTableTableManager(_db, _db.examAttempts);
 }

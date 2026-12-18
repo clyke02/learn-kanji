@@ -88,11 +88,24 @@ class SettingsTable extends Table {
   Set<Column> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [CardStates, ReviewLogs, KanjiNotes, PriorityQueue, PendingIntros, VocabNotes, SettingsTable])
+/// Percobaan ujian per level yang selesai (tahap 3 bagian 5). `lapsed_cards`: ID kartu dipisah baris baru.
+@DataClassName('ExamAttemptRow')
+class ExamAttempts extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get level => integer()();
+  DateTimeColumn get takenAt => dateTime()();
+  IntColumn get correct => integer()();
+  IntColumn get total => integer()();
+  BoolColumn get passed => boolean()();
+  TextColumn get lapsedCards => text()();
+}
+
+@DriftDatabase(
+    tables: [CardStates, ReviewLogs, KanjiNotes, PriorityQueue, PendingIntros, VocabNotes, SettingsTable, ExamAttempts])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
-  static const currentSchemaVersion = 2;
+  static const currentSchemaVersion = 3;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -109,6 +122,7 @@ class AppDatabase extends _$AppDatabase {
             await customStatement('DROP TABLE pending_lessons');
             await m.createTable(vocabNotes);
           }
+          if (from < 3) await m.createTable(examAttempts);
         },
       );
 }
