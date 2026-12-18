@@ -1,4 +1,5 @@
 export 'card_state.dart';
+export 'exam.dart';
 export 'grade.dart';
 export 'kanji_detail.dart';
 export 'kanji_note.dart';

@@ -70,3 +70,10 @@ def test_charset_includes_sentence_text(tmp_path, fixtures):
     texts = [t for (t,) in sqlite3.connect(db).execute("select ja from sentence")]
     assert any("「" in t for t in texts)
     assert set("".join(texts)) <= set(charset(db))
+
+
+def test_charset_includes_exam_underline(tmp_path, fixtures):
+    from kanjiapp_pipeline.build_db import build_content_db
+    db = tmp_path / "c.db"
+    build_content_db(db, fixtures, tmp_path / "none", 1)
+    assert "＿" in charset(db)  # perintah soal ujian: ＿＿の ことばは…

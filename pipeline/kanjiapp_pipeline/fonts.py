@@ -18,7 +18,7 @@ FONT_SOURCES = {
     "Literata[opsz,wght].ttf": f"{GF}/literata/Literata%5Bopsz,wght%5D.ttf",
     "OFL-Literata.txt": f"{GF}/literata/OFL.txt",
 }
-EXTRA_CHARS = "々ー・、。「」（）～〜"
+EXTRA_CHARS = "々ー・、。「」（）～〜＿"
 LITERATA_OPSZ = 14
 
 
