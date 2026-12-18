@@ -137,3 +137,19 @@ def test_all_kanji_and_n1(tmp_path, fixtures, tr_fixture):
     assert c.execute("select literal from kanji_fts where kanji_fts match 'nagi*'").fetchall() == [("凪",)]
     assert c.execute("select count(*) from kanji_component where literal='凪'").fetchone() == (2,)
     assert c.execute("select count(*) from kanji_similar where literal='凪'").fetchone() == (0,)
+
+
+def test_build_jmdict_words(tmp_path, fixtures, tr_fixture):
+    r = build_content_db(tmp_path / "c.db", fixtures, tr_fixture, 1)
+    assert r.violations == []
+    c = sqlite3.connect(tmp_path / "c.db")
+    assert c.execute("select in_path, level, learn_order, common, romaji from vocab where id='朝凪|あさなぎ'").fetchone() == (0, 0, None, 0, "asanagi")
+    assert c.execute("select level, in_path, meaning_en, common from vocab where id='休む|やすむ'").fetchone() == (5, 1, "to rest", 1)
+    assert c.execute("select common from vocab where id='ありがとう|ありがとう'").fetchone() == (1,)
+    assert c.execute("select count(*) from vocab_kanji where vocab_id='ありがとう|ありがとう'").fetchone() == (0,)
+    assert c.execute("select literal from vocab_kanji where vocab_id='朝凪|あさなぎ' order by pos").fetchall() == [("朝",), ("凪",)]
+    assert c.execute("select literal from vocab_kanji where vocab_id='鬱々|うつうつ' order by pos").fetchall() == [("鬱",)]
+    assert c.execute("select count(*) from vocab_kanji where vocab_id='仝|どう'").fetchone() == (0,)
+    assert c.execute("select id from vocab_fts where vocab_fts match 'asanagi*'").fetchall() == [("朝凪|あさなぎ",)]
+    assert c.execute("select kana from kanji_reading where literal='一' and is_primary=1").fetchall() == [("ひと.つ",)]
+    assert "仝" in r.report_md

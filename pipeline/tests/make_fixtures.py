@@ -40,6 +40,30 @@ N4_CSV = """expression,reading,meaning,tags,guid
 体,からだ,body,JLPT JLPT_N4,b2
 """
 
+# (keb, reb, gloss per sense, ke_pri/re_pri), urut ent_seq
+JMDICT = [
+    (["朝凪", "朝なぎ"], ["あさなぎ"], ["morning calm (over the ocean)"], None),
+    (["休む"], ["やすむ"], ["to rest"], "ke"),
+    ([], ["ありがとう"], ["thank you"], "re"),
+    (["本"], ["もと"], ["origin"], None),
+    (["本"], ["もと"], ["base"], None),
+    (["一つ"], ["ひとつ"], ["one"], "ke"),
+    (["仝"], ["どう"], ["ditto mark"], None),
+    (["鬱々"], ["うつうつ"], ["gloomy", "melancholy"], None),
+]
+
+
+def _jmdict_xml() -> str:
+    parts = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<!DOCTYPE JMdict [<!ENTITY n "noun (common) (futsuumeishi)">]>', "<JMdict>"]
+    for seq, (kebs, rebs, senses, pri) in enumerate(JMDICT, start=1000001):
+        k = "".join(f"<k_ele><keb>{x}</keb>{'<ke_pri>ichi1</ke_pri>' if pri == 'ke' else ''}</k_ele>" for x in kebs)
+        r = "".join(f"<r_ele><reb>{x}</reb>{'<re_pri>ichi1</re_pri>' if pri == 're' else ''}</r_ele>" for x in rebs)
+        s = "".join(f"<sense><pos>&n;</pos><gloss>{g}</gloss></sense>" for g in senses)
+        parts.append(f"<entry><ent_seq>{seq}</ent_seq>{k}{r}{s}</entry>")
+    parts.append("</JMdict>")
+    return "\n".join(parts)
+
 
 def _kanjidic_xml(kanji: dict) -> str:
     parts = ['<?xml version="1.0" encoding="UTF-8"?>\n<kanjidic2>']
@@ -62,6 +86,8 @@ def write_all(d: Path, kanji: dict = KANJI, levels: dict = LEVELS, extra: dict[i
     d.mkdir(parents=True, exist_ok=True)
     with gzip.open(d / "kanjidic2.xml.gz", "wt", encoding="utf-8") as f:
         f.write(_kanjidic_xml(kanji))
+    with gzip.open(d / "JMdict_e.gz", "wt", encoding="utf-8") as f:
+        f.write(_jmdict_xml())
     with zipfile.ZipFile(d / "kradzip.zip", "w") as z:
         z.writestr("kradfile", ("# comment\n" + "\n".join(KRAD) + "\n").encode("euc-jp"))
     data = {k: {"jlpt_new": v, "wk_level": 1, "wk_meanings": ["X"]} for k, v in levels.items()}

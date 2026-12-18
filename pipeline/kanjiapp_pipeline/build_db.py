@@ -9,6 +9,7 @@ from pathlib import Path
 from .checks import run_checks
 from .distractors import build_distractors, plain_reading
 from .examples import kanji_examples
+from .jmdict import JmWord, merge_jmdict, parse_jmdict
 from .kana import has_kanji, kata_to_hira, to_romaji
 from .kanjidic import KanjiInfo, parse_kanjidic
 from .krad import RADICAL_NAMES_EN, display_component, parse_kradfile
@@ -69,6 +70,7 @@ class PipelineData:
     distractors: dict[str, dict[str, list[str]]] = field(default_factory=dict)  # vocab_id -> baca/tulis
     all_kanji: dict[str, KanjiInfo] = field(default_factory=dict)  # semua KANJIDIC2
     extra: list[str] = field(default_factory=list)  # kanji di luar jalur (level 0), urut frekuensi
+    jm: list[JmWord] = field(default_factory=list)  # kata JMdict di luar jalur, tanpa ID kata JLPT
 
 
 @dataclass
@@ -96,6 +98,12 @@ def load_pipeline_data(raw_dir: Path) -> PipelineData:
     levels = {k: v for k, v in all_levels.items() if k in all_kanji}
     kanji = {k: all_kanji[k] for k in levels}
     vocab = parse_vocab({n: raw_dir / f"n{n}.csv" for n in (5, 4, 3, 2)})
+    jm = merge_jmdict(parse_jmdict(raw_dir / "JMdict_e.gz"), {v.id for v in vocab})
+    primary = primary_readings(kanji, vocab, all_kanji=all_kanji)
+    in_jlpt = {c for v in vocab for c in v.written}
+    n1_alone = {k: kanji[k] for k, lv in levels.items() if lv == 1 and k not in in_jlpt}
+    common = [Vocab(w.id, w.written, w.reading, 0, w.meaning_en, "") for w in jm if w.common]
+    primary.update(primary_readings(n1_alone, common, all_kanji=all_kanji))  # N1 tanpa kata JLPT: pakai kata JMdict umum
     order = learn_order(levels, krad, kanji)
     extra = sorted((k for k in all_kanji if k not in levels), key=lambda k: _key(all_kanji[k]))
     components: dict[str, list[str]] = {}
@@ -110,11 +118,11 @@ def load_pipeline_data(raw_dir: Path) -> PipelineData:
     d = PipelineData(
         kanji=kanji, levels=levels, missing=missing, order=order,
         components=components, component_en=component_en,
-        primary=primary_readings(kanji, vocab, all_kanji=all_kanji),
+        primary=primary,
         similar=similar_kanji(levels, krad, kanji, order),
         vocab=vocab, vocab_order=vocab_order(vocab, levels, order),
     )
-    d.all_kanji, d.extra = all_kanji, extra
+    d.all_kanji, d.extra, d.jm = all_kanji, extra, jm
     d.examples = kanji_examples(d)
     d.distractors = build_distractors(d)
     return d
@@ -195,6 +203,16 @@ def _write(conn: sqlite3.Connection, d: PipelineData, tr: dict[str, Translation]
         conn.executemany("INSERT INTO vocab_kanji VALUES(?,?,?)", [(v.id, i, c) for i, c in enumerate(chars)])
         conn.execute("INSERT INTO vocab_fts VALUES(?,?,?,?,?,?)", (
             v.id, v.written, plain, to_romaji(plain), t.meaning_id if t else "", v.meaning_en))
+    conn.executemany("INSERT INTO vocab(id, written, reading, romaji, level, variants, meaning_en, in_path, common) "
+                     "VALUES(?,?,?,?,0,?,?,0,?)", (
+        (w.id, w.written, w.reading, to_romaji(kata_to_hira(w.reading)), w.variants, w.meaning_en, int(w.common))
+        for w in d.jm))
+    conn.executemany("INSERT INTO vocab_kanji VALUES(?,?,?)", (
+        (w.id, i, c) for w in d.jm
+        for i, c in enumerate(c for c in w.written if c != "々" and c in d.all_kanji)))
+    conn.executemany("INSERT INTO vocab_fts VALUES(?,?,?,?,?,?)", (
+        (w.id, w.written, kata_to_hira(w.reading), to_romaji(kata_to_hira(w.reading)), "", w.meaning_en)
+        for w in d.jm))
     for k, vids in d.examples.items():
         conn.executemany("INSERT INTO kanji_example VALUES(?,?,?)", [(k, r, vid) for r, vid in enumerate(vids, start=1)])
     for vid, sets in d.distractors.items():
