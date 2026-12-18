@@ -39,6 +39,22 @@ void main() {
     expect(find.text('Belum dipelajari'), findsOneWidget);
   }
 
+  testWidgets('kanji yang tidak ada di data diberi pesan, yang ada tetap tampil', (tester) async {
+    await pumpScreen(tester, db, const DictionaryScreen());
+    await tester.enterText(find.byType(TextField), '朝仝');
+    await settle(tester);
+    expect(find.text('仝 tidak ada di data kamus.'), findsOneWidget);
+    expect(find.byType(KanjiResultTile), findsOneWidget); // 朝
+  });
+
+  testWidgets('hanya kanji yang tidak ada: pesan, bukan "Tidak ditemukan"', (tester) async {
+    await pumpScreen(tester, db, const DictionaryScreen());
+    await tester.enterText(find.byType(TextField), '仝');
+    await settle(tester);
+    expect(find.text('仝 tidak ada di data kamus.'), findsOneWidget);
+    expect(find.textContaining('Tidak ditemukan'), findsNothing);
+  });
+
   testWidgets('cari 休: bagian Kanji dan Kosakata tampil, ketuk 休む membuka detail kosakata', (tester) async {
     await pumpScreen(tester, db, const DictionaryScreen());
     await tester.enterText(find.byType(TextField), '休');

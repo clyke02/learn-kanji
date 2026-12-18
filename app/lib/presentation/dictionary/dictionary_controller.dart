@@ -6,15 +6,17 @@ import '../../core/utils/data_changes.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/repositories/content_repository.dart';
 import '../../domain/repositories/user_repository.dart';
+import '../../domain/services/search_query.dart';
 
-/// Hasil kamus: kanji dan kata, masing-masing sudah terurut.
+/// Hasil kamus: kanji dan kata, masing-masing sudah terurut, plus kanji input yang tidak ada di data.
 class DictionaryResults {
-  const DictionaryResults({required this.kanji, required this.vocab});
+  const DictionaryResults({required this.kanji, required this.vocab, this.missing = const []});
 
   final List<KanjiDetail> kanji;
   final List<VocabEntry> vocab;
+  final List<String> missing;
 
-  bool get isEmpty => kanji.isEmpty && vocab.isEmpty;
+  bool get isEmpty => kanji.isEmpty && vocab.isEmpty && missing.isEmpty;
 }
 
 class DictionaryController extends GetxController {
@@ -56,7 +58,8 @@ class DictionaryController extends GetxController {
     try {
       // Ditunggu bersama: kalau keduanya gagal, galat kedua tidak lolos sebagai galat async tak tertangani.
       final (kanji, vocab) = await (_content.search(q, user: _user), _content.searchVocab(q, user: _user)).wait;
-      final found = DictionaryResults(kanji: kanji, vocab: vocab);
+      final missing = [for (final ch in kanjiChars(q).toSet()) if (!kanji.any((d) => d.literal == ch)) ch];
+      final found = DictionaryResults(kanji: kanji, vocab: vocab, missing: missing);
       if (q == query.value.trim()) results.value = AsyncData(found);
     } catch (e) {
       if (q == query.value.trim()) results.value = AsyncFailure(e);

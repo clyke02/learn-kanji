@@ -9,7 +9,8 @@ import '../dictionary_controller.dart';
 import 'kanji_result_tile.dart';
 import 'result_section_header.dart';
 
-/// Hasil kamus: bagian Kanji lalu Kosakata. Bagian yang kosong tidak ditampilkan.
+/// Hasil kamus: pesan kanji yang tidak ada di data, lalu bagian Kanji dan Kosakata.
+/// Bagian yang kosong tidak ditampilkan.
 class DictionaryResultsList extends StatelessWidget {
   const DictionaryResultsList(this.r, {super.key});
 
@@ -19,6 +20,11 @@ class DictionaryResultsList extends StatelessWidget {
   Widget build(BuildContext context) {
     final divider = Divider(height: 1, color: context.kc.line);
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
+      for (final ch in r.missing)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Text('$ch tidak ada di data kamus.', style: context.mutedStyle),
+        ),
       if (r.kanji.isNotEmpty) ...[
         const ResultSectionHeader('Kanji', first: true),
         for (final (i, d) in r.kanji.indexed) ...[

@@ -43,6 +43,18 @@ class _SlowFailContent implements ContentRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// Pencarian selalu kosong, seperti input yang kanjinya tidak ada di data.
+class _EmptyContent implements ContentRepository {
+  @override
+  Future<List<KanjiDetail>> search(String input, {required UserRepository user, int limit = 50}) async => [];
+
+  @override
+  Future<List<VocabEntry>> searchVocab(String input, {required UserRepository user, int limit = 50}) async => [];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _NoUser implements UserRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -78,6 +90,18 @@ void main() {
     content.failA.complete();
     await old;
     expect(c.results.value, isA<AsyncData<DictionaryResults>>());
+    c.onClose();
+  });
+
+  test('kanji tanpa hasil masuk missing sekali per karakter; hasil itu tidak dianggap kosong', () async {
+    Get.replace<ContentRepository>(_EmptyContent());
+    final c = DictionaryController();
+    c.query.value = '仝a仝';
+    await c.search();
+    final found = (c.results.value! as AsyncData<DictionaryResults>).value;
+    expect(found.missing, ['仝']);
+    expect(found.isEmpty, isFalse);
+    expect(const DictionaryResults(kanji: [], vocab: []).isEmpty, isTrue);
     c.onClose();
   });
 }
