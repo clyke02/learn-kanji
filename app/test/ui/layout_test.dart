@@ -4,12 +4,15 @@ import 'package:kanji_app/data/repositories/drift_user_repository.dart';
 import 'package:kanji_app/domain/entities/entities.dart';
 import 'package:kanji_app/domain/services/srs.dart';
 import 'package:kanji_app/presentation/kanji_detail/kanji_detail_screen.dart';
+import 'package:kanji_app/presentation/exam/widgets/exam_question_view.dart';
 import 'package:kanji_app/presentation/session/session_screen.dart';
+import 'package:kanji_app/presentation/session/widgets/choice_option.dart';
 import 'package:kanji_app/presentation/shared/widgets/vocab_tile.dart';
 import 'package:kanji_app/presentation/vocab_detail/vocab_detail_screen.dart';
 import 'package:kanji_app/presentation/writing/writing_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/exam_seed.dart';
 import '../support/pump_app.dart';
 import '../support/test_db.dart';
 
@@ -44,6 +47,29 @@ void main() {
   }
 
   for (final mode in [AppThemeMode.light, AppThemeMode.dark]) {
+    testWidgets('ujian: 20 soal, hasil gagal, dan blok beranda muat di layar kecil (${mode.name})', (tester) async {
+      smallPhone(tester);
+      await setMode(tester, mode);
+      await tester.runAsync(() => seedN5(db, DriftUserRepository(db)));
+      await pumpApp(tester, db, clock: () => now);
+      await scrollToEnd(tester);
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Mulai ujian N5'));
+      await settle(tester);
+      for (var i = 0; i < 20; i++) {
+        final q = tester.widget<ExamQuestionView>(find.byType(ExamQuestionView)).question;
+        final option = find.widgetWithText(ChoiceOption, q.options[(q.correct + 1) % q.options.length]);
+        await tester.ensureVisible(option);
+        await tester.tap(option);
+        await settle(tester);
+      }
+      expect(find.text('不合格'), findsOneWidget);
+      await scrollToEnd(tester);
+      await tester.tap(find.text('Selesai'));
+      await settle(tester);
+      expect(find.textContaining('Ujian N5 belum lulus'), findsOneWidget);
+      await scrollToEnd(tester);
+    });
+
     testWidgets('kata dengan terjemahan kalimat terpanjang (日中) muat di layar kecil (${mode.name})', (tester) async {
       smallPhone(tester);
       await setMode(tester, mode);

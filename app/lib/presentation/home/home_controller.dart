@@ -6,10 +6,12 @@ import '../../core/utils/data_changes.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/repositories/content_repository.dart';
 import '../../domain/repositories/user_repository.dart';
+import '../../domain/services/exam_rules.dart';
+import '../../domain/services/exam_service.dart';
 import '../../domain/services/planner.dart';
 
 class TodayData {
-  const TodayData({required this.now, required this.plan, required this.levels, required this.backupDue});
+  const TodayData({required this.now, required this.plan, required this.levels, required this.backupDue, this.exam});
 
   final DateTime now;
   final DayPlan plan;
@@ -17,6 +19,9 @@ class TodayData {
   /// Level 5 (N5) sampai 1 (N1).
   final Map<int, LevelProgress> levels;
   final bool backupDue;
+
+  /// Ujian yang ditampilkan di beranda; null kalau tidak ada.
+  final ExamStatus? exam;
 
   bool get nothingLeft => plan.dueCount == 0 && plan.newQuota == 0;
 
@@ -34,6 +39,7 @@ class HomeController extends GetxController with AsyncLoader {
   final ContentRepository _content = Get.find();
   final Clock _clock = Get.find();
   final DataChanges _changes = Get.find();
+  final ExamService _exams = Get.find();
 
   final state = Rx<AsyncState<TodayData>>(const AsyncLoading());
 
@@ -58,6 +64,7 @@ class HomeController extends GetxController with AsyncLoader {
           plan: plan,
           levels: await _content.levelProgress(),
           backupDue: await _user.backupDue(now),
+          exam: homeExam(await _exams.statuses()),
         );
       });
 }

@@ -3,14 +3,18 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/thin_progress_bar.dart';
 import '../../../domain/entities/entities.dart';
+import '../../../domain/services/exam_rules.dart';
+import 'exam_line.dart';
 
-/// Satu level: baris Kanji lalu Kosakata, masing-masing angka diperkenalkan / dikuasai / total dan bar ganda.
+/// Satu level: baris Kanji lalu Kosakata, masing-masing angka diperkenalkan / dikuasai / total dan bar ganda,
+/// lalu hasil ujian kalau pernah diuji atau terbuka.
 class LevelProgressRow extends StatelessWidget {
-  const LevelProgressRow({super.key, required this.level, required this.kanji, this.vocab});
+  const LevelProgressRow({super.key, required this.level, required this.kanji, this.vocab, this.exam});
 
   final int level;
   final LevelProgress kanji;
   final LevelProgress? vocab;
+  final ExamStatus? exam;
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -21,6 +25,7 @@ class LevelProgressRow extends StatelessWidget {
           const SizedBox(height: 12),
           _Track(title: 'Kosakata', label: 'N$level kosakata dikuasai', p: v),
         ],
+        if (exam case final e? when e.last != null || e.canStart) ...[const SizedBox(height: 4), ExamLine(e)],
       ]);
 }
 

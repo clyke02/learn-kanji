@@ -10,6 +10,7 @@ import '../settings/settings_screen.dart';
 import 'home_controller.dart';
 import 'widgets/backup_reminder.dart';
 import 'widgets/due_summary.dart';
+import 'widgets/exam_block.dart';
 import 'widgets/level_status.dart';
 import '../../core/utils/navigation.dart';
 
@@ -50,6 +51,7 @@ class _Today extends StatelessWidget {
               DueSummary(t.plan, nothingLeft: t.nothingLeft),
               const SizedBox(height: 32),
               LevelStatus(levels: t.levels, active: t.activeLevel),
+              if (t.exam case final e?) ...[const SizedBox(height: 32), ExamBlock(e)],
               if (t.backupDue) ...[const SizedBox(height: 32), BackupReminder(onBackup: settings)],
             ],
           ),

@@ -32,7 +32,7 @@ class ProgressScreen extends GetView<ProgressController> {
                       const EmptyView('Belum ada kanji yang dipelajari.')
                     else
                       for (final e in p.levels.entries) ...[
-                        LevelProgressRow(level: e.key, kanji: e.value, vocab: p.vocabLevels[e.key]),
+                        LevelProgressRow(level: e.key, kanji: e.value, vocab: p.vocabLevels[e.key], exam: p.exams[e.key]),
                         const SizedBox(height: 24),
                       ],
                   ],

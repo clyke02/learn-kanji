@@ -5,9 +5,12 @@ import 'package:kanji_app/domain/entities/entities.dart';
 import 'package:kanji_app/domain/services/srs.dart';
 import 'package:kanji_app/core/utils/date_format.dart';
 import 'package:kanji_app/presentation/about/about_screen.dart';
+import 'package:kanji_app/presentation/exam/exam_screen.dart';
+import 'package:kanji_app/presentation/progress/progress_screen.dart';
 import 'package:kanji_app/presentation/home/widgets/level_status.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/exam_seed.dart';
 import '../support/pump_app.dart';
 import '../support/test_db.dart';
 
@@ -108,5 +111,69 @@ void main() {
     await settle(tester);
     expect(tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex, 1);
     handle.dispose();
+  });
+
+  group('ujian di beranda dan progres', () {
+    Future<DriftUserRepository> seeded(WidgetTester tester) async {
+      final u = DriftUserRepository(db);
+      await tester.runAsync(() => seedN5(db, u));
+      return u;
+    }
+
+    /// Percobaan N5 dengan [correct] benar; kartu baca 一日 dan 学校 dijadwalkan ulang.
+    Future<void> attempt(WidgetTester tester, DriftUserRepository u, int correct) => tester.runAsync(() async {
+          final lapsed = correct >= 14 ? <String>[] : ['baca:一日|いちにち', 'baca:学校|がっこう'];
+          await u.recordExam(
+            ExamAttempt(level: 5, takenAt: now.subtract(const Duration(hours: 1)), correct: correct, total: 20,
+                lapsedCards: lapsed),
+            [for (final id in lapsed) (card: (await u.card(id))!, durationMs: 1)],
+          );
+        });
+
+    testWidgets('belum ada level yang selesai: tanpa blok ujian', (tester) async {
+      await pumpApp(tester, db, clock: () => now);
+      expect(find.textContaining('ujian'), findsNothing);
+      expect(find.textContaining('Ujian'), findsNothing);
+    });
+
+    testWidgets('kanji N5 selesai: ujian terbuka dan tombolnya membuka layar ujian', (tester) async {
+      await seeded(tester);
+      await pumpApp(tester, db, clock: () => now);
+      expect(find.text('Semua kanji N5 sudah diperkenalkan. 20 soal bacaan dan tulisan, lulus 70%.'), findsOneWidget);
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Mulai ujian N5'));
+      await settle(tester);
+      expect(find.byType(ExamScreen), findsOneWidget);
+    });
+
+    testWidgets('gagal: menunggu kartu diulang, lalu bisa diulang', (tester) async {
+      final u = await seeded(tester);
+      await attempt(tester, u, 10);
+      await pumpApp(tester, db, clock: () => now);
+      expect(
+          find.text('Ujian N5 belum lulus (10 / 20). Kartu baru N4 dikunci. '
+              'Ulangi 2 kartu lagi di sesi, lalu ujian bisa diulang.'),
+          findsOneWidget);
+      expect(find.text('Ulangi ujian N5'), findsNothing);
+      await tester.runAsync(() async {
+        for (final id in ['baca:一日|いちにち', 'baca:学校|がっこう']) {
+          await u.recordReview((await u.card(id))!, Grade.ingat, at: now, durationMs: 1, isFirst: false);
+        }
+      });
+      await pumpApp(tester, db, clock: () => now);
+      expect(find.text('Ujian N5 belum lulus. Kartu yang salah sudah diulang.'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Ulangi ujian N5'), findsOneWidget);
+    });
+
+    testWidgets('progres: hasil ujian terakhir dan tombol ujian', (tester) async {
+      final u = await seeded(tester);
+      await attempt(tester, u, 17);
+      await pumpApp(tester, db, clock: () => now);
+      expect(find.textContaining('Ujian'), findsNothing); // lulus: beranda tidak menampilkan blok
+      await tester.tap(find.text('進'));
+      await settle(tester);
+      final list = find.descendant(of: find.byType(ProgressScreen), matching: find.byType(Scrollable)).first;
+      await tester.scrollUntilVisible(find.text('Ujian: lulus 17 / 20'), 200, scrollable: list);
+      expect(find.widgetWithText(TextButton, 'Mulai ujian N5'), findsOneWidget);
+    });
   });
 }
