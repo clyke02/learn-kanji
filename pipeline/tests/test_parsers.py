@@ -20,8 +20,8 @@ def test_parse_kradfile(fixtures):
 def test_levels_ignore_wanikani(fixtures):
     lv = parse_kanji_levels(fixtures / "kanji.json")
     assert lv["休"] == 5 and lv["体"] == 4
-    assert "鬱" not in lv and "一" not in lv
-    assert all(v in (5, 4, 3, 2) for v in lv.values())
+    assert "鬱" not in lv and lv["一"] == 1
+    assert all(v in (5, 4, 3, 2, 1) for v in lv.values())
 
 
 def test_vocab_cleaning(fixtures):

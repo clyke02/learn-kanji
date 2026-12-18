@@ -8,20 +8,22 @@ def build_report(conn: sqlite3.Connection, d, violations: list[str]) -> str:
     q = lambda sql: conn.execute(sql).fetchall()  # noqa: E731
     lines = ["# Laporan build content.db", ""]
     lines += ["## Kanji per level", "", "| Level | Kanji |", "|---|---|"]
-    lines += [f"| N{lv} | {n} |" for lv, n in q("SELECT level, count(*) FROM kanji GROUP BY level ORDER BY level DESC")]
+    lines += [f"| N{lv} | {n} |" for lv, n in q(
+        "SELECT level, count(*) FROM kanji WHERE level > 0 GROUP BY level ORDER BY level DESC")]
     lines += ["", "## Kosakata per level", "", "| Level | Total | Di jalur belajar |", "|---|---|---|"]
     lines += [f"| N{lv} | {n} | {p} |" for lv, n, p in q(
         "SELECT level, count(*), sum(in_path) FROM vocab GROUP BY level ORDER BY level DESC")]
-    (k_missing,) = q("SELECT count(*) FROM kanji WHERE meaning_id IS NULL")[0]
+    (k_missing,) = q("SELECT count(*) FROM kanji WHERE level > 0 AND meaning_id IS NULL")[0]
     (c_missing,) = q("SELECT count(*) FROM component WHERE meaning_id IS NULL")[0]
     (k_cek,) = q("SELECT count(*) FROM kanji WHERE perlu_cek = 1")[0]
     (v_path, v_all) = q("SELECT sum(in_path), count(*) FROM vocab WHERE meaning_id IS NULL")[0]
     (v_cek,) = q("SELECT count(*) FROM vocab WHERE perlu_cek = 1")[0]
-    (no_ex,) = q("SELECT count(*) FROM kanji WHERE literal NOT IN (SELECT literal FROM kanji_example)")[0]
+    (no_ex,) = q("SELECT count(*) FROM kanji WHERE level > 0 AND literal NOT IN (SELECT literal FROM kanji_example)")[0]
+    (k_extra,) = q("SELECT count(*) FROM kanji WHERE level = 0")[0]
     (c_cek,) = q("SELECT count(*) FROM component WHERE perlu_cek = 1")[0]
     cands = build_candidates(d.kanji)
     unaligned = sum(1 for v in d.vocab if align(v.written, v.reading, cands) is None)
-    first10 = "".join(r[0] for r in q("SELECT literal FROM kanji ORDER BY learn_order LIMIT 10"))
+    first10 = "".join(r[0] for r in q("SELECT literal FROM kanji WHERE learn_order IS NOT NULL ORDER BY learn_order LIMIT 10"))
     lines += ["", "## Terjemahan", "",
               f"- Kanji tanpa meaning_id: {k_missing}",
               f"- Komponen tanpa meaning_id: {c_missing}",
@@ -30,8 +32,9 @@ def build_report(conn: sqlite3.Connection, d, violations: list[str]) -> str:
               "", "## Lain-lain", "",
               f"- 10 kanji pertama: {first10}",
               f"- Kanji tanpa contoh kosakata: {no_ex}",
+              f"- Kanji di luar jalur: {k_extra}",
               f"- Di daftar level tapi tidak ada di KANJIDIC2: {', '.join(d.missing) or 'tidak ada'}",
-              f"- Kosakata yang gagal dijajarkan dengan kanji N5–N2 saja: {unaligned}",
+              f"- Kosakata yang gagal dijajarkan dengan kanji jalur saja: {unaligned}",
               "", "## Pelanggaran", ""]
     lines += [f"- {x}" for x in violations] or ["Tidak ada."]
     return "\n".join(lines) + "\n"

@@ -6,7 +6,7 @@ berhak cipta dan sengaja tidak disentuh.
 import json
 from pathlib import Path
 
-VALID_LEVELS = (5, 4, 3, 2)
+VALID_LEVELS = (5, 4, 3, 2, 1)
 
 
 def parse_kanji_levels(path: Path) -> dict[str, int]:

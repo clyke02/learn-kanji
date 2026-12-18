@@ -25,7 +25,7 @@ def learn_order(
     info: dict[str, KanjiInfo],
 ) -> list[str]:
     order: list[str] = []
-    for level in (5, 4, 3, 2):
+    for level in (5, 4, 3, 2, 1):
         members = {k for k, v in levels.items() if v == level}
         deps = {k: _comps(k, components) & members for k in members}
         users: dict[str, list[str]] = {k: [] for k in members}

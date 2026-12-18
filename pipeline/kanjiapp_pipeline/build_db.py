@@ -13,7 +13,7 @@ from .kana import has_kanji, kata_to_hira, to_romaji
 from .kanjidic import KanjiInfo, parse_kanjidic
 from .krad import RADICAL_NAMES_EN, display_component, parse_kradfile
 from .levels import parse_kanji_levels
-from .ordering import learn_order, similar_kanji, vocab_order
+from .ordering import _key, learn_order, similar_kanji, vocab_order
 from .readings import TILDES, primary_readings
 from .report import build_report
 from .sources import SOURCES
@@ -22,7 +22,7 @@ from .vocab import Vocab, parse_vocab
 
 SCHEMA_SQL = """
 CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
-CREATE TABLE kanji(literal TEXT PRIMARY KEY, level INTEGER NOT NULL, learn_order INTEGER NOT NULL UNIQUE,
+CREATE TABLE kanji(literal TEXT PRIMARY KEY, level INTEGER NOT NULL, learn_order INTEGER UNIQUE,
   strokes INTEGER NOT NULL, freq INTEGER, grade INTEGER, meaning_en TEXT NOT NULL,
   meaning_id TEXT, perlu_cek INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE kanji_reading(literal TEXT NOT NULL REFERENCES kanji, kind TEXT NOT NULL CHECK(kind IN('on','kun')),
@@ -35,9 +35,12 @@ CREATE TABLE kanji_similar(literal TEXT NOT NULL REFERENCES kanji, rank INTEGER 
   similar TEXT NOT NULL REFERENCES kanji, PRIMARY KEY(literal, rank));
 CREATE TABLE vocab(id TEXT PRIMARY KEY, written TEXT NOT NULL, reading TEXT NOT NULL, romaji TEXT NOT NULL,
   level INTEGER NOT NULL, meaning_en TEXT NOT NULL, meaning_id TEXT, perlu_cek INTEGER NOT NULL DEFAULT 0,
-  variants TEXT NOT NULL DEFAULT '', in_path INTEGER NOT NULL, learn_order INTEGER UNIQUE);
+  variants TEXT NOT NULL DEFAULT '', in_path INTEGER NOT NULL, learn_order INTEGER UNIQUE,
+  common INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX vocab_path ON vocab(in_path, learn_order);
 CREATE TABLE vocab_kanji(vocab_id TEXT NOT NULL REFERENCES vocab, pos INTEGER NOT NULL, literal TEXT NOT NULL,
   PRIMARY KEY(vocab_id, pos));
+CREATE INDEX vocab_kanji_literal ON vocab_kanji(literal);
 CREATE TABLE kanji_example(literal TEXT NOT NULL REFERENCES kanji, rank INTEGER NOT NULL,
   vocab_id TEXT NOT NULL REFERENCES vocab, PRIMARY KEY(literal, rank));
 CREATE TABLE vocab_distractor(vocab_id TEXT NOT NULL REFERENCES vocab, kind TEXT NOT NULL CHECK(kind IN('baca','tulis')),
@@ -52,7 +55,7 @@ _RADICAL_NOTE = re.compile(r"\s*\(?radical\b.*$", re.IGNORECASE)
 
 @dataclass
 class PipelineData:
-    kanji: dict[str, KanjiInfo]          # hanya kanji N5–N2 yang ada di KANJIDIC2
+    kanji: dict[str, KanjiInfo]          # hanya kanji jalur (N5–N1) yang ada di KANJIDIC2
     levels: dict[str, int]
     missing: list[str]                   # di daftar level tapi tidak ada di KANJIDIC2
     order: list[str]
@@ -64,6 +67,8 @@ class PipelineData:
     vocab_order: list[str]
     examples: dict[str, list[str]] = field(default_factory=dict)            # literal -> vocab_id
     distractors: dict[str, dict[str, list[str]]] = field(default_factory=dict)  # vocab_id -> baca/tulis
+    all_kanji: dict[str, KanjiInfo] = field(default_factory=dict)  # semua KANJIDIC2
+    extra: list[str] = field(default_factory=list)  # kanji di luar jalur (level 0), urut frekuensi
 
 
 @dataclass
@@ -92,8 +97,9 @@ def load_pipeline_data(raw_dir: Path) -> PipelineData:
     kanji = {k: all_kanji[k] for k in levels}
     vocab = parse_vocab({n: raw_dir / f"n{n}.csv" for n in (5, 4, 3, 2)})
     order = learn_order(levels, krad, kanji)
+    extra = sorted((k for k in all_kanji if k not in levels), key=lambda k: _key(all_kanji[k]))
     components: dict[str, list[str]] = {}
-    for k in order:
+    for k in order + extra:
         seen: list[str] = []
         for c in krad.get(k, ()):
             d = display_component(c)
@@ -108,6 +114,7 @@ def load_pipeline_data(raw_dir: Path) -> PipelineData:
         similar=similar_kanji(levels, krad, kanji, order),
         vocab=vocab, vocab_order=vocab_order(vocab, levels, order),
     )
+    d.all_kanji, d.extra = all_kanji, extra
     d.examples = kanji_examples(d)
     d.distractors = build_distractors(d)
     return d
@@ -153,17 +160,20 @@ def _write(conn: sqlite3.Connection, d: PipelineData, tr: dict[str, Translation]
     for c, en in d.component_en.items():
         t = tr.get(f"component:{c}")
         conn.execute("INSERT INTO component VALUES(?,?,?,?)", (c, en, t and t.meaning_id, int(bool(t and t.perlu_cek))))
-    for pos, k in enumerate(d.order, start=1):
-        info, t = d.kanji[k], tr.get(f"kanji:{k}")
+    extra_primary = primary_readings({k: d.all_kanji[k] for k in d.extra}, [], all_kanji=d.all_kanji)
+    rows = [(k, d.levels[k], pos, d.primary[k]) for pos, k in enumerate(d.order, start=1)]
+    rows += [(k, 0, None, extra_primary[k]) for k in d.extra]
+    for k, level, pos, primary in rows:
+        info, t = d.all_kanji.get(k) or d.kanji[k], tr.get(f"kanji:{k}")
         conn.execute("INSERT INTO kanji VALUES(?,?,?,?,?,?,?,?,?)", (
-            k, d.levels[k], pos, info.strokes, info.freq, info.grade, "; ".join(info.meanings_en),
+            k, level, pos, info.strokes, info.freq, info.grade, "; ".join(info.meanings_en),
             t and t.meaning_id, int(bool(t and t.perlu_cek))))
         kana_forms: list[str] = []
         rpos = 0
         for kind, readings in (("on", info.on), ("kun", info.kun)):
             for r in readings:
                 cur = conn.execute("INSERT OR IGNORE INTO kanji_reading VALUES(?,?,?,?,?,?)",
-                                   (k, kind, r, to_romaji(r), int((kind, r) in d.primary[k]), rpos))
+                                   (k, kind, r, to_romaji(r), int((kind, r) in primary), rpos))
                 rpos += cur.rowcount
                 kana_forms += _search_forms(r, kind)
         for i, c in enumerate(d.components[k]):
@@ -178,9 +188,9 @@ def _write(conn: sqlite3.Connection, d: PipelineData, tr: dict[str, Translation]
     for v in d.vocab:
         t = tr.get(f"vocab:{v.id}")
         plain = kata_to_hira("".join(ch for ch in v.reading if ch not in TILDES))
-        conn.execute("INSERT INTO vocab VALUES(?,?,?,?,?,?,?,?,?,?,?)", (
+        conn.execute("INSERT INTO vocab VALUES(?,?,?,?,?,?,?,?,?,?,?,?)", (
             v.id, v.written, v.reading, to_romaji(plain), v.level, v.meaning_en, t and t.meaning_id,
-            int(bool(t and t.perlu_cek)), v.variants, int(v.id in vpos), vpos.get(v.id)))
+            int(bool(t and t.perlu_cek)), v.variants, int(v.id in vpos), vpos.get(v.id), 1))
         chars = [c for c in v.written if has_kanji(c) and c != "々"]
         conn.executemany("INSERT INTO vocab_kanji VALUES(?,?,?)", [(v.id, i, c) for i, c in enumerate(chars)])
         conn.execute("INSERT INTO vocab_fts VALUES(?,?,?,?,?,?)", (

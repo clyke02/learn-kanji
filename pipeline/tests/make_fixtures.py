@@ -15,9 +15,14 @@ KANJI = {
     "時": (10, 16, 2, ["ジ"], ["とき", "-どき"], ["time", "hour"]),
     "大": (3, 7, 1, ["ダイ", "タイ"], ["おお-", "おお.きい", "おお.いに"], ["large", "big"]),
     "人": (2, 5, 1, ["ジン", "ニン"], ["ひと", "-り", "-と"], ["person"]),
+    "一": (1, 2, 1, ["イチ", "イツ"], ["ひと-", "ひと.つ"], ["one"]),
+    "朝": (12, 492, 2, ["チョウ"], ["あさ"], ["morning"]),
+    "凪": (6, None, None, [], ["なぎ", "な.ぐ"], ["lull", "calm"]),
+    "鬱": (29, None, None, ["ウツ"], ["ふさ.ぐ"], ["gloom"]),
 }
 KRAD = ["休 : 化 木", "木 : 木", "体 : 木 一 化", "本 : 一 木", "学 : ツ 冖 子",
-        "校 : 亠 父 木", "時 : 寸 土 日", "大 : 大", "人 : 人"]
+        "校 : 亠 父 木", "時 : 寸 土 日", "大 : 大", "人 : 人",
+        "一 : 一", "朝 : 十 日 月", "凪 : 几 止", "鬱 : 木 缶"]
 LEVELS = {"休": 5, "木": 5, "体": 4, "本": 5, "学": 5, "校": 5, "時": 5, "大": 5, "人": 5}
 N5_CSV = """expression,reading,meaning,tags,guid
 足; 脚,あし,"leg, foot",JLPT JLPT_N5,a1
@@ -44,9 +49,9 @@ def _kanjidic_xml(kanji: dict) -> str:
         rd += '<reading r_type="pinyin">x</reading>'
         mn = "".join(f"<meaning>{m}</meaning>" for m in meanings) + '<meaning m_lang="fr">fr</meaning>'
         parts.append(
-            f"<character><literal>{lit}</literal><misc><grade>{grade}</grade>"
+            f"<character><literal>{lit}</literal><misc>{f'<grade>{grade}</grade>' if grade else ''}"
             f"<stroke_count>{strokes}</stroke_count><stroke_count>{strokes + 1}</stroke_count>"
-            f"<freq>{freq}</freq></misc><reading_meaning><rmgroup>{rd}{mn}</rmgroup>"
+            f"{f'<freq>{freq}</freq>' if freq else ''}</misc><reading_meaning><rmgroup>{rd}{mn}</rmgroup>"
             f"<nanori>なのり</nanori></reading_meaning></character>"
         )
     parts.append("</kanjidic2>")

@@ -71,7 +71,7 @@ def test_todo_entries_follow_learn_order(fixtures):
     e = todo_entries(load_pipeline_data(fixtures))
     ids = [x["id"] for x in e["kanji"]]
     assert ids.index("kanji:木") < ids.index("kanji:休")
-    assert ids[-1] == "kanji:体"                       # satu-satunya N4
+    assert ids[-2:] == ["kanji:体", "kanji:一"]         # satu-satunya N4, lalu satu-satunya N1
     assert {"id", "text", "level", "readings", "meaning_en"} <= e["kanji"][0].keys()
     assert any(x["id"] == "component:亻" and x["meaning_en"] == "person" for x in e["component"])
 
@@ -121,3 +121,19 @@ def test_checks_catch_bad_rows(tmp_path, fixtures, tr_fixture):
     assert any("体|からだ" in x and "baca" in x for x in v)
     assert any("休む|やすむ" in x and "tulis" in x for x in v)
     assert any("休" in x and "体|からだ" in x for x in v)
+
+
+def test_all_kanji_and_n1(tmp_path, fixtures, tr_fixture):
+    r = build_content_db(tmp_path / "c.db", fixtures, tr_fixture, 1)
+    assert r.violations == []
+    c = sqlite3.connect(tmp_path / "c.db")
+    assert c.execute("select level from kanji where literal='一'").fetchone() == (1,)
+    last5 = c.execute("select max(learn_order) from kanji where level > 1").fetchone()[0]
+    assert c.execute("select learn_order from kanji where literal='一'").fetchone()[0] > last5
+    for k in ("凪", "朝", "鬱"):
+        assert c.execute("select level, learn_order from kanji where literal=?", (k,)).fetchone() == (0, None)
+    assert c.execute("select kana, is_primary from kanji_reading where literal='凪' order by pos").fetchall() == [
+        ("なぎ", 1), ("な.ぐ", 0)]
+    assert c.execute("select literal from kanji_fts where kanji_fts match 'nagi*'").fetchall() == [("凪",)]
+    assert c.execute("select count(*) from kanji_component where literal='凪'").fetchone() == (2,)
+    assert c.execute("select count(*) from kanji_similar where literal='凪'").fetchone() == (0,)
