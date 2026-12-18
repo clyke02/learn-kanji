@@ -14,7 +14,7 @@ class TodayData {
   final DateTime now;
   final DayPlan plan;
 
-  /// Level 5 (N5) sampai 2 (N2).
+  /// Level 5 (N5) sampai 1 (N1).
   final Map<int, LevelProgress> levels;
   final bool backupDue;
 
