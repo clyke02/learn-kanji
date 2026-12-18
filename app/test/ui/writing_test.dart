@@ -46,6 +46,7 @@ void main() {
     await pumpScreen(tester, db, const WritingScreen('十'));
     expect(find.text('Perhatikan urutan dan arah goresan.'), findsOneWidget);
     expect(find.text('Putar ulang'), findsOneWidget);
+    expect(find.bySemanticsLabel('Kotak menulis 十'), findsOneWidget);
     await tester.tap(find.text('Mulai menulis'));
     await tester.pump();
     expect(find.text('Tulis di atas kanji abu-abu.'), findsOneWidget);

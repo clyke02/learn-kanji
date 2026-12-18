@@ -86,47 +86,50 @@ class _WritingPadState extends State<WritingPad> with SingleTickerProviderStateM
   @override
   Widget build(BuildContext context) {
     final k = context.kc;
-    return Listener(
-      key: const Key('writing-pad'),
-      behavior: HitTestBehavior.opaque,
-      onPointerDown: _down,
-      onPointerMove: _move,
-      onPointerUp: (e) => _end(e, submit: true),
-      onPointerCancel: (e) => _end(e, submit: false),
-      child: Stack(children: [
-        GenkoBox('', size: widget.size),
-        Obx(() {
-          // Dibaca di sini, bukan di builder AnimatedBuilder, supaya Obx melacaknya.
-          final mode = c.mode.value, done = c.done.value, hint = c.hint;
-          return AnimatedBuilder(
-            animation: _anim,
-            builder: (context, _) => CustomPaint(
-              key: const Key('writing-canvas'),
-              size: Size.square(widget.size),
-              painter: StrokePainter(
-                strokes: c.strokes,
-                ink: k.ink,
-                accent: k.shu,
-                numberStyle: TextStyle(
-                  fontFamily: Theme.of(context).textTheme.bodySmall?.fontFamily,
-                  fontSize: widget.size * 0.045,
-                  color: k.muted,
+    return Semantics(
+      label: 'Kotak menulis ${c.literal}',
+      child: Listener(
+        key: const Key('writing-pad'),
+        behavior: HitTestBehavior.opaque,
+        onPointerDown: _down,
+        onPointerMove: _move,
+        onPointerUp: (e) => _end(e, submit: true),
+        onPointerCancel: (e) => _end(e, submit: false),
+        child: Stack(children: [
+          GenkoBox('', size: widget.size),
+          Obx(() {
+            // Dibaca di sini, bukan di builder AnimatedBuilder, supaya Obx melacaknya.
+            final mode = c.mode.value, done = c.done.value, hint = c.hint;
+            return AnimatedBuilder(
+              animation: _anim,
+              builder: (context, _) => CustomPaint(
+                key: const Key('writing-canvas'),
+                size: Size.square(widget.size),
+                painter: StrokePainter(
+                  strokes: c.strokes,
+                  ink: k.ink,
+                  accent: k.shu,
+                  numberStyle: TextStyle(
+                    fontFamily: Theme.of(context).textTheme.bodySmall?.fontFamily,
+                    fontSize: widget.size * 0.045,
+                    color: k.muted,
+                  ),
+                  shadow: switch (mode) {
+                    WritingMode.jiplak => k.muted.withValues(alpha: 0.35),
+                    WritingMode.samar => k.muted.withValues(alpha: 0.12),
+                    _ => null,
+                  },
+                  done: done,
+                  progress: mode == WritingMode.urutan ? _progress() : null,
+                  hint: hint,
+                  live: _live,
+                  numbers: _numbers,
                 ),
-                shadow: switch (mode) {
-                  WritingMode.jiplak => k.muted.withValues(alpha: 0.35),
-                  WritingMode.samar => k.muted.withValues(alpha: 0.12),
-                  _ => null,
-                },
-                done: done,
-                progress: mode == WritingMode.urutan ? _progress() : null,
-                hint: hint,
-                live: _live,
-                numbers: _numbers,
               ),
-            ),
-          );
-        }),
-      ]),
+            );
+          }),
+        ]),
+      ),
     );
   }
 }
