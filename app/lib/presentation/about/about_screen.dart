@@ -12,6 +12,11 @@ const _sources = [
         'Sumber arti Inggris, bacaan, jumlah coretan, frekuensi, dan komponen kanji.',
   ),
   (
+    'JMdict',
+    'Electronic Dictionary Research and Development Group (EDRDG), lisensi CC BY-SA 4.0. '
+        'Sumber kata dan arti Inggris untuk kata di luar daftar JLPT.',
+  ),
+  (
     'Daftar level JLPT',
     'Jonathan Waller (tanos.co.uk), lisensi CC BY. Diambil lewat kanji-data oleh David Luz Gouveia (MIT) '
         'dan open-anki-jlpt-decks oleh Jam Sinclair (MIT).',
