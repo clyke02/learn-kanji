@@ -26,6 +26,8 @@ def build_report(conn: sqlite3.Connection, d, violations: list[str]) -> str:
     jm_unknown = sorted({c for w in d.jm for c in w.written if has_kanji(c) and c != "々" and c not in d.all_kanji})
     cands = build_candidates(d.kanji)
     unaligned = sum(1 for v in d.vocab if align(v.written, v.reading, cands) is None)
+    strokes_all, strokes_path = q(
+        "SELECT count(*), coalesce(sum(level > 0), 0) FROM kanji WHERE literal IN (SELECT literal FROM kanji_stroke)")[0]
     first10 = "".join(r[0] for r in q("SELECT literal FROM kanji WHERE learn_order IS NOT NULL ORDER BY learn_order LIMIT 10"))
     lines += ["", "## Terjemahan", "",
               f"- Kanji tanpa meaning_id: {k_missing}",
@@ -37,6 +39,7 @@ def build_report(conn: sqlite3.Connection, d, violations: list[str]) -> str:
               f"- Kanji tanpa contoh kosakata: {no_ex}",
               f"- Kanji di luar jalur: {k_extra}",
               f"- Kata JMdict: {len(d.jm)} (umum {jm_common})",
+              f"- Kanji dengan data goresan: {strokes_all} (jalur {strokes_path})",
               f"- Kanji di kata JMdict yang tidak ada di KANJIDIC2: {', '.join(jm_unknown) or 'tidak ada'}",
               f"- Di daftar level tapi tidak ada di KANJIDIC2: {', '.join(d.missing) or 'tidak ada'}",
               f"- Kosakata yang gagal dijajarkan dengan kanji jalur saja: {unaligned}",

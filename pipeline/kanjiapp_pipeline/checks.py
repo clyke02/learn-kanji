@@ -2,6 +2,7 @@
 import sqlite3
 
 from .distractors import plain_reading
+from .strokes import NORMALIZED
 
 
 def run_checks(conn: sqlite3.Connection, levels: dict[str, int]) -> list[str]:
@@ -27,6 +28,18 @@ def run_checks(conn: sqlite3.Connection, levels: dict[str, int]) -> list[str]:
         "SELECT vk.vocab_id, vk.literal FROM vocab_kanji vk JOIN vocab ON vocab.id = vk.vocab_id "
         "WHERE vocab.in_path = 1 AND vk.literal NOT IN (SELECT literal FROM kanji)")]
     v += _phase2_checks(conn)
+    v += _stroke_checks(conn)
+    return v
+
+
+def _stroke_checks(conn: sqlite3.Connection) -> list[str]:
+    v = [f"{k}: tidak punya data goresan" for (k,) in conn.execute(
+        "SELECT literal FROM kanji WHERE level > 0 AND literal NOT IN (SELECT literal FROM kanji_stroke)")]
+    v += [f"{k}: goresan KanjiVG {n}, KANJIDIC2 {m}" for k, n, m in conn.execute(
+        "SELECT k.literal, count(*), k.strokes FROM kanji k JOIN kanji_stroke s ON s.literal = k.literal "
+        "WHERE k.level > 0 GROUP BY k.literal HAVING count(*) != k.strokes")]
+    v += [f"{k}: path goresan {pos} tidak dinormalisasi" for k, pos, p in conn.execute(
+        "SELECT literal, pos, path FROM kanji_stroke ORDER BY literal, pos") if not NORMALIZED.fullmatch(p)]
     return v
 
 

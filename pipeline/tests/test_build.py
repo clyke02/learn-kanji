@@ -162,3 +162,30 @@ def test_distractors_avoid_jmdict_answers(tmp_path):
     baca = [t for (t,) in sqlite3.connect(tmp_path / "c.db").execute(
         "select text from vocab_distractor where vocab_id='本|ほん' and kind='baca'")]
     assert len(baca) == 3 and "ぼん" not in baca   # 本|ぼん ada di JMdict
+
+
+def test_build_kanji_strokes(tmp_path, fixtures, tr_fixture):
+    r = build_content_db(tmp_path / "c.db", fixtures, tr_fixture, content_version=1)
+    assert r.violations == []
+    c = sqlite3.connect(tmp_path / "c.db")
+    rows = c.execute("SELECT pos, path FROM kanji_stroke WHERE literal='人' ORDER BY pos").fetchall()
+    assert rows == [(1, "M10,10 C10,30 10,50 10,70"), (2, "M11,10 C11,30 11,50 11,70")]
+    assert c.execute("SELECT count(*) FROM kanji_stroke WHERE literal='凪'").fetchone() == (6,)  # level 0 tetap diisi
+    assert c.execute("SELECT count(*) FROM kanji_stroke WHERE literal='鬱'").fetchone() == (0,)
+    assert "- Kanji dengan data goresan: 13 (jalur 10)" in r.report_md
+
+
+def test_checks_path_kanji_without_or_with_wrong_strokes(tmp_path, tr_fixture):
+    from make_fixtures import KANJI
+    kvg = {k: v[0] for k, v in KANJI.items() if k not in ("鬱", "木")} | {"一": 2}
+    raw = write_all(tmp_path / "raw", kanjivg=kvg)
+    r = build_content_db(tmp_path / "c.db", raw, tr_fixture, content_version=1)
+    assert "木: tidak punya data goresan" in r.violations
+    assert "一: goresan KanjiVG 2, KANJIDIC2 1" in r.violations
+
+
+def test_checks_catch_unnormalized_stroke_path(tmp_path, fixtures, tr_fixture):
+    build_content_db(tmp_path / "c.db", fixtures, tr_fixture, content_version=1)
+    c = sqlite3.connect(tmp_path / "c.db")
+    c.execute("UPDATE kanji_stroke SET path = 'M1,1c0,1 0,2 0,3' WHERE literal='人' AND pos=2")
+    assert "人: path goresan 2 tidak dinormalisasi" in run_checks(c, LEVELS)

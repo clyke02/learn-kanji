@@ -10,6 +10,7 @@ from .checks import run_checks
 from .distractors import build_distractors, plain_reading
 from .examples import kanji_examples
 from .jmdict import JmWord, merge_jmdict, parse_jmdict
+from .strokes import normalize_path, parse_kanjivg
 from .kana import has_kanji, kata_to_hira, to_romaji
 from .kanjidic import KanjiInfo, parse_kanjidic
 from .krad import RADICAL_NAMES_EN, display_component, parse_kradfile
@@ -43,6 +44,8 @@ CREATE INDEX vocab_rank ON vocab(in_path DESC, learn_order, common DESC, level D
 CREATE TABLE vocab_kanji(vocab_id TEXT NOT NULL REFERENCES vocab, pos INTEGER NOT NULL, literal TEXT NOT NULL,
   PRIMARY KEY(vocab_id, pos));
 CREATE INDEX vocab_kanji_literal ON vocab_kanji(literal);
+CREATE TABLE kanji_stroke(literal TEXT NOT NULL REFERENCES kanji, pos INTEGER NOT NULL, path TEXT NOT NULL,
+  PRIMARY KEY(literal, pos)) WITHOUT ROWID;
 CREATE TABLE kanji_example(literal TEXT NOT NULL REFERENCES kanji, rank INTEGER NOT NULL,
   vocab_id TEXT NOT NULL REFERENCES vocab, PRIMARY KEY(literal, rank));
 CREATE TABLE vocab_distractor(vocab_id TEXT NOT NULL REFERENCES vocab, kind TEXT NOT NULL CHECK(kind IN('baca','tulis')),
@@ -72,6 +75,7 @@ class PipelineData:
     all_kanji: dict[str, KanjiInfo] = field(default_factory=dict)  # semua KANJIDIC2
     extra: list[str] = field(default_factory=list)  # kanji di luar jalur (level 0), urut frekuensi
     jm: list[JmWord] = field(default_factory=list)  # kata JMdict di luar jalur, tanpa ID kata JLPT
+    strokes: dict[str, list[str]] = field(default_factory=dict)  # literal -> path KanjiVG ternormalisasi
 
 
 @dataclass
@@ -124,6 +128,8 @@ def load_pipeline_data(raw_dir: Path) -> PipelineData:
         vocab=vocab, vocab_order=vocab_order(vocab, levels, order),
     )
     d.all_kanji, d.extra, d.jm = all_kanji, extra, jm
+    d.strokes = {k: [normalize_path(p) for p in ps]
+                 for k, ps in parse_kanjivg(raw_dir / "kanjivg.xml.gz").items() if k in all_kanji}
     d.examples = kanji_examples(d)
     d.distractors = build_distractors(d)
     return d
@@ -185,6 +191,8 @@ def _write(conn: sqlite3.Connection, d: PipelineData, tr: dict[str, Translation]
                                    (k, kind, r, to_romaji(r), int((kind, r) in primary), rpos))
                 rpos += cur.rowcount
                 kana_forms += _search_forms(r, kind)
+        conn.executemany("INSERT INTO kanji_stroke VALUES(?,?,?)",
+                         [(k, pos, p) for pos, p in enumerate(d.strokes.get(k, []), start=1)])
         for i, c in enumerate(d.components[k]):
             conn.execute("INSERT INTO kanji_component VALUES(?,?,?)", (k, i, c))
         for rank, s in enumerate(d.similar.get(k, []), start=1):

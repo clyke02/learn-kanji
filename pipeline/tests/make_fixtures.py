@@ -84,8 +84,25 @@ def _kanjidic_xml(kanji: dict) -> str:
     return "\n".join(parts)
 
 
-def write_all(d: Path, kanji: dict = KANJI, levels: dict = LEVELS, extra: dict[int, str] | None = None) -> Path:
+def _kanjivg_xml(kanjivg: dict[str, int]) -> str:
+    """Path sintetis ke-i: garis tegak relatif di x = 10 + i (format KanjiVG, huruf kecil)."""
+    parts = ["<?xml version=\"1.0\" encoding=\"UTF-8\"?>", "<kanjivg xmlns:kvg='http://kanjivg.tagaini.net'>"]
+    for k, n in kanjivg.items():
+        code = f"{ord(k):05x}"
+        parts.append(f'<kanji id="kvg:kanji_{code}"><g id="kvg:{code}">')
+        parts += [f'<path id="kvg:{code}-s{i + 1}" d="M{10 + i},10c0,20 0,40 0,60"/>' for i in range(n)]
+        parts.append("</g></kanji>")
+    parts.append("</kanjivg>")
+    return "\n".join(parts)
+
+
+def write_all(d: Path, kanji: dict = KANJI, levels: dict = LEVELS, extra: dict[int, str] | None = None,
+              kanjivg: dict[str, int] | None = None) -> Path:
     d.mkdir(parents=True, exist_ok=True)
+    if kanjivg is None:  # semua kanji fixture kecuali 鬱 (level 0 tanpa data goresan)
+        kanjivg = {k: v[0] for k, v in kanji.items() if k != "鬱"}
+    with gzip.open(d / "kanjivg.xml.gz", "wt", encoding="utf-8") as f:
+        f.write(_kanjivg_xml(kanjivg))
     with gzip.open(d / "kanjidic2.xml.gz", "wt", encoding="utf-8") as f:
         f.write(_kanjidic_xml(kanji))
     with gzip.open(d / "JMdict_e.gz", "wt", encoding="utf-8") as f:
