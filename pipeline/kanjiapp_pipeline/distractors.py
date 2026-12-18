@@ -217,7 +217,7 @@ def build_distractors(d) -> dict[str, dict[str, list[str]]]:
     neighbors = component_neighbors(d.components, {k: d.kanji[k].strokes for k in d.order}, d.order)
     readings_of: dict[str, set[str]] = {}
     writings_of: dict[str, set[str]] = {}
-    for v in d.vocab:
+    for v in [*d.vocab, *d.jm]:  # kata JMdict juga jawaban sah
         readings_of.setdefault(v.written, set()).add(plain_reading(v.reading))
         writings_of.setdefault(plain_reading(v.reading), set()).add(v.written)
     by_id = {v.id: v for v in d.vocab}

@@ -51,6 +51,7 @@ JMDICT = [
     (["一つ"], ["ひとつ"], ["one"], "ke"),
     (["仝"], ["どう"], ["ditto mark"], None),
     (["鬱々"], ["うつうつ"], ["gloomy", "melancholy"], None),
+    (["本"], ["ぼん"], ["counter for long objects"], None),
 ]
 
 

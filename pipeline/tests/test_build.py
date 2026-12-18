@@ -153,3 +153,12 @@ def test_build_jmdict_words(tmp_path, fixtures, tr_fixture):
     assert c.execute("select id from vocab_fts where vocab_fts match 'asanagi*'").fetchall() == [("朝凪|あさなぎ",)]
     assert c.execute("select kana from kanji_reading where literal='一' and is_primary=1").fetchall() == [("ひと.つ",)]
     assert "仝" in r.report_md
+
+
+def test_distractors_avoid_jmdict_answers(tmp_path):
+    raw = write_all(tmp_path / "raw", extra={5: "本,ほん,book,JLPT JLPT_N5,a10\n"})
+    r = build_content_db(tmp_path / "c.db", raw, tmp_path / "none", 1)
+    assert r.violations == []
+    baca = [t for (t,) in sqlite3.connect(tmp_path / "c.db").execute(
+        "select text from vocab_distractor where vocab_id='本|ほん' and kind='baca'")]
+    assert len(baca) == 3 and "ぼん" not in baca   # 本|ぼん ada di JMdict
