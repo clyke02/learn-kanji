@@ -6,6 +6,8 @@ import 'package:kanji_app/data/db/database.dart';
 import 'package:kanji_app/data/repositories/drift_user_repository.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import '../support/test_db.dart';
+
 /// Buat `user.db` skema 1 dari `schema_v1.sql`, lalu jalankan [seed] pada koneksi mentah.
 File userDbV1(Directory dir, void Function(Database raw) seed) {
   final f = File('${dir.path}/user.db');
@@ -19,11 +21,9 @@ File userDbV1(Directory dir, void Function(Database raw) seed) {
 
 void main() {
   late Directory dir;
-  late File content;
 
   setUp(() async {
     dir = await Directory.systemTemp.createTemp('migrasi');
-    content = await File('assets/content.db').copy('${dir.path}/content.db');
   });
   tearDown(() => dir.deleteSync(recursive: true));
 
@@ -36,7 +36,7 @@ void main() {
         ..execute("INSERT INTO review_logs(card_id, rating, reviewed_at, duration_ms, is_first) "
             "VALUES ('kanji:日', 3, 1764900000, 1000, 1)");
     });
-    final db = AppDatabase(NativeDatabase(f, setup: (d) => attachContent(d, content)));
+    final db = AppDatabase(NativeDatabase(f, setup: attachTestContent));
     final user = DriftUserRepository(db);
     expect((await user.pendingSeenAt()).keys, ['kanji:国', 'kanji:人']);
     expect((await user.note('日'))!.mnemonic, 'matahari');

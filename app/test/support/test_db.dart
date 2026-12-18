@@ -5,14 +5,17 @@ import 'package:drift/native.dart';
 import 'package:kanji_app/data/db/database.dart';
 import 'package:sqlite3/sqlite3.dart';
 
-/// `content.db` asli (dari assets) disalin ke folder temp; `user.db` di memori.
-/// [interceptor] untuk test yang menghitung query.
+/// `content.db` asli dari assets dipasang langsung (tidak disalin, ±160 MB); `user.db` di memori.
+/// Test tidak boleh menulis ke skema `content`. [interceptor] untuk test yang menghitung query.
 Future<AppDatabase> openTestDb({QueryInterceptor? interceptor}) async {
-  final dir = await Directory.systemTemp.createTemp('kanji_test');
-  final content = File('${dir.path}/content.db');
-  await File('assets/content.db').copy(content.path);
-  final executor = NativeDatabase.memory(setup: (db) => attachContent(db, content));
+  final executor = NativeDatabase.memory(setup: attachTestContent);
   return AppDatabase(interceptor == null ? executor : executor.interceptWith(interceptor));
+}
+
+/// Banyak proses test memasang file yang sama; tanpa busy_timeout, rebutan kunci baca di Windows jadi galat.
+void attachTestContent(Database db) {
+  db.execute('PRAGMA busy_timeout = 10000');
+  attachContent(db, File('assets/content.db'));
 }
 
 /// Isi file SQLite kecil yang hanya punya `meta.content_version`.

@@ -9,18 +9,18 @@ import 'package:kanji_app/domain/entities/entities.dart';
 import 'package:kanji_app/domain/services/srs.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import '../support/test_db.dart';
+
 void main() {
   late Directory dir;
-  late File content;
   final now = DateTime(2026, 12, 5, 10);
 
   setUp(() async {
     dir = await Directory.systemTemp.createTemp('backup');
-    content = await File('assets/content.db').copy('${dir.path}/content.db');
   });
   tearDown(() => dir.deleteSync(recursive: true));
 
-  AppDatabase open(File userDb) => AppDatabase(NativeDatabase(userDb, setup: (db) => attachContent(db, content)));
+  AppDatabase open(File userDb) => AppDatabase(NativeDatabase(userDb, setup: attachTestContent));
 
   Future<void> addCard(AppDatabase db, String literal) async {
     final srs = Srs(fuzz: false);
