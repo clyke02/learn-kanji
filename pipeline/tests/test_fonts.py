@@ -39,7 +39,18 @@ def test_kanji_charset_excludes_vocab_only_chars(tmp_path, fixtures):
     db = tmp_path / "c.db"
     build_content_db(db, fixtures, tmp_path / "none", 1)
     ks = set(kanji_charset(db))
-    assert {"休", "亻", "あ"} <= ks and "婚" not in ks and "婚" in charset(db)
+    assert {"休", "亻", "あ", "婚"} <= ks and "A" not in ks and "A" in charset(db)  # 婚 dari kata 結婚
+
+
+def test_charsets_skip_rare_kanji_not_in_any_word(tmp_path, fixtures):
+    from kanjiapp_pipeline.build_db import build_content_db
+    from kanjiapp_pipeline.fonts import kanji_charset
+    db = tmp_path / "c.db"
+    build_content_db(db, fixtures, tmp_path / "none", 1)
+    for cs in (charset(db), kanji_charset(db)):
+        assert "凪" in cs and "朝" in cs and "一" in cs   # 凪/朝 dari kata 朝凪
+        assert "鬱" in cs                                  # dari kata 鬱々
+        assert "亀" not in cs                              # level 0, tidak ada di kata mana pun
 
 
 def test_charset_includes_distractor_text(tmp_path, fixtures):

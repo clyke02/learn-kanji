@@ -7,6 +7,8 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 
+from .kana import has_kanji
+
 GF = "https://raw.githubusercontent.com/google/fonts/main/ofl"
 FONT_SOURCES = {
     "NotoSerifJP[wght].ttf": f"{GF}/notoserifjp/NotoSerifJP%5Bwght%5D.ttf",
@@ -20,13 +22,24 @@ EXTRA_CHARS = "々ー・、。「」（）～〜"
 LITERATA_OPSZ = 14
 
 
+def _shown_kanji(conn: sqlite3.Connection) -> set[str]:
+    """Kanji jalur, kanji di kata mana pun, dan komponen keduanya. Kanji level 0 di luar kata
+    memakai font bawaan Android (spec 4.5)."""
+    shown = {k for (k,) in conn.execute("SELECT literal FROM kanji WHERE level > 0")}
+    for (w,) in conn.execute("SELECT written FROM vocab"):
+        shown.update(c for c in w if has_kanji(c))
+    comps = {c for k, c in conn.execute("SELECT literal, component FROM kanji_component") if k in shown}
+    return shown | comps
+
+
 def charset(db_path: Path) -> str:
     chars: set[str] = set(EXTRA_CHARS)
     chars.update(chr(c) for c in range(0x3040, 0x3100))
     chars.update(chr(c) for c in range(0x20, 0x7F))
     conn = sqlite3.connect(db_path)
     try:
-        for sql in ("SELECT literal FROM kanji", "SELECT char FROM component", "SELECT kana FROM kanji_reading",
+        chars |= _shown_kanji(conn)
+        for sql in ("SELECT kana FROM kanji_reading JOIN kanji USING(literal) WHERE level > 0",
                     "SELECT written FROM vocab", "SELECT reading FROM vocab", "SELECT text FROM vocab_distractor"):
             for (text,) in conn.execute(sql):
                 chars.update(text)
@@ -56,13 +69,12 @@ def _static(src: Path, axes: dict, chars: str | None, dest: Path, weight: int) -
 
 
 def kanji_charset(db_path: Path) -> str:
-    """Karakter untuk Klee One: hanya dipakai menampilkan kanji dan komponennya."""
+    """Karakter untuk Klee One: kanji dan komponennya, tanpa teks lain."""
     chars: set[str] = set(EXTRA_CHARS)
     chars.update(chr(c) for c in range(0x3040, 0x3100))
     conn = sqlite3.connect(db_path)
     try:
-        for sql in ("SELECT literal FROM kanji", "SELECT char FROM component"):
-            chars.update(t for (t,) in conn.execute(sql))
+        chars |= _shown_kanji(conn)
     finally:
         conn.close()
     return "".join(sorted(chars))
