@@ -371,6 +371,11 @@ class DriftContentRepository implements ContentRepository {
       'SELECT kind, text, romaji FROM content.vocab_distractor WHERE vocab_id = ? ORDER BY kind, rank',
       variables: [Variable.withString(id)],
     ).get();
+    final sentences = await db.customSelect(
+      'SELECT s.ja, COALESCE(s.ind, s.en) AS tr, vs.start, vs.len FROM content.vocab_sentence vs '
+      'JOIN content.sentence s ON s.id = vs.sentence_id WHERE vs.vocab_id = ? ORDER BY vs.rank',
+      variables: [Variable.withString(id)],
+    ).get();
     List<Distractor> of(String kind) => [
           for (final d in distractors)
             if (d.read<String>('kind') == kind) (text: d.read<String>('text'), romaji: d.read<String>('romaji')),
@@ -384,6 +389,15 @@ class DriftContentRepository implements ContentRepository {
       note: await user.vocabNote(id),
       bacaDistractors: of('baca'),
       tulisDistractors: of('tulis'),
+      sentences: [
+        for (final s in sentences)
+          ExampleSentence(
+            ja: s.read<String>('ja'),
+            translation: s.read<String>('tr'),
+            start: s.read<int>('start'),
+            length: s.read<int>('len'),
+          ),
+      ],
     );
   }
 

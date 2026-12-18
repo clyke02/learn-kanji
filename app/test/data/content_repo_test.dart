@@ -31,6 +31,56 @@ void main() {
     }
   });
 
+  test('kalimat contoh 休む: 1–3 kalimat, kata yang ditandai adalah bentuk 休…', () async {
+    final s = (await repo.vocab('休む|やすむ', user: u))!.sentences;
+    expect(s.length, inInclusiveRange(1, 3));
+    for (final x in s) {
+      expect(x.word, startsWith('休'));
+      expect(x.before + x.word + x.after, x.ja);
+      expect(x.translation, isNotEmpty);
+    }
+  });
+
+  test('kata tanpa kalimat (～日|～にち): daftar kosong', () async {
+    expect((await repo.vocab('～日|～にち', user: u))!.sentences, isEmpty);
+  });
+
+  test('kata N5: kalimat setara level didahulukan (20 kata jalur pertama yang punya kalimat)', () async {
+    final harder = {
+      for (final r in await db.customSelect('SELECT literal FROM content.kanji WHERE level BETWEEN 1 AND 4').get())
+        r.read<String>('literal'),
+    };
+    final ids = await db.customSelect(
+      'SELECT v.id FROM content.vocab v WHERE v.in_path = 1 AND v.level = 5 '
+      'AND v.id IN (SELECT vocab_id FROM content.vocab_sentence) ORDER BY v.learn_order LIMIT 20',
+    ).get();
+    expect(ids, hasLength(20));
+    bool isHarder(ExampleSentence s) => s.ja.split('').any(harder.contains);
+    var equal = 0;
+    for (final r in ids) {
+      final id = r.read<String>('id');
+      final s = (await repo.vocab(id, user: u))!.sentences;
+      // Kalimat pertama lebih sulit hanya kalau tidak ada kalimat setara level sama sekali (lapis kedua).
+      if (isHarder(s.first)) {
+        expect(s.every(isHarder), isTrue, reason: '$id: ${s.map((x) => x.ja)}');
+      } else {
+        equal++;
+      }
+    }
+    expect(equal, greaterThanOrEqualTo(15));
+  });
+
+  test('semua offset kalimat sah sebagai indeks UTF-16 Dart', () async {
+    final rows = await db.customSelect(
+      'SELECT s.ja, vs.start, vs.len FROM content.vocab_sentence vs JOIN content.sentence s ON s.id = vs.sentence_id',
+    ).get();
+    expect(rows.length, greaterThan(10000));
+    for (final r in rows) {
+      final ja = r.read<String>('ja'), start = r.read<int>('start'), n = r.read<int>('len');
+      expect(ja.substring(start, start + n).trim(), isNotEmpty);
+    }
+  });
+
   test('path goresan 十: 2 goresan berurutan, detail hasStrokes', () async {
     final p = await repo.strokePaths('十');
     expect(p, hasLength(2));
