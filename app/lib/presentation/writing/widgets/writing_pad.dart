@@ -21,6 +21,7 @@ class WritingPad extends StatefulWidget {
 class _WritingPadState extends State<WritingPad> with SingleTickerProviderStateMixin {
   static const _gapMs = 150.0;
   late final List<(double, double)> _spans; // awal dan akhir tiap goresan (ms)
+  late final List<Pt> _numbers = numberPositions(c.strokes, 109 * 0.05);
   late final AnimationController _anim;
   late final List<Worker> _workers;
   int? _pointer;
@@ -106,7 +107,11 @@ class _WritingPadState extends State<WritingPad> with SingleTickerProviderStateM
                 strokes: c.strokes,
                 ink: k.ink,
                 accent: k.shu,
-                numberColor: k.muted,
+                numberStyle: TextStyle(
+                  fontFamily: Theme.of(context).textTheme.bodySmall?.fontFamily,
+                  fontSize: widget.size * 0.045,
+                  color: k.muted,
+                ),
                 shadow: switch (mode) {
                   WritingMode.jiplak => k.muted.withValues(alpha: 0.35),
                   WritingMode.samar => k.muted.withValues(alpha: 0.12),
@@ -116,6 +121,7 @@ class _WritingPadState extends State<WritingPad> with SingleTickerProviderStateM
                 progress: mode == WritingMode.urutan ? _progress() : null,
                 hint: hint,
                 live: _live,
+                numbers: _numbers,
               ),
             ),
           );

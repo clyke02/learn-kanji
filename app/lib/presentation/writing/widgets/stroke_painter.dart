@@ -1,3 +1,4 @@
+import 'dart:math' show sqrt;
 import 'dart:ui' show PathMetric;
 
 import 'package:material_ui/material_ui.dart';
@@ -13,22 +14,49 @@ Path strokePath(Stroke s, double scale) {
   return p;
 }
 
+/// Posisi nomor goresan (satuan KanjiVG). Di belakang titik awal; kalau menabrak nomor lain,
+/// atau tinta, coba serong kiri/kanan lalu lebih jauh. Selalu dijepit ke dalam kotak.
+List<Pt> numberPositions(List<Stroke> strokes, double gap) {
+  final ink = [for (final s in strokes) ...s.polyline(perSegment: 8)];
+  final placed = <Pt>[];
+  for (final s in strokes) {
+    final first = s.segments.first;
+    final toward = first.c1 == first.p0 ? first.p3 : first.c1;
+    var (dx, dy) = (toward.x - s.start.x, toward.y - s.start.y);
+    final len = sqrt(dx * dx + dy * dy);
+    (dx, dy) = len == 0 ? (0.0, 1.0) : (dx / len, dy / len);
+    double clamp(double v) => v.clamp(gap / 2, 109 - gap / 2);
+    Pt at(double back, double side) =>
+        Pt(clamp(s.start.x - (dx * back + dy * side) * gap), clamp(s.start.y - (dy * back - dx * side) * gap));
+    final candidates = [
+      for (final k in [1.0, 1.8, 2.6]) ...[at(k, 0), at(k * 0.7, k * 0.7), at(k * 0.7, -k * 0.7)],
+    ];
+    bool free(Pt p) => placed.every((q) => q.distanceTo(p) >= gap) && ink.every((q) => q.distanceTo(p) >= gap * 0.6);
+    placed.add(candidates.firstWhere(free, orElse: () => candidates.first));
+  }
+  return placed;
+}
+
 /// Isi kotak latihan: bayangan, goresan yang sudah benar atau animasi, petunjuk, dan goresan yang sedang ditulis.
 class StrokePainter extends CustomPainter {
   StrokePainter({
     required this.strokes,
     required this.ink,
     required this.accent,
-    required this.numberColor,
+    required this.numberStyle,
     this.shadow,
     this.done = 0,
     this.progress,
     this.hint,
     this.live = const [],
+    this.numbers = const [],
   });
 
   final List<Stroke> strokes;
-  final Color ink, accent, numberColor;
+  final Color ink, accent;
+
+  /// Gaya nomor goresan (font tema; TextPainter tidak mewarisinya sendiri).
+  final TextStyle numberStyle;
 
   /// Warna bayangan seluruh kanji (jiplak/samar), null = tanpa bayangan.
   final Color? shadow;
@@ -40,6 +68,9 @@ class StrokePainter extends CustomPainter {
   final List<double>? progress;
   final int? hint;
   final List<Pt> live;
+
+  /// Posisi nomor goresan dari [numberPositions], hanya dipakai saat animasi.
+  final List<Pt> numbers;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -72,7 +103,7 @@ class StrokePainter extends CustomPainter {
         for (final PathMetric m in paths[i].computeMetrics()) {
           canvas.drawPath(m.extractPath(0, m.length * prog[i]), pen(ink));
         }
-        _number(canvas, strokes[i], i + 1, scale, size.width * 0.075);
+        if (i < numbers.length) _number(canvas, numbers[i], i + 1, scale);
       }
     }
     if (live.length > 1) {
@@ -84,18 +115,12 @@ class StrokePainter extends CustomPainter {
     }
   }
 
-  /// Nomor goresan sedikit di belakang titik awal, berlawanan arah awal goresan.
-  void _number(Canvas canvas, Stroke s, int n, double scale, double gap) {
-    final first = s.segments.first;
-    final toward = first.c1 == first.p0 ? first.p3 : first.c1;
-    final dir = Offset(toward.x - s.start.x, toward.y - s.start.y);
-    final unit = dir.distance == 0 ? const Offset(0, 1) : dir / dir.distance;
+  void _number(Canvas canvas, Pt at, int n, double scale) {
     final tp = TextPainter(
-      text: TextSpan(text: '$n', style: TextStyle(fontSize: gap * 0.9, color: numberColor)),
+      text: TextSpan(text: '$n', style: numberStyle),
       textDirection: TextDirection.ltr,
     )..layout();
-    final at = Offset(s.start.x * scale, s.start.y * scale) - unit * gap;
-    tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
+    tp.paint(canvas, Offset(at.x * scale - tp.width / 2, at.y * scale - tp.height / 2));
   }
 
   @override
