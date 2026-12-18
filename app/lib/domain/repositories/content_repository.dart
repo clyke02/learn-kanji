@@ -23,6 +23,9 @@ abstract interface class ContentRepository {
 
   Future<KanjiDetail?> detail(String literal, {required UserRepository user});
 
+  /// Path goresan KanjiVG urut nomor goresan; kosong kalau kanji tidak punya data.
+  Future<List<String>> strokePaths(String literal);
+
   /// Hasil yang cocok lewat bacaan utama didahulukan, lalu `learn_order`.
   Future<List<KanjiDetail>> search(String input, {required UserRepository user, int limit = 50});
 

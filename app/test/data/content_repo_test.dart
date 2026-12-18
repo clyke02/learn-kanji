@@ -31,6 +31,20 @@ void main() {
     }
   });
 
+  test('path goresan 十: 2 goresan berurutan, detail hasStrokes', () async {
+    final p = await repo.strokePaths('十');
+    expect(p, hasLength(2));
+    expect(p.every((s) => s.startsWith('M') && s.contains(' C')), isTrue);
+    expect(Stroke.parse(p.first).start.y, closeTo(51, 1)); // goresan 1 mendatar
+    expect((await repo.detail('十', user: u))!.hasStrokes, isTrue);
+  });
+
+  test('kanji level 0 tanpa data KanjiVG (咖): path kosong, hasStrokes false', () async {
+    expect(await repo.strokePaths('咖'), isEmpty);
+    expect((await repo.detail('咖', user: u))!.hasStrokes, isFalse);
+    expect(await repo.strokePaths('仝'), isEmpty); // tidak ada di data sama sekali
+  });
+
   test('detail 休', () async {
     final d = await repo.detail('休', user: u);
     expect(d!.meaning, 'istirahat, libur');

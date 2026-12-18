@@ -174,7 +174,9 @@ class DriftContentRepository implements ContentRepository {
   @override
   Future<KanjiDetail?> detail(String literal, {required UserRepository user}) async {
     final k = await db.customSelect(
-      'SELECT level, learn_order, strokes, meaning_en, meaning_id, perlu_cek FROM content.kanji WHERE literal = ?',
+      'SELECT level, learn_order, strokes, meaning_en, meaning_id, perlu_cek, '
+      'EXISTS(SELECT 1 FROM content.kanji_stroke s WHERE s.literal = kanji.literal) AS has_strokes '
+      'FROM content.kanji WHERE literal = ?',
       variables: [Variable.withString(literal)],
     ).getSingleOrNull();
     if (k == null) return null;
@@ -201,6 +203,7 @@ class DriftContentRepository implements ContentRepository {
       level: k.read<int>('level'),
       learnOrder: k.readNullable<int>('learn_order'),
       strokes: k.read<int>('strokes'),
+      hasStrokes: k.read<int>('has_strokes') == 1,
       meaning: note?.meaningOverride ?? (idMeaning?.isNotEmpty == true ? idMeaning! : enMeaning),
       meaningEn: enMeaning,
       perluCek: k.read<int>('perlu_cek') == 1,
@@ -212,6 +215,15 @@ class DriftContentRepository implements ContentRepository {
       card: await user.card(CardState.idFor(literal)),
     );
   }
+
+  @override
+  Future<List<String>> strokePaths(String literal) async => [
+        for (final r in await db.customSelect(
+          'SELECT path FROM content.kanji_stroke WHERE literal = ? ORDER BY pos',
+          variables: [Variable.withString(literal)],
+        ).get())
+          r.read<String>('path'),
+      ];
 
   static Reading _reading(QueryRow r) => Reading(
         kind: r.read<String>('kind'),

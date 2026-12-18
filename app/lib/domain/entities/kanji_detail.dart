@@ -22,6 +22,7 @@ class KanjiDetail {
     required this.level,
     required this.learnOrder,
     required this.strokes,
+    required this.hasStrokes,
     required this.meaning,
     required this.meaningEn,
     required this.perluCek,
@@ -35,6 +36,9 @@ class KanjiDetail {
 
   final String literal;
   final int level, strokes;
+
+  /// Ada data goresan KanjiVG untuk latihan menulis.
+  final bool hasStrokes;
 
   /// Null untuk kanji di luar jalur belajar (level 0).
   final int? learnOrder;
