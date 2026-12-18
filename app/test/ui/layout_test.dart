@@ -5,6 +5,7 @@ import 'package:kanji_app/domain/entities/entities.dart';
 import 'package:kanji_app/domain/services/srs.dart';
 import 'package:kanji_app/presentation/kanji_detail/kanji_detail_screen.dart';
 import 'package:kanji_app/presentation/session/session_screen.dart';
+import 'package:kanji_app/presentation/shared/widgets/vocab_tile.dart';
 import 'package:kanji_app/presentation/vocab_detail/vocab_detail_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -83,6 +84,32 @@ void main() {
       await settle(tester);
       expect(find.text('19.00'), findsOneWidget);
       expect(find.text('Matikan'), findsOneWidget);
+    });
+
+    testWidgets('kanji level 0, kata JMdict, dan arti terpanjang muat di layar kecil (${mode.name})', (tester) async {
+      smallPhone(tester);
+      await setMode(tester, mode);
+      await pumpScreen(tester, db, const KanjiDetailScreen('嘘'), clock: () => now);
+      await scrollToEnd(tester);
+      expect(find.text('Tambahkan ke hafalan'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await pumpScreen(tester, db, const VocabDetailScreen('朝凪|あさなぎ'), clock: () => now);
+      await scrollToEnd(tester);
+      expect(find.text('Edit arti dan bacaan'), findsOneWidget);
+
+      // 落ちる|おちる: kata JMdict ber-kanji dengan meaning_en terpanjang (±1.700 karakter)
+      await tester.pumpWidget(const SizedBox());
+      await pumpApp(tester, db, clock: () => now);
+      await tester.tap(find.text('辞'));
+      await settle(tester);
+      await tester.enterText(find.byType(TextField), '落ちる');
+      await settle(tester);
+      await tester.tap(find.descendant(of: find.byType(VocabTile), matching: find.text('落ちる')).first);
+      await settle(tester);
+      // artinya lebih tinggi dari beberapa layar: gulir sampai tombol terakhir terbangun
+      await tester.scrollUntilVisible(find.text('Edit arti dan bacaan'), 500, scrollable: find.byType(Scrollable).last);
+      expect(find.text('Edit arti dan bacaan'), findsOneWidget);
     });
 
     testWidgets('semua tab dan pengaturan muat di layar kecil (${mode.name})', (tester) async {

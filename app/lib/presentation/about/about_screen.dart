@@ -55,7 +55,7 @@ class _AboutScreenState extends State<AboutScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
         children: [
-          Text('Aplikasi pribadi untuk belajar 979 kanji N5 sampai N2. Semua data ada di HP, tanpa internet.',
+          Text('Aplikasi pribadi untuk belajar 2.211 kanji N5 sampai N1. Semua data ada di HP, tanpa internet.',
               style: TextStyle(fontSize: 15, color: c.ink)),
           const SizedBox(height: 8),
           FutureBuilder<String>(

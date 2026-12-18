@@ -25,6 +25,7 @@ class DetailHeader extends StatelessWidget {
           ),
         ]),
         const SizedBox(height: 12),
-        Text('N${d.level} · ${d.strokes} coretan', style: context.mutedStyle.copyWith(fontSize: 14)),
+        Text('${d.level > 0 ? 'N${d.level}' : 'di luar jalur belajar'} · ${d.strokes} coretan',
+            style: context.mutedStyle.copyWith(fontSize: 14)),
       ]);
 }

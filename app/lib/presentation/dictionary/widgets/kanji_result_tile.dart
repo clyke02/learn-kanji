@@ -10,7 +10,7 @@ String statusLabel(KanjiDetail d) {
   return Srs.isMastered(card) ? 'dikuasai' : 'dipelajari';
 }
 
-/// Satu baris hasil kamus: kanji, arti, bacaan utama, level, status.
+/// Satu baris hasil kamus: kanji, arti, bacaan utama, level (kalau di jalur belajar), status.
 class KanjiResultTile extends StatelessWidget {
   const KanjiResultTile(this.d, {super.key, required this.onTap});
 
@@ -42,7 +42,7 @@ class KanjiResultTile extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text('N${d.level}', style: context.labelStyle.copyWith(fontSize: 13)),
+                  if (d.level > 0) Text('N${d.level}', style: context.labelStyle.copyWith(fontSize: 13)),
                   Text(statusLabel(d), style: context.smallStyle),
                 ]),
               ]),

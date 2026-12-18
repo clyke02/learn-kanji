@@ -14,7 +14,7 @@ class LevelStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = active;
-    if (a == null) return Text('Semua kanji N5 sampai N2 sudah diperkenalkan.', style: context.mutedStyle);
+    if (a == null) return Text('Semua kanji N5 sampai N1 sudah diperkenalkan.', style: context.mutedStyle);
     final p = levels[a]!;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _row(context, 'N$a', '${p.introduced} / ${p.total} diperkenalkan', active: true),

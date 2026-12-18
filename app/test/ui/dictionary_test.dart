@@ -39,6 +39,26 @@ void main() {
     expect(find.text('Belum dipelajari'), findsOneWidget);
   }
 
+  testWidgets('kanji level 0 嘘: baris hasil tanpa level, detail berlabel dan bisa ditambahkan', (tester) async {
+    await pumpScreen(tester, db, const DictionaryScreen());
+    await tester.enterText(find.byType(TextField), '嘘');
+    await settle(tester);
+    expect(find.byType(KanjiResultTile), findsOneWidget);
+    expect(find.text('N0'), findsNothing);
+    await tester.tap(find.byType(KanjiResultTile));
+    await settle(tester);
+    expect(find.text('di luar jalur belajar · 14 coretan'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Tambahkan ke hafalan'), 200, scrollable: detailList());
+    expect(find.text('Tambahkan ke hafalan'), findsOneWidget);
+  });
+
+  testWidgets('kanji N1 凪: level tampil N1', (tester) async {
+    await pumpScreen(tester, db, const DictionaryScreen());
+    await tester.enterText(find.byType(TextField), '凪');
+    await settle(tester);
+    expect(find.text('N1'), findsOneWidget);
+  });
+
   testWidgets('kanji yang tidak ada di data diberi pesan, yang ada tetap tampil', (tester) async {
     await pumpScreen(tester, db, const DictionaryScreen());
     await tester.enterText(find.byType(TextField), '朝仝');

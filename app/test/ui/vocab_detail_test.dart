@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kanji_app/data/db/database.dart';
 import 'package:kanji_app/presentation/kanji_detail/kanji_detail_screen.dart';
 import 'package:kanji_app/presentation/vocab_detail/vocab_detail_screen.dart';
+import 'package:kanji_app/presentation/vocab_detail/widgets/vocab_kanji_list.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/pump_app.dart';
@@ -52,6 +53,21 @@ void main() {
     expect(find.text('di luar jalur belajar'), findsOneWidget);
     expect(find.text('Kata ini hanya ada di kamus, tidak masuk jalur belajar.'), findsOneWidget);
     expect(find.textContaining('Baca:'), findsNothing);
+  });
+
+  testWidgets('kata JMdict 朝凪: label di luar jalur tanpa N0', (tester) async {
+    await pumpScreen(tester, db, const VocabDetailScreen('朝凪|あさなぎ'), clock: () => now);
+    expect(find.text('di luar jalur belajar'), findsOneWidget);
+    expect(find.text('N0'), findsNothing);
+    expect(find.text('Kata ini hanya ada di kamus, tidak masuk jalur belajar.'), findsOneWidget);
+    expect(find.byType(VocabKanjiList), findsOneWidget);
+  });
+
+  testWidgets('kata kana saja ありがとう: tampil tanpa daftar kanji dan tanpa galat', (tester) async {
+    await pumpScreen(tester, db, const VocabDetailScreen('ありがとう|ありがとう'), clock: () => now);
+    expect(tester.takeException(), isNull);
+    expect(find.text('ありがとう'), findsWidgets);
+    expect(find.byType(VocabKanjiList), findsNothing);
   });
 
   testWidgets('ID kata tidak dikenal: pesan tidak ditemukan', (tester) async {

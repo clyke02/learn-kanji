@@ -4,6 +4,8 @@ import 'package:kanji_app/data/repositories/drift_user_repository.dart';
 import 'package:kanji_app/domain/entities/entities.dart';
 import 'package:kanji_app/domain/services/srs.dart';
 import 'package:kanji_app/core/utils/date_format.dart';
+import 'package:kanji_app/presentation/about/about_screen.dart';
+import 'package:kanji_app/presentation/home/widgets/level_status.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/pump_app.dart';
@@ -18,6 +20,16 @@ void main() {
   test('formatTanggal memakai nama hari dan bulan Indonesia', () {
     expect(formatTanggal(DateTime(2026, 12, 5)), 'Sabtu, 5 Des');
     expect(formatTanggal(DateTime(2026, 8, 17)), 'Senin, 17 Agu');
+  });
+
+  testWidgets('semua level diperkenalkan: pesan menyebut N5 sampai N1', (tester) async {
+    await pumpScreen(tester, db, const Scaffold(body: LevelStatus(levels: {}, active: null)));
+    expect(find.text('Semua kanji N5 sampai N1 sudah diperkenalkan.'), findsOneWidget);
+  });
+
+  testWidgets('Tentang menyebut jumlah kanji N5 sampai N1', (tester) async {
+    await pumpScreen(tester, db, const AboutScreen());
+    expect(find.textContaining('2.211 kanji N5 sampai N1'), findsOneWidget);
   });
 
   testWidgets('hari pertama: 0 ulangan, 25 kartu baru, tombol Mulai sesi', (tester) async {

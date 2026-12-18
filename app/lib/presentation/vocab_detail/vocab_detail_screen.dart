@@ -66,7 +66,7 @@ class _DetailBody extends StatelessWidget {
         WordBoxes(e.written),
         const SizedBox(height: 16),
         Wrap(spacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          Text('N${e.level}', style: context.labelStyle.copyWith(fontSize: 13)),
+          if (e.level > 0) Text('N${e.level}', style: context.labelStyle.copyWith(fontSize: 13)),
           if (!e.inPath) Text('di luar jalur belajar', style: context.smallStyle),
         ]),
         const SizedBox(height: 12),

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/theme.dart';
 import '../../../domain/entities/entities.dart';
 
-/// Satu baris kata: tulisan, bacaan, arti, dan level. Dipakai di kamus dan contoh di detail kanji.
+/// Satu baris kata: tulisan, bacaan, arti, dan level (kata JMdict tanpa level). Dipakai di kamus dan contoh di detail kanji.
 class VocabTile extends StatelessWidget {
   const VocabTile(this.e, {super.key, this.onTap, this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 10)});
 
@@ -34,8 +34,10 @@ class VocabTile extends StatelessWidget {
                     Text(e.meaning, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.bodyStyle),
                   ]),
                 ),
-                const SizedBox(width: 8),
-                Text('N${e.level}', style: context.labelStyle.copyWith(fontSize: 13)),
+                if (e.level > 0) ...[
+                  const SizedBox(width: 8),
+                  Text('N${e.level}', style: context.labelStyle.copyWith(fontSize: 13)),
+                ],
               ]),
             ),
           ),
