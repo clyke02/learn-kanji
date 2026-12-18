@@ -22,6 +22,10 @@ const _sources = [
         'Sumber bentuk, urutan, dan arah goresan untuk latihan menulis.',
   ),
   (
+    'Tanaka Corpus dan Tatoeba',
+    'Tatoeba dan kontributornya, lisensi CC BY 2.0 FR. Sumber kalimat contoh dan terjemahannya.',
+  ),
+  (
     'Daftar level JLPT',
     'Jonathan Waller (tanos.co.uk), lisensi CC BY. Diambil lewat kanji-data oleh David Luz Gouveia (MIT) '
         'dan open-anki-jlpt-decks oleh Jam Sinclair (MIT).',

@@ -9,6 +9,7 @@ import '../../core/widgets/state_views.dart';
 import '../../core/widgets/word_boxes.dart';
 import '../kanji_detail/kanji_detail_screen.dart';
 import '../shared/widgets/edit_meaning_dialog.dart';
+import '../shared/widgets/example_sentences.dart';
 import '../shared/widgets/vocab_answer.dart';
 import 'vocab_detail_controller.dart';
 import 'widgets/vocab_kanji_list.dart';
@@ -78,6 +79,10 @@ class _DetailBody extends StatelessWidget {
         if (d.kanji.isNotEmpty) ...[
           const SizedBox(height: 20),
           VocabKanjiList(d.kanji, onOpen: (k) => context.push<void>(KanjiDetailScreen(k))),
+        ],
+        if (d.sentences.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          ExampleSentences(d.sentences),
         ],
         const SizedBox(height: 20),
         VocabStatus(d, status: c.status),

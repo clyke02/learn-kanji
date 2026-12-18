@@ -154,4 +154,17 @@ void main() {
     expect(find.text('Kanji baru 1 / 1'), findsOneWidget);
     expect(find.text('matahari bulat'), findsOneWidget);
   });
+
+  testWidgets('pengenalan kata baru 一: satu kalimat contoh tanpa judul', (tester) async {
+    await tester.runAsync(() async {
+      await setUp1();
+      await knowIchi();
+    });
+    await pumpScreen(tester, db, const SessionScreen(), clock: () => now);
+    expect(find.text('Kata baru 1 / 1'), findsOneWidget);
+    expect(find.text('ショッピングセンターは一マイル先です。', findRichText: true), findsOneWidget);
+    expect(find.text('The shopping center is a mile further down the road.'), findsOneWidget);
+    expect(find.text('このとおりを一マイル行きなさい。', findRichText: true), findsNothing);
+    expect(find.text('Contoh kalimat'), findsNothing);
+  });
 }

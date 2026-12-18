@@ -44,6 +44,15 @@ void main() {
   }
 
   for (final mode in [AppThemeMode.light, AppThemeMode.dark]) {
+    testWidgets('kata dengan terjemahan kalimat terpanjang (日中) muat di layar kecil (${mode.name})', (tester) async {
+      smallPhone(tester);
+      await setMode(tester, mode);
+      await pumpScreen(tester, db, const VocabDetailScreen('日中|にっちゅう'), clock: () => now);
+      await scrollToEnd(tester);
+      expect(find.text('Contoh kalimat'), findsOneWidget);
+      expect(find.text('Edit arti dan bacaan'), findsOneWidget);
+    });
+
     testWidgets('latihan menulis 休, keempat langkah, muat di layar kecil (${mode.name})', (tester) async {
       smallPhone(tester);
       await setMode(tester, mode);

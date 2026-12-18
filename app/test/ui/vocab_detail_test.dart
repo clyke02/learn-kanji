@@ -33,19 +33,21 @@ void main() {
 
   testWidgets('edit arti kosakata: tersimpan, tanda diedit, Kembalikan menghapus', (tester) async {
     await pumpScreen(tester, db, const VocabDetailScreen('休む|やすむ'), clock: () => now);
+    await tester.scrollUntilVisible(find.text('Edit arti dan bacaan'), 200);
     await tester.tap(find.text('Edit arti dan bacaan'));
     await settle(tester);
     await tester.enterText(find.byType(TextField).first, 'rehat');
     await tester.tap(find.text('Simpan'));
     await settle(tester);
-    expect(find.text('rehat'), findsOneWidget);
-    expect(find.text('diedit'), findsOneWidget);
+    expect(find.text('rehat', skipOffstage: false), findsOneWidget);
+    expect(find.text('diedit', skipOffstage: false), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Edit arti dan bacaan'), 200);
     await tester.tap(find.text('Edit arti dan bacaan'));
     await settle(tester);
     await tester.tap(find.text('Kembalikan asli'));
     await settle(tester);
-    expect(find.text('beristirahat, libur, absen'), findsOneWidget);
-    expect(find.text('diedit'), findsNothing);
+    expect(find.text('beristirahat, libur, absen', skipOffstage: false), findsOneWidget);
+    expect(find.text('diedit', skipOffstage: false), findsNothing);
   });
 
   testWidgets('kata di luar jalur belajar diberi label dan tanpa status kartu', (tester) async {
@@ -120,5 +122,24 @@ void main() {
     await tester.pageBack();
     await settle(tester);
     expect(find.text('rehat kanji'), findsOneWidget);
+  });
+
+  testWidgets('detail 休む: Contoh kalimat dengan kata ditebalkan dan terjemahan', (tester) async {
+    await pumpScreen(tester, db, const VocabDetailScreen('休む|やすむ'), clock: () => now);
+    await tester.scrollUntilVisible(find.text("Let's take a rest here."), 200, scrollable: list());
+    expect(find.text('Contoh kalimat'), findsOneWidget);
+    final rich = tester.widget<RichText>(find.text('ここで休みましょう。', findRichText: true));
+    final bold = <String>[];
+    rich.text.visitChildren((s) {
+      if (s is TextSpan && s.style?.fontWeight == FontWeight.w600) bold.add(s.text ?? '');
+      return true;
+    });
+    expect(bold, ['休みましょう']);
+  });
+
+  testWidgets('kata tanpa kalimat (～日): tanpa judul Contoh kalimat', (tester) async {
+    await pumpScreen(tester, db, const VocabDetailScreen('～日|～にち'), clock: () => now);
+    expect(find.text('Edit arti dan bacaan', skipOffstage: false), findsOneWidget);
+    expect(find.text('Contoh kalimat', skipOffstage: false), findsNothing);
   });
 }

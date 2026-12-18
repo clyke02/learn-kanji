@@ -35,6 +35,7 @@ void main() {
   testWidgets('Tentang menyebut KanjiVG sebagai sumber goresan', (tester) async {
     await pumpScreen(tester, db, const AboutScreen());
     expect(find.text('KanjiVG'), findsOneWidget);
+    expect(find.text('Tanaka Corpus dan Tatoeba'), findsOneWidget);
     expect(find.textContaining('CC BY-SA 3.0'), findsOneWidget);
   });
 
