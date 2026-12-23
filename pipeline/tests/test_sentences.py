@@ -1,7 +1,7 @@
 import bz2
 import gzip
 
-from kanjiapp_pipeline.sentences import (Example, ExWord, VocabRow, load_furigana, load_ind, parse_examples,
+from kanjiapp_pipeline.sentences import (Example, ExWord, VocabRow, load_furigana, load_ind, load_jpn, parse_examples,
                                          pick_sentences, romaji_span, romanize, sentence_level, span_reading,
                                          utf16_span)
 
@@ -27,8 +27,9 @@ def test_load_ind_matches_text_and_takes_smallest_ind_id(tmp_path):
     bz("jpn.tsv.bz2", "1\tjpn\t休む。\n2\tjpn\t食べる。\n")
     bz("ind.tsv.bz2", "10\tind\tIstirahat.\n9\tind\tRehat.\n")
     bz("links.tsv.bz2", "1\t10\n1\t9\n2\t99\n")
-    assert load_ind(tmp_path / "jpn.tsv.bz2", tmp_path / "ind.tsv.bz2", tmp_path / "links.tsv.bz2") == \
-        {"休む。": "Rehat."}
+    ja = load_jpn(tmp_path / "jpn.tsv.bz2")
+    assert ja == {1: "休む。", 2: "食べる。"}
+    assert load_ind(ja, tmp_path / "ind.tsv.bz2", tmp_path / "links.tsv.bz2") == {"休む。": "Rehat."}
 
 
 def test_sentence_level():
@@ -97,7 +98,7 @@ def test_load_furigana_prefers_reviewed_and_matching(tmp_path):
     bz("tr.tsv.bz2", "1\tjpn\tHrkt\t\t[金|きん]を[稼|かせ]ぐ。\n"
                      "3\tjpn\tHrkt\tbob\t[金|かね]を[稼|かせ]ぐ。\n"
                      "2\tjpn\tHrkt\tbob\t[本|ほん]です。\n")  # teks lama, tidak cocok lagi
-    assert load_furigana(tmp_path / "jpn.tsv.bz2", tmp_path / "tr.tsv.bz2") == {"金を稼ぐ。": "[金|かね]を[稼|かせ]ぐ。"}
+    assert load_furigana(load_jpn(tmp_path / "jpn.tsv.bz2"), tmp_path / "tr.tsv.bz2") == {"金を稼ぐ。": "[金|かね]を[稼|かせ]ぐ。"}
 
 
 def _rom(ja, fur, words):
@@ -151,3 +152,20 @@ def test_span_reading_up_to_last_kanji():
     assert span_reading("早いね。", "[早|はや]いね。", 0, 2) == "はや"
     assert span_reading("はやいね。", "はやいね。", 0, 3) == ""
     assert span_reading(ja, None, 0, 1) is None
+
+
+def test_romanize_no_space_for_empty_piece_or_before_ellipsis():
+    # bacaan seluruh grup menempel di ３, jadi segmen 年間 kosong
+    assert _rom("３００年間、", "[３００年間|さんびゃくねんかん]、", [_w("年間")]) == "sanbyakunenkan,"
+    assert _rom("気になる…まで。", "[気|き]になる…まで。", [_w("気になる")]) == "kininaru... made."
+    # spasi di kalimat asli (biasa atau lebar) tidak menambah spasi
+    assert _rom("本だ、 本だ？\u3000本, 本。", "[本|ほん]だ、 [本|ほん]だ？\u3000[本|ほん], [本|ほん]。",
+                [_w("本"), _w("だ"), _w("本"), _w("だ"), _w("本"), _w("本")]) == "hon da, hon da? hon, hon."
+    # tanda baca di awal potongan tanpa token (", クローン") atau berulang (......)
+    assert _rom("本だ, クローン。", "[本|ほん]だ, クローン。", [_w("本"), _w("だ")]) == "hon da, kurōn."
+    assert _rom("本だ......", "[本|ほん]だ......", [_w("本"), _w("だ")]) == "hon da......"
+
+
+def test_span_reading_none_when_reading_belongs_to_previous_char():
+    assert span_reading("２月だ。", "[２月|にがつ]だ。", 1, 1) is None  # bacaan 月 menempel di ２
+    assert span_reading("今日だ。", "[今日|きょう]だ。", 0, 2) == "きょう"  # grup utuh di dalam rentang

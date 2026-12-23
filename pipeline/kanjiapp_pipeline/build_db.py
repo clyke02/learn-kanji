@@ -10,7 +10,7 @@ from .checks import run_checks
 from .distractors import build_distractors, plain_reading
 from .examples import kanji_examples
 from .jmdict import JmWord, merge_jmdict, parse_jmdict
-from .sentences import (VocabRow, load_furigana, load_ind, parse_examples, pick_sentences, romaji_span, romanize,
+from .sentences import (VocabRow, load_furigana, load_ind, load_jpn, parse_examples, pick_sentences, romaji_span, romanize,
                         span_reading)
 from .strokes import normalize_path, parse_kanjivg
 from .kana import has_kanji, kata_to_hira, to_romaji
@@ -146,11 +146,12 @@ def load_pipeline_data(raw_dir: Path) -> PipelineData:
     rows = [VocabRow(v.id, v.written, tuple({*v.reading.split('; '), v.id.split('|', 1)[1]}), v.level,
                      v.id in in_path, True) for v in vocab]
     rows += [VocabRow(w.id, w.written, (w.reading,), 0, False, False) for w in jm]
-    ind = load_ind(raw_dir / "jpn_sentences.tsv.bz2", raw_dir / "ind_sentences.tsv.bz2",
+    jpn = load_jpn(raw_dir / "jpn_sentences.tsv.bz2")
+    ind = load_ind(jpn, raw_dir / "ind_sentences.tsv.bz2",
                    raw_dir / "jpn-ind_links.tsv.bz2")
     examples = parse_examples(raw_dir / "examples.utf.gz")
     d.sentences, d.sentence_links = pick_sentences(examples, rows, levels, ind)
-    furigana = load_furigana(raw_dir / "jpn_sentences.tsv.bz2", raw_dir / "jpn_transcriptions.tsv.bz2")
+    furigana = load_furigana(jpn, raw_dir / "jpn_transcriptions.tsv.bz2")
     words: dict[str, tuple] = {}
     for e in examples:
         words.setdefault(e.ja, e.words)
