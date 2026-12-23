@@ -34,7 +34,7 @@ class _KanjiAppState extends State<KanjiApp> {
   Widget build(BuildContext context) {
     final settings = Get.find<SettingsController>();
     return Obx(() => MaterialApp(
-          title: 'Kanji',
+          title: 'Belajar Kanji',
           debugShowCheckedModeBanner: false,
           theme: buildTheme(Brightness.light),
           darkTheme: buildTheme(Brightness.dark),

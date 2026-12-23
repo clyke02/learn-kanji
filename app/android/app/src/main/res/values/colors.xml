@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sama dengan warna kertas dan latar gelap di lib/core/theme/colors.dart -->
+    <color name="ic_launcher_background">#F4EFE4</color>
+    <color name="splash_light">#F4EFE4</color>
+    <color name="splash_dark">#1A1814</color>
+</resources>
