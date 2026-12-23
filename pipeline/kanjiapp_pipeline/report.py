@@ -40,6 +40,7 @@ def build_report(conn: sqlite3.Connection, d, violations: list[str]) -> str:
         else:
             s_harder += 1
     s_words = len(first)
+    s_links, s_norom = q("SELECT count(*), count(*) - count(r_start) FROM vocab_sentence")[0]
     s_all, s_ind, s_rom = q("SELECT count(*), count(ind), count(romaji) FROM sentence")[0]
     first10 = "".join(r[0] for r in q("SELECT literal FROM kanji WHERE learn_order IS NOT NULL ORDER BY learn_order LIMIT 10"))
     lines += ["", "## Terjemahan", "",
@@ -57,6 +58,7 @@ def build_report(conn: sqlite3.Connection, d, violations: list[str]) -> str:
               f"- Kata dengan kalimat contoh: {s_words}",
               f"- Kalimat: {s_all} (terjemahan Indonesia {s_ind})",
               f"- Kalimat beromaji: {s_rom}",
+              f"- Tautan kalimat tanpa romaji: {s_norom} dari {s_links} (bacaan kata tidak cocok atau tanpa transkripsi)",
               f"- Kanji di kata JMdict yang tidak ada di KANJIDIC2: {', '.join(jm_unknown) or 'tidak ada'}",
               f"- Di daftar level tapi tidak ada di KANJIDIC2: {', '.join(d.missing) or 'tidak ada'}",
               f"- Kosakata yang gagal dijajarkan dengan kanji jalur saja: {unaligned}",

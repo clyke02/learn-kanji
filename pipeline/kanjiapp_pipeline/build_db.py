@@ -10,7 +10,8 @@ from .checks import run_checks
 from .distractors import build_distractors, plain_reading
 from .examples import kanji_examples
 from .jmdict import JmWord, merge_jmdict, parse_jmdict
-from .sentences import VocabRow, load_furigana, load_ind, parse_examples, pick_sentences, romaji_span, romanize
+from .sentences import (VocabRow, load_furigana, load_ind, parse_examples, pick_sentences, romaji_span, romanize,
+                        span_reading)
 from .strokes import normalize_path, parse_kanjivg
 from .kana import has_kanji, kata_to_hira, to_romaji
 from .kanjidic import KanjiInfo, parse_kanjidic
@@ -84,6 +85,8 @@ class PipelineData:
     sentences: list[tuple[str, str, str | None]] = field(default_factory=list)  # (ja, en, ind) urut id
     sentence_links: dict[str, list[tuple[int, int, int]]] = field(default_factory=dict)  # vocab_id -> (indeks, start, len)
     romaji: list[tuple[str, list] | None] = field(default_factory=list)  # per kalimat: hasil romanize
+    furigana: list[str | None] = field(default_factory=list)  # per kalimat: transkripsi Tatoeba
+    readings: dict[str, set[str]] = field(default_factory=dict)  # vocab_id -> bacaan hiragana
 
 
 @dataclass
@@ -151,7 +154,9 @@ def load_pipeline_data(raw_dir: Path) -> PipelineData:
     words: dict[str, tuple] = {}
     for e in examples:
         words.setdefault(e.ja, e.words)
-    d.romaji = [romanize(ja, furigana.get(ja), words[ja]) for ja, _, _ in d.sentences]
+    d.furigana = [furigana.get(ja) for ja, _, _ in d.sentences]
+    d.romaji = [romanize(ja, f, words[ja]) for (ja, _, _), f in zip(d.sentences, d.furigana)]
+    d.readings = {r.id: {kata_to_hira("".join(c for c in x if c not in TILDES)) for x in r.readings} for r in rows}
     d.distractors = build_distractors(d)
     return d
 
@@ -246,12 +251,16 @@ def _write(conn: sqlite3.Connection, d: PipelineData, tr: dict[str, Translation]
     conn.executemany("INSERT INTO sentence VALUES(?,?,?,?,?)", [
         (i, *s, r and r[0]) for i, (s, r) in enumerate(zip(d.sentences, d.romaji, strict=True), start=1)])
 
-    def span(i: int, start: int, n: int) -> tuple[int, int] | tuple[None, None]:
-        r = d.romaji[i]
-        return (r and romaji_span(d.sentences[i][0], r[0], r[1], start, n)) or (None, None)
+    def span(vid: str, i: int, start: int, n: int) -> tuple[int, int] | tuple[None, None]:
+        """Rentang kata di romaji; kosong kalau bacaan kata di furigana tidak cocok dengan kamus (bacaan otomatis salah)."""
+        r, ja = d.romaji[i], d.sentences[i][0]
+        sr = span_reading(ja, d.furigana[i], start, n)
+        if r is None or sr is None or not any(x.startswith(sr) for x in d.readings[vid]):
+            return None, None
+        return romaji_span(ja, r[0], r[1], start, n) or (None, None)
 
     conn.executemany("INSERT INTO vocab_sentence VALUES(?,?,?,?,?,?,?)", [
-        (vid, rank, i + 1, start, n, *span(i, start, n)) for vid, picks in d.sentence_links.items()
+        (vid, rank, i + 1, start, n, *span(vid, i, start, n)) for vid, picks in d.sentence_links.items()
         for rank, (i, start, n) in enumerate(picks, start=1)])
     for k, vids in d.examples.items():
         conn.executemany("INSERT INTO kanji_example VALUES(?,?,?)", [(k, r, vid) for r, vid in enumerate(vids, start=1)])

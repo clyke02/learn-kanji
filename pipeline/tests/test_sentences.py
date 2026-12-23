@@ -2,7 +2,8 @@ import bz2
 import gzip
 
 from kanjiapp_pipeline.sentences import (Example, ExWord, VocabRow, load_furigana, load_ind, parse_examples,
-                                         pick_sentences, romaji_span, romanize, sentence_level, utf16_span)
+                                         pick_sentences, romaji_span, romanize, sentence_level, span_reading,
+                                         utf16_span)
 
 
 def test_parse_examples(tmp_path):
@@ -136,3 +137,17 @@ def test_romaji_span():
     s, n = romaji_span(ja2, rom2, segs2, *utf16_span(ja2, "叱る"))
     assert rom2[s:s + n] == "shikaru" and s == 16
     assert romaji_span(ja2, rom2, segs2, 99, 1) is None
+
+
+def test_romanize_fullwidth_digit_without_reading():
+    assert _rom("１ヶ月だ。", "[１|][ヶ月|か|げつ]だ。", [_w("ヶ月"), _w("だ")]) == "1 kagetsu da."
+
+
+def test_span_reading_up_to_last_kanji():
+    fur = "[何|なん][回|かい][位|い][手紙|て|がみ]を[書|か]きますか。"
+    ja = "何回位手紙を書きますか。"
+    assert span_reading(ja, fur, *utf16_span(ja, "位")) == "い"
+    assert span_reading(ja, fur, *utf16_span(ja, "書きます")) == "か"
+    assert span_reading("早いね。", "[早|はや]いね。", 0, 2) == "はや"
+    assert span_reading("はやいね。", "はやいね。", 0, 3) == ""
+    assert span_reading(ja, None, 0, 1) is None

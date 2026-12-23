@@ -1,3 +1,4 @@
+import bz2
 import json
 import sqlite3
 
@@ -208,6 +209,7 @@ def test_build_example_sentences(tmp_path, fixtures, tr_fixture):
     assert "- Kata jalur dengan kalimat: " in r.report_md
     assert "- Kalimat: " in r.report_md
     assert "- Kalimat beromaji: 1" in r.report_md
+    assert "- Tautan kalimat tanpa romaji: " in r.report_md
     rom = c.execute("SELECT s.romaji, vs.r_start, vs.r_len FROM vocab_sentence vs JOIN sentence s ON s.id = vs.sentence_id "
                     "WHERE vs.vocab_id = '休む|やすむ' ORDER BY vs.rank").fetchall()
     assert rom[0] == ("gakkō o yasunda.", 8, 7)
@@ -223,3 +225,14 @@ def test_checks_catch_bad_sentence_rows(tmp_path, fixtures, tr_fixture):
     v = run_checks(c, LEVELS)
     assert f"休む|やすむ: posisi kata di kalimat {sid} tidak sah" in v
     assert f"休む|やすむ: kalimat {sid} memuat kanji di luar jalur" in v
+
+
+def test_romaji_hidden_when_word_reading_differs(tmp_path, tr_fixture):
+    raw = write_all(tmp_path / "raw")
+    with bz2.open(raw / "jpn_transcriptions.tsv.bz2", "wt", encoding="utf-8") as f:
+        f.write("100\tjpn\tHrkt\t\t[学校|がっ|こう]を[休|きゅう]んだ。\n")  # bacaan otomatis yang salah
+    build_content_db(tmp_path / "c.db", raw, tr_fixture, content_version=1)
+    c = sqlite3.connect(tmp_path / "c.db")
+    q = ("SELECT vs.r_start FROM vocab_sentence vs JOIN sentence s ON s.id = vs.sentence_id "
+         "WHERE vs.vocab_id = ? AND s.ja = '学校を休んだ。'")
+    assert c.execute(q, ("休む|やすむ",)).fetchone() == (None,)

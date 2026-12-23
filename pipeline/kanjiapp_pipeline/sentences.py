@@ -2,10 +2,11 @@
 import bz2
 import gzip
 import re
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
-from .kana import to_romaji
+from .kana import kata_to_hira, to_romaji
 
 # kata(bacaan)[sense]{bentuk di kalimat}~
 _TOKEN = re.compile(r"^([^(\[{~]+)(?:\(([^)]+)\))?(?:\[(\d+)\])?(?:\{([^}]+)\})?(~)?$")
@@ -168,7 +169,8 @@ def _readings(furigana: str) -> list[str | None]:
     for m in _FURI.finditer(furigana):
         out += [None] * (m.start() - pos)
         base, rd = m.group(1), m.group(2).split("|")[1:]
-        out += rd if len(rd) == len(base) else ["".join(rd)] + [""] * (len(base) - 1)
+        # bacaan kosong ([１|]) = tidak diketahui: karakternya dipakai apa adanya
+        out += [r or None for r in rd] if len(rd) == len(base) else ["".join(rd) or None] + [""] * (len(base) - 1)
         pos = m.end()
     return out + [None] * (len(furigana) - pos)
 
@@ -203,11 +205,26 @@ def romanize(ja: str, furigana: str | None, words: tuple[ExWord, ...],
             piece = to_romaji("".join(ja[i] if rd[i] is None else rd[i] for i in range(a, z - 1))) + "wa"
         else:
             piece = to_romaji("".join(ja[i] if rd[i] is None else rd[i] for i in range(a, z)))
+        piece = unicodedata.normalize("NFKC", piece)  # angka/huruf lebar: １ -> 1
         if out and piece not in _CLOSE and out[-1] not in _OPEN:
             out += " "
         segs.append((a, z, len(out), len(out) + len(piece)))
         out += piece
     return None if _JAPANESE.search(out) else (out, segs)
+
+
+def span_reading(ja: str, furigana: str | None, start: int, n: int) -> str | None:
+    """Bacaan hiragana rentang kata (UTF-16) sampai kanji terakhirnya; "" kalau tanpa kanji, None kalau tak bisa."""
+    if furigana is None or _plain(furigana) != ja:
+        return None
+    rd = _readings(furigana)
+    idx = [i for i in range(len(ja) + 1) if _u16(ja, i) in (start, start + n)]
+    if len(idx) != 2:
+        return None
+    a, z = idx
+    while z > a and rd[z - 1] is None:  # buang okurigana/kana di ekor
+        z -= 1
+    return kata_to_hira("".join(ja[i] if rd[i] is None else rd[i] for i in range(a, z)))
 
 
 def _u16(s: str, i: int) -> int:
