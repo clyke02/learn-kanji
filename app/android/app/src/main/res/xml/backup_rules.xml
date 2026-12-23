@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto Backup Android <= 11. content.db (±160 MB) melewati batas 25 MB dan selalu dipasang ulang dari APK;
+     tanpa pengecualian ini user.db (progres) ikut tidak dibackup. -->
+<full-backup-content>
+    <exclude domain="file" path="content.db" />
+    <exclude domain="file" path="content.db.tmp" />
+</full-backup-content>

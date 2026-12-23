@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: sama dengan backup_rules.xml, untuk backup Google dan pindah HP. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="content.db" />
+        <exclude domain="file" path="content.db.tmp" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="content.db" />
+        <exclude domain="file" path="content.db.tmp" />
+    </device-transfer>
+</data-extraction-rules>
