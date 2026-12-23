@@ -116,7 +116,8 @@ def write_all(d: Path, kanji: dict = KANJI, levels: dict = LEVELS, extra: dict[i
         f.write(EXAMPLES)
     for name, text in (("jpn_sentences.tsv.bz2", "100\tjpn\t学校を休んだ。\n"),
                        ("ind_sentences.tsv.bz2", "200\tind\tSaya tidak masuk sekolah.\n"),
-                       ("jpn-ind_links.tsv.bz2", "100\t200\n")):
+                       ("jpn-ind_links.tsv.bz2", "100\t200\n"),
+                       ("jpn_transcriptions.tsv.bz2", "100\tjpn\tHrkt\tbob\t[学校|がっ|こう]を[休|やす]んだ。\n")):
         with bz2.open(d / name, "wt", encoding="utf-8") as f:
             f.write(text)
     with gzip.open(d / "kanjivg.xml.gz", "wt", encoding="utf-8") as f:

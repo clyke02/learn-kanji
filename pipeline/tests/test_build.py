@@ -207,6 +207,11 @@ def test_build_example_sentences(tmp_path, fixtures, tr_fixture):
     assert c.execute("SELECT min(rank), min(sentence_id) FROM vocab_sentence").fetchone() == (1, 1)
     assert "- Kata jalur dengan kalimat: " in r.report_md
     assert "- Kalimat: " in r.report_md
+    assert "- Kalimat beromaji: 1" in r.report_md
+    rom = c.execute("SELECT s.romaji, vs.r_start, vs.r_len FROM vocab_sentence vs JOIN sentence s ON s.id = vs.sentence_id "
+                    "WHERE vs.vocab_id = '休む|やすむ' ORDER BY vs.rank").fetchall()
+    assert rom[0] == ("gakkō o yasunda.", 8, 7)
+    assert all(r == (None, None, None) for r in rom[1:])  # tanpa transkripsi furigana
 
 
 def test_checks_catch_bad_sentence_rows(tmp_path, fixtures, tr_fixture):

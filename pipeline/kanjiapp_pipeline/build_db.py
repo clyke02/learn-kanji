@@ -10,7 +10,7 @@ from .checks import run_checks
 from .distractors import build_distractors, plain_reading
 from .examples import kanji_examples
 from .jmdict import JmWord, merge_jmdict, parse_jmdict
-from .sentences import VocabRow, load_ind, parse_examples, pick_sentences
+from .sentences import VocabRow, load_furigana, load_ind, parse_examples, pick_sentences, romaji_span, romanize
 from .strokes import normalize_path, parse_kanjivg
 from .kana import has_kanji, kata_to_hira, to_romaji
 from .kanjidic import KanjiInfo, parse_kanjidic
@@ -45,10 +45,10 @@ CREATE INDEX vocab_rank ON vocab(in_path DESC, learn_order, common DESC, level D
 CREATE TABLE vocab_kanji(vocab_id TEXT NOT NULL REFERENCES vocab, pos INTEGER NOT NULL, literal TEXT NOT NULL,
   PRIMARY KEY(vocab_id, pos));
 CREATE INDEX vocab_kanji_literal ON vocab_kanji(literal);
-CREATE TABLE sentence(id INTEGER PRIMARY KEY, ja TEXT NOT NULL, en TEXT NOT NULL, ind TEXT);
+CREATE TABLE sentence(id INTEGER PRIMARY KEY, ja TEXT NOT NULL, en TEXT NOT NULL, ind TEXT, romaji TEXT);
 CREATE TABLE vocab_sentence(vocab_id TEXT NOT NULL REFERENCES vocab, rank INTEGER NOT NULL,
   sentence_id INTEGER NOT NULL REFERENCES sentence, start INTEGER NOT NULL, len INTEGER NOT NULL,
-  PRIMARY KEY(vocab_id, rank)) WITHOUT ROWID;
+  r_start INTEGER, r_len INTEGER, PRIMARY KEY(vocab_id, rank)) WITHOUT ROWID;
 CREATE TABLE kanji_stroke(literal TEXT NOT NULL REFERENCES kanji, pos INTEGER NOT NULL, path TEXT NOT NULL,
   PRIMARY KEY(literal, pos)) WITHOUT ROWID;
 CREATE TABLE kanji_example(literal TEXT NOT NULL REFERENCES kanji, rank INTEGER NOT NULL,
@@ -83,6 +83,7 @@ class PipelineData:
     strokes: dict[str, list[str]] = field(default_factory=dict)  # literal -> path KanjiVG ternormalisasi
     sentences: list[tuple[str, str, str | None]] = field(default_factory=list)  # (ja, en, ind) urut id
     sentence_links: dict[str, list[tuple[int, int, int]]] = field(default_factory=dict)  # vocab_id -> (indeks, start, len)
+    romaji: list[tuple[str, list] | None] = field(default_factory=list)  # per kalimat: hasil romanize
 
 
 @dataclass
@@ -144,7 +145,13 @@ def load_pipeline_data(raw_dir: Path) -> PipelineData:
     rows += [VocabRow(w.id, w.written, (w.reading,), 0, False, False) for w in jm]
     ind = load_ind(raw_dir / "jpn_sentences.tsv.bz2", raw_dir / "ind_sentences.tsv.bz2",
                    raw_dir / "jpn-ind_links.tsv.bz2")
-    d.sentences, d.sentence_links = pick_sentences(parse_examples(raw_dir / "examples.utf.gz"), rows, levels, ind)
+    examples = parse_examples(raw_dir / "examples.utf.gz")
+    d.sentences, d.sentence_links = pick_sentences(examples, rows, levels, ind)
+    furigana = load_furigana(raw_dir / "jpn_sentences.tsv.bz2", raw_dir / "jpn_transcriptions.tsv.bz2")
+    words: dict[str, tuple] = {}
+    for e in examples:
+        words.setdefault(e.ja, e.words)
+    d.romaji = [romanize(ja, furigana.get(ja), words[ja]) for ja, _, _ in d.sentences]
     d.distractors = build_distractors(d)
     return d
 
@@ -236,9 +243,15 @@ def _write(conn: sqlite3.Connection, d: PipelineData, tr: dict[str, Translation]
     conn.executemany("INSERT INTO vocab_fts VALUES(?,?,?,?,?,?)", (
         (w.id, w.written, kata_to_hira(w.reading), to_romaji(kata_to_hira(w.reading)), "", w.meaning_en)
         for w in d.jm))
-    conn.executemany("INSERT INTO sentence VALUES(?,?,?,?)", [(i, *s) for i, s in enumerate(d.sentences, start=1)])
-    conn.executemany("INSERT INTO vocab_sentence VALUES(?,?,?,?,?)", [
-        (vid, rank, i + 1, start, n) for vid, picks in d.sentence_links.items()
+    conn.executemany("INSERT INTO sentence VALUES(?,?,?,?,?)", [
+        (i, *s, r and r[0]) for i, (s, r) in enumerate(zip(d.sentences, d.romaji, strict=True), start=1)])
+
+    def span(i: int, start: int, n: int) -> tuple[int, int] | tuple[None, None]:
+        r = d.romaji[i]
+        return (r and romaji_span(d.sentences[i][0], r[0], r[1], start, n)) or (None, None)
+
+    conn.executemany("INSERT INTO vocab_sentence VALUES(?,?,?,?,?,?,?)", [
+        (vid, rank, i + 1, start, n, *span(i, start, n)) for vid, picks in d.sentence_links.items()
         for rank, (i, start, n) in enumerate(picks, start=1)])
     for k, vids in d.examples.items():
         conn.executemany("INSERT INTO kanji_example VALUES(?,?,?)", [(k, r, vid) for r, vid in enumerate(vids, start=1)])
