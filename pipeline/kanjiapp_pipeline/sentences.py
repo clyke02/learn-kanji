@@ -1,9 +1,11 @@
-"""Kalimat contoh dari Tanaka Corpus (baris A/B) dan terjemahan Indonesia Tatoeba."""
+"""Kalimat contoh dari Tanaka Corpus (baris A/B), terjemahan Indonesia dan furigana Tatoeba."""
 import bz2
 import gzip
 import re
 from dataclasses import dataclass
 from pathlib import Path
+
+from .kana import to_romaji
 
 # kata(bacaan)[sense]{bentuk di kalimat}~
 _TOKEN = re.compile(r"^([^(\[{~]+)(?:\(([^)]+)\))?(?:\[(\d+)\])?(?:\{([^}]+)\})?(~)?$")
@@ -131,3 +133,95 @@ def pick_sentences(examples: list[Example], vocab: list[VocabRow], kanji_level: 
     used = [(examples[n].ja, examples[n].en, ind.get(examples[n].ja)) for n in used_n]
     links = {vid: [(index[n], s, ln) for n, (_, s, ln) in picks] for vid, picks in chosen.items()}
     return used, links
+
+
+_FURI = re.compile(r"\[([^|\]]+)((?:\|[^|\]]*)+)\]")  # [帽子|ぼう|し]
+_PUNCT = {"。": ".", "、": ",", "！": "!", "？": "?", "「": "“", "」": "”", "『": "“", "』": "”",
+          "（": "(", "）": ")", "…": "…", "・": "·", "～": "~", "〜": "~"}
+_OPEN, _CLOSE = {"“", "("}, {".", ",", "!", "?", "”", ")", "…", "~"}
+_JAPANESE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff々]")
+
+
+def _plain(furigana: str) -> str:
+    return _FURI.sub(lambda m: m.group(1), furigana)
+
+
+def load_furigana(jpn: Path, transcriptions: Path) -> dict[str, str]:
+    """Teks Jepang -> transkripsi furigana Tatoeba. Hanya yang cocok dengan teks kalimat sekarang;
+    yang sudah dicek manusia (kolom pengguna terisi) didahulukan."""
+    ja = {int(r[0]): r[2] for r in _tsv(jpn)}
+    out: dict[str, tuple[bool, str]] = {}
+    for r in _tsv(transcriptions):
+        text = ja.get(int(r[0]))
+        if text is None or len(r) < 5 or _plain(r[4]) != text:
+            continue
+        reviewed = r[3] != ""
+        if text not in out or (reviewed and not out[text][0]):
+            out[text] = (reviewed, r[4])
+    return {k: v for k, (_, v) in out.items()}
+
+
+def _readings(furigana: str) -> list[str | None]:
+    """Bacaan per karakter kalimat; None = karakter itu sendiri (kana, tanda baca)."""
+    out: list[str | None] = []
+    pos = 0
+    for m in _FURI.finditer(furigana):
+        out += [None] * (m.start() - pos)
+        base, rd = m.group(1), m.group(2).split("|")[1:]
+        out += rd if len(rd) == len(base) else ["".join(rd)] + [""] * (len(base) - 1)
+        pos = m.end()
+    return out + [None] * (len(furigana) - pos)
+
+
+def _segments(ja: str, words: tuple[ExWord, ...]) -> list[tuple[int, int]]:
+    """Batas kata dari bentuk baris B (dicari berurutan); teks di antaranya dan tiap tanda baca jadi segmen sendiri."""
+    cuts, cur = {0, len(ja)}, 0
+    for w in words:
+        i = ja.find(w.form, cur)
+        if i >= 0:
+            cuts |= {i, i + len(w.form)}
+            cur = i + len(w.form)
+    cuts |= {i for i, c in enumerate(ja) if c in _PUNCT} | {i + 1 for i, c in enumerate(ja) if c in _PUNCT}
+    b = sorted(c for c in cuts if c <= len(ja))
+    return [(a, z) for a, z in zip(b, b[1:]) if a < z]
+
+
+def romanize(ja: str, furigana: str | None, words: tuple[ExWord, ...],
+             ) -> tuple[str, list[tuple[int, int, int, int]]] | None:
+    """Romaji berspasi per kata, dan segmen (awal, akhir di ja, awal, akhir di romaji); None kalau tak bisa."""
+    if furigana is None or _plain(furigana) != ja:
+        return None
+    rd = _readings(furigana)
+    out, segs = "", []
+    for a, z in _segments(ja, words):
+        text = ja[a:z]
+        if text in _PUNCT:
+            piece = _PUNCT[text]
+        elif text == "へ":
+            piece = "e"
+        elif text[-1] == "は" and rd[z - 1] is None:  # は di akhir kata: partikel (では, には, こんにちは)
+            piece = to_romaji("".join(ja[i] if rd[i] is None else rd[i] for i in range(a, z - 1))) + "wa"
+        else:
+            piece = to_romaji("".join(ja[i] if rd[i] is None else rd[i] for i in range(a, z)))
+        if out and piece not in _CLOSE and out[-1] not in _OPEN:
+            out += " "
+        segs.append((a, z, len(out), len(out) + len(piece)))
+        out += piece
+    return None if _JAPANESE.search(out) else (out, segs)
+
+
+def _u16(s: str, i: int) -> int:
+    return len(s[:i].encode("utf-16-le")) // 2
+
+
+def romaji_span(ja: str, romaji: str, segs: list[tuple[int, int, int, int]], start: int, n: int,
+                ) -> tuple[int, int] | None:
+    """Rentang kata (start, n dalam UTF-16 di ja) di romaji, dalam UTF-16; None kalau tak ada segmennya."""
+    idx = [i for i in range(len(ja) + 1) if _u16(ja, i) in (start, start + n)]
+    if len(idx) != 2:
+        return None
+    hit = [(ra, rz) for a, z, ra, rz in segs if a < idx[1] and z > idx[0]]
+    if not hit:
+        return None
+    ra, rz = hit[0][0], hit[-1][1]
+    return _u16(romaji, ra), _u16(romaji, rz) - _u16(romaji, ra)
