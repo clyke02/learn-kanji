@@ -92,6 +92,8 @@ void main() {
     await tester.scrollUntilVisible(find.text('休む'), 200, scrollable: results);
     await tester.tap(find.text('休む'));
     await settle(tester);
+    final detail = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).last;
+    await tester.scrollUntilVisible(find.text('Baca: belum dipelajari'), 200, scrollable: detail);
     expect(find.text('Baca: belum dipelajari'), findsOneWidget);
   });
 

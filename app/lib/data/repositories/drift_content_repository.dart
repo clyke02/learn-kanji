@@ -389,7 +389,8 @@ class DriftContentRepository implements ContentRepository {
       variables: [Variable.withString(id)],
     ).get();
     final sentences = await db.customSelect(
-      'SELECT s.ja, COALESCE(s.ind, s.en) AS tr, vs.start, vs.len FROM content.vocab_sentence vs '
+      'SELECT s.ja, COALESCE(s.ind, s.en) AS tr, vs.start, vs.len, s.romaji, vs.r_start, vs.r_len '
+      'FROM content.vocab_sentence vs '
       'JOIN content.sentence s ON s.id = vs.sentence_id WHERE vs.vocab_id = ? ORDER BY vs.rank',
       variables: [Variable.withString(id)],
     ).get();
@@ -413,6 +414,10 @@ class DriftContentRepository implements ContentRepository {
             translation: s.read<String>('tr'),
             start: s.read<int>('start'),
             length: s.read<int>('len'),
+            // romaji hanya kalau bacaan kata itu cocok kamus (r_start terisi)
+            romaji: s.read<int?>('r_start') == null ? null : s.read<String>('romaji'),
+            romajiStart: s.read<int?>('r_start') ?? 0,
+            romajiLength: s.read<int?>('r_len') ?? 0,
           ),
       ],
     );

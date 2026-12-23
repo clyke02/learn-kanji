@@ -22,6 +22,7 @@ void main() {
     expect(find.textContaining('yasumu'), findsOneWidget);
     expect(find.text('beristirahat, libur, absen'), findsOneWidget);
     expect(find.text('N5'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Baca: belum dipelajari'), 200, scrollable: list());
     expect(find.text('Baca: belum dipelajari'), findsOneWidget);
     expect(find.text('Tulis: belum dipelajari'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel(RegExp('^Kanji 休')));
@@ -53,6 +54,8 @@ void main() {
   testWidgets('kata di luar jalur belajar diberi label dan tanpa status kartu', (tester) async {
     await pumpScreen(tester, db, const VocabDetailScreen('誰|だれ'), clock: () => now);
     expect(find.text('di luar jalur belajar'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Kata ini hanya ada di kamus, tidak masuk jalur belajar.'), 200,
+        scrollable: list());
     expect(find.text('Kata ini hanya ada di kamus, tidak masuk jalur belajar.'), findsOneWidget);
     expect(find.textContaining('Baca:'), findsNothing);
   });
@@ -87,6 +90,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('休む'));
     await settle(tester);
+    await tester.scrollUntilVisible(find.text('Baca: belum dipelajari'), 200, scrollable: list());
     expect(find.text('Baca: belum dipelajari'), findsOneWidget);
   });
 
@@ -135,6 +139,21 @@ void main() {
       return true;
     });
     expect(bold, ['休みましょう']);
+  });
+
+  testWidgets('detail 休む: romaji di antara kalimat dan terjemahan, kata ditebalkan', (tester) async {
+    await pumpScreen(tester, db, const VocabDetailScreen('休む|やすむ'), clock: () => now);
+    await tester.scrollUntilVisible(find.text("Let's take a rest here."), 200, scrollable: list());
+    final romaji = find.text('koko de yasumimashō.', findRichText: true);
+    final bold = <String>[];
+    tester.widget<RichText>(romaji).text.visitChildren((s) {
+      if (s is TextSpan && s.style?.fontWeight == FontWeight.w600) bold.add(s.text ?? '');
+      return true;
+    });
+    expect(bold, ['yasumimashō']);
+    final y = tester.getTopLeft(romaji).dy;
+    expect(tester.getTopLeft(find.text('ここで休みましょう。', findRichText: true)).dy, lessThan(y));
+    expect(tester.getTopLeft(find.text("Let's take a rest here.")).dy, greaterThan(y));
   });
 
   testWidgets('kata tanpa kalimat (～日): tanpa judul Contoh kalimat', (tester) async {

@@ -34,18 +34,32 @@ class VocabEntry {
 typedef Distractor = ({String text, String romaji});
 
 /// Kalimat contoh dari Tanaka Corpus; [start] dan [length] menandai kata itu di [ja] (satuan UTF-16).
+/// [romaji] berspasi per kata, null kalau bacaannya tidak bisa dipercaya; [romajiStart]/[romajiLength] menandai kata itu.
 class ExampleSentence {
-  const ExampleSentence({required this.ja, required this.translation, required this.start, required this.length});
+  const ExampleSentence({
+    required this.ja,
+    required this.translation,
+    required this.start,
+    required this.length,
+    this.romaji,
+    this.romajiStart = 0,
+    this.romajiLength = 0,
+  });
 
   final String ja;
 
   /// Terjemahan Indonesia kalau ada, kalau tidak Inggris.
   final String translation;
   final int start, length;
+  final String? romaji;
+  final int romajiStart, romajiLength;
 
   String get before => ja.substring(0, start);
   String get word => ja.substring(start, start + length);
   String get after => ja.substring(start + length);
+  String get romajiBefore => romaji!.substring(0, romajiStart);
+  String get romajiWord => romaji!.substring(romajiStart, romajiStart + romajiLength);
+  String get romajiAfter => romaji!.substring(romajiStart + romajiLength);
 }
 
 class VocabDetail {

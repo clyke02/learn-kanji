@@ -41,6 +41,22 @@ void main() {
     }
   });
 
+  test('romaji kalimat 休む: berspasi per kata, kata yang dipelajari ditandai', () async {
+    final s = (await repo.vocab('休む|やすむ', user: u))!.sentences.first;
+    expect(s.romaji, 'koko de yasumimashō.');
+    expect(s.romajiWord, 'yasumimashō');
+    expect(s.romajiBefore + s.romajiWord + s.romajiAfter, s.romaji);
+  });
+
+  test('tautan tanpa rentang romaji (bacaan tidak cocok kamus): romaji null', () async {
+    final r = (await db.customSelect(
+      'SELECT vs.vocab_id, vs.rank FROM content.vocab_sentence vs JOIN content.vocab v ON v.id = vs.vocab_id '
+      'WHERE vs.r_start IS NULL AND v.in_path = 1 LIMIT 1',
+    ).get()).single;
+    final s = (await repo.vocab(r.read<String>('vocab_id'), user: u))!.sentences[r.read<int>('rank') - 1];
+    expect(s.romaji, isNull);
+  });
+
   test('kata tanpa kalimat (～日|～にち): daftar kosong', () async {
     expect((await repo.vocab('～日|～にち', user: u))!.sentences, isEmpty);
   });
