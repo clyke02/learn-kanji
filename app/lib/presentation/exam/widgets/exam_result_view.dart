@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/bottom_actions.dart';
 import '../../../domain/entities/entities.dart';
+import '../../shared/widgets/wrong_answer_row.dart';
 
 /// Hasil ujian (spec 4.4): 合格/不合格, nilai, kunci level berikutnya kalau gagal, dan jawaban yang salah.
 /// Jawaban benar adalah tulisan dan bacaan di baris pertama tiap soal, jadi tidak diulang.
@@ -35,36 +36,12 @@ class ExamResultView extends StatelessWidget {
           if (wrong.isNotEmpty) ...[
             const SizedBox(height: 32),
             Text('Jawaban salah', style: context.labelStyle),
-            for (final w in wrong) _WrongRow(w.q, w.chosen),
+            for (final w in wrong)
+              WrongAnswerRow(written: w.q.written, reading: w.q.reading, chosen: w.q.options[w.chosen]),
           ],
         ]),
       ),
       BottomActions(children: [FilledButton(onPressed: onDone, child: const Text('Selesai'))]),
     ]);
   }
-}
-
-class _WrongRow extends StatelessWidget {
-  const _WrongRow(this.q, this.chosen);
-
-  final ExamQuestion q;
-  final int chosen;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 12),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text.rich(TextSpan(children: [
-            TextSpan(text: q.written, style: context.kanjiStyle(20)),
-            TextSpan(text: '  ${q.reading}', style: context.mutedStyle),
-          ])),
-          Text.rich(
-            TextSpan(children: [
-              const TextSpan(text: 'pilihanmu '),
-              TextSpan(text: q.options[chosen], style: const TextStyle(decoration: TextDecoration.lineThrough)),
-            ]),
-            style: context.mutedStyle,
-          ),
-        ]),
-      );
 }
