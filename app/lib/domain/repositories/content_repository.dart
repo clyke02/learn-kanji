@@ -18,6 +18,13 @@ abstract interface class ContentRepository {
   Future<List<String>> examWords(int level);
 
 
+  /// Sampai [n] kata berkartu baca (tanpa ganda, urutan bebas) beserta kalimat contoh pertama yang memuat
+  /// tulisannya persis. Kata tanpa kalimat seperti itu dilewati.
+  Future<List<QuizItem>> quizItems(int n);
+
+  /// Tulisan unik semua kata yang sudah punya kartu baca.
+  Future<List<String>> learnedWritten();
+
   /// Per level (5 → 2).
   Future<Map<int, LevelProgress>> levelProgress();
 

@@ -9,6 +9,7 @@ import '../data/repositories/drift_user_repository.dart';
 import '../domain/repositories/content_repository.dart';
 import '../domain/repositories/user_repository.dart';
 import '../domain/services/exam_service.dart';
+import '../domain/services/quiz_service.dart';
 import '../domain/services/reminders.dart';
 import '../domain/services/srs.dart';
 import '../presentation/dictionary/dictionary_controller.dart';
@@ -39,6 +40,7 @@ void registerDependencies({
     ..put<UserRepository>(user, permanent: true)
     ..put<ContentRepository>(content, permanent: true)
     ..put(ExamService(user: user, content: content, srs: srsService, clock: clock.now), permanent: true)
+    ..put(QuizService(content), permanent: true)
     ..put(changes, permanent: true)
     ..put<ReminderScheduler>(scheduler, permanent: true)
     ..put(reminderService, permanent: true);

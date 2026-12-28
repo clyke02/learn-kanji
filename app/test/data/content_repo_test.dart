@@ -7,6 +7,7 @@ import 'package:kanji_app/domain/entities/entities.dart';
 import 'package:kanji_app/domain/services/search_query.dart';
 import 'package:kanji_app/domain/services/srs.dart';
 
+import '../support/exam_seed.dart';
 import '../support/test_db.dart';
 
 void main() {
@@ -19,6 +20,20 @@ void main() {
     u = DriftUserRepository(db);
   });
   tearDown(() => db.close());
+
+  test('bahan latihan: kata berkartu baca dengan kalimat bentuk persis', () async {
+    expect(await repo.quizItems(50), isEmpty);
+    expect(await repo.learnedWritten(), isEmpty);
+    final ids = (await seedN5(db, u)).toSet();
+    final items = await repo.quizItems(50);
+    expect(items, isNotEmpty);
+    expect({for (final i in items) i.vocabId}, hasLength(items.length));
+    for (final i in items) {
+      expect(ids, contains(i.vocabId));
+      expect(i.sentence.word, i.written);
+    }
+    expect(await repo.learnedWritten(), contains('学校'));
+  });
 
   test('toFtsQuery', () {
     expect(toFtsQuery('yasu'), '"yasu"*');

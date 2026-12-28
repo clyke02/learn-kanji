@@ -407,20 +407,51 @@ class DriftContentRepository implements ContentRepository {
       note: await user.vocabNote(id),
       bacaDistractors: of('baca'),
       tulisDistractors: of('tulis'),
-      sentences: [
-        for (final s in sentences)
-          ExampleSentence(
-            ja: s.read<String>('ja'),
-            translation: s.read<String>('tr'),
-            start: s.read<int>('start'),
-            length: s.read<int>('len'),
-            // romaji hanya kalau bacaan kata itu cocok kamus (r_start terisi)
-            romaji: s.read<int?>('r_start') == null ? null : s.read<String>('romaji'),
-            romajiStart: s.read<int?>('r_start') ?? 0,
-            romajiLength: s.read<int?>('r_len') ?? 0,
-          ),
-      ],
+      sentences: [for (final s in sentences) _sentence(s)],
     );
+  }
+
+  /// Baris dengan kolom ja, tr, start, len, romaji, r_start, r_len.
+  static ExampleSentence _sentence(QueryRow s) => ExampleSentence(
+        ja: s.read<String>('ja'),
+        translation: s.read<String>('tr'),
+        start: s.read<int>('start'),
+        length: s.read<int>('len'),
+        // romaji hanya kalau bacaan kata itu cocok kamus (r_start terisi)
+        romaji: s.read<int?>('r_start') == null ? null : s.read<String>('romaji'),
+        romajiStart: s.read<int?>('r_start') ?? 0,
+        romajiLength: s.read<int?>('r_len') ?? 0,
+      );
+
+  @override
+  Future<List<QuizItem>> quizItems(int n) async {
+    // Kata diambil acak lebih banyak dari n karena sebagian tidak punya kalimat berbentuk persis.
+    final rows = await db.customSelect(
+      'WITH w AS (SELECT id FROM content.vocab '
+      "WHERE 'baca:' || id IN (SELECT card_id FROM card_states) ORDER BY random() LIMIT ?) "
+      'SELECT v.id, v.written, v.reading, s.ja, COALESCE(s.ind, s.en) AS tr, vs.start, vs.len, s.romaji, '
+      'vs.r_start, vs.r_len FROM w JOIN content.vocab v ON v.id = w.id '
+      'JOIN content.vocab_sentence vs ON vs.vocab_id = v.id JOIN content.sentence s ON s.id = vs.sentence_id '
+      'ORDER BY v.id, vs.rank',
+      variables: [Variable.withInt(n * 3)],
+      readsFrom: {db.cardStates},
+    ).get();
+    final out = <String, QuizItem>{};
+    for (final r in rows) {
+      final id = r.read<String>('id'), written = r.read<String>('written'), s = _sentence(r);
+      if (out.length == n || out.containsKey(id) || s.word != written) continue;
+      out[id] = QuizItem(vocabId: id, written: written, reading: r.read<String>('reading'), sentence: s);
+    }
+    return out.values.toList();
+  }
+
+  @override
+  Future<List<String>> learnedWritten() async {
+    final rows = await db.customSelect(
+      'SELECT DISTINCT written FROM content.vocab WHERE \'baca:\' || id IN (SELECT card_id FROM card_states)',
+      readsFrom: {db.cardStates},
+    ).get();
+    return [for (final r in rows) r.read<String>('written')];
   }
 
   @override

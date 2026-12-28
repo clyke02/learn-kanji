@@ -4,6 +4,7 @@ export 'grade.dart';
 export 'kanji_detail.dart';
 export 'kanji_note.dart';
 export 'level_progress.dart';
+export 'quiz.dart';
 export 'settings.dart';
 export 'stroke.dart';
 export 'study_stats.dart';
