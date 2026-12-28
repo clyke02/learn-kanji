@@ -48,6 +48,10 @@ ThemeData buildTheme(Brightness b) {
       surfaceTintColor: Colors.transparent,
       indicatorColor: Colors.transparent,
       indicatorShape: UnderlineInputBorder(borderSide: BorderSide(color: c.shu, width: 2)),
+      // Bawaan M3 memakai onSecondaryContainer (= warna latar di skema ini), jadi kanji tab terpilih hilang.
+      iconTheme: WidgetStateProperty.resolveWith(
+        (s) => IconThemeData(color: s.contains(WidgetState.selected) ? c.ink : c.muted),
+      ),
       labelTextStyle: WidgetStateProperty.resolveWith(
         (s) => TextStyle(
           fontFamily: 'Literata',

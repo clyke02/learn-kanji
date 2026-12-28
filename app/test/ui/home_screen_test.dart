@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kanji_app/core/theme/theme.dart';
 import 'package:kanji_app/data/db/database.dart';
 import 'package:kanji_app/data/repositories/drift_user_repository.dart';
 import 'package:kanji_app/domain/entities/entities.dart';
@@ -101,6 +102,27 @@ void main() {
     await pumpApp(tester, db, clock: () => now);
     expect(find.text('Sudah lebih dari 14 hari sejak backup terakhir.'), findsOneWidget);
     expect(find.text('Backup sekarang'), findsOneWidget);
+  });
+
+  testWidgets('kanji tab terpilih berwarna tinta, yang lain abu', (tester) async {
+    await pumpApp(tester, db, clock: () => now);
+    Color? color(String c) => tester.widget<Text>(find.text(c)).style!.color;
+    expect(color('学'), KanjiColors.light.ink);
+    expect(color('辞'), KanjiColors.light.muted);
+    await tester.tap(find.text('辞'));
+    await settle(tester);
+    expect(color('辞'), KanjiColors.light.ink);
+    expect(color('学'), KanjiColors.light.muted);
+  });
+
+  testWidgets('tab Latihan membuka latihan lengkapi kalimat', (tester) async {
+    await pumpApp(tester, db, clock: () => now);
+    await tester.tap(find.text('練'));
+    await settle(tester);
+    expect(find.text('Lengkapi kalimat'), findsOneWidget);
+    await tester.tap(find.text('Mulai'));
+    await settle(tester);
+    expect(find.text('Belum cukup kata yang dipelajari untuk latihan.'), findsOneWidget);
   });
 
   testWidgets('tab Kamus bisa diketuk dan punya label semantik', (tester) async {

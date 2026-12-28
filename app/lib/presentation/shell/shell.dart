@@ -4,10 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/theme.dart';
 import '../dictionary/dictionary_screen.dart';
 import '../home/home_screen.dart';
+import '../practice/practice_screen.dart';
 import '../progress/progress_screen.dart';
 import 'shell_controller.dart';
 
-/// Tiga tab: 学 Belajar, 辞 Kamus, 進 Progres.
+/// Empat tab: 学 Belajar, 辞 Kamus, 練 Latihan, 進 Progres.
 class Shell extends GetView<ShellController> {
   const Shell({super.key});
 
@@ -15,7 +16,7 @@ class Shell extends GetView<ShellController> {
   Widget build(BuildContext context) => Obx(() => Scaffold(
         body: IndexedStack(
           index: controller.index.value,
-          children: const [HomeScreen(), DictionaryScreen(), ProgressScreen()],
+          children: const [HomeScreen(), DictionaryScreen(), PracticeScreen(), ProgressScreen()],
         ),
         bottomNavigationBar: NavigationBar(
           selectedIndex: controller.index.value,
@@ -23,6 +24,7 @@ class Shell extends GetView<ShellController> {
           destinations: const [
             NavigationDestination(icon: _TabGlyph('学'), label: 'Belajar'),
             NavigationDestination(icon: _TabGlyph('辞'), label: 'Kamus'),
+            NavigationDestination(icon: _TabGlyph('練'), label: 'Latihan'),
             NavigationDestination(icon: _TabGlyph('進'), label: 'Progres'),
           ],
         ),
