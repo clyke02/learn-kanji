@@ -115,6 +115,19 @@ void main() {
     expect(color('学'), KanjiColors.light.muted);
   });
 
+  testWidgets('back di tab lain pindah ke Belajar, di Belajar tidak ditahan', (tester) async {
+    await pumpApp(tester, db, clock: () => now);
+    int selected() => tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
+    for (final tab in ['辞', '練', '進']) {
+      await tester.tap(find.text(tab));
+      await settle(tester);
+      expect(await tester.binding.handlePopRoute(), isTrue, reason: tab);
+      await settle(tester);
+      expect(selected(), 0, reason: tab);
+    }
+    expect(await tester.binding.handlePopRoute(), isFalse);
+  });
+
   testWidgets('tab Latihan membuka latihan lengkapi kalimat', (tester) async {
     await pumpApp(tester, db, clock: () => now);
     await tester.tap(find.text('練'));

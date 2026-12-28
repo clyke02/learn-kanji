@@ -13,7 +13,14 @@ class Shell extends GetView<ShellController> {
   const Shell({super.key});
 
   @override
-  Widget build(BuildContext context) => Obx(() => Scaffold(
+  Widget build(BuildContext context) => Obx(
+    () => PopScope(
+      // Back di tab lain kembali ke Belajar dulu, baru keluar dari aplikasi.
+      canPop: controller.index.value == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) controller.select(0);
+      },
+      child: Scaffold(
         body: IndexedStack(
           index: controller.index.value,
           children: const [HomeScreen(), DictionaryScreen(), PracticeScreen(), ProgressScreen()],
@@ -28,7 +35,9 @@ class Shell extends GetView<ShellController> {
             NavigationDestination(icon: _TabGlyph('進'), label: 'Progres'),
           ],
         ),
-      ));
+      ),
+    ),
+  );
 }
 
 /// Ikon tab berupa kanji; labelnya sudah dibacakan oleh NavigationDestination.
@@ -38,6 +47,7 @@ class _TabGlyph extends StatelessWidget {
   final String char;
 
   @override
-  Widget build(BuildContext context) =>
-      ExcludeSemantics(child: Text(char, style: context.kanjiStyle(22, color: IconTheme.of(context).color)));
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Text(char, style: context.kanjiStyle(22, color: IconTheme.of(context).color)),
+  );
 }
