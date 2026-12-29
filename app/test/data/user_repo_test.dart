@@ -108,6 +108,14 @@ void main() {
     expect(await repo.avgDurations(), (reviewSec: 6.0, newSec: 30.0));
   });
 
+  test('avgDurations: kartu yang ditinggal lama dihitung paling lama 2 menit', () async {
+    for (var i = 0; i < 49; i++) {
+      await repo.recordReview(cs('kanji:日', due: now), Grade.ingat, at: now, durationMs: 0, isFirst: false);
+    }
+    await repo.recordReview(cs('kanji:日', due: now), Grade.ingat, at: now, durationMs: 3600000, isFirst: false);
+    expect((await repo.avgDurations())!.reviewSec, closeTo(120 / 50, 1e-9));
+  });
+
   test('backupDue: tanpa kartu false, 15 hari setelah kartu pertama true, setelah backup false', () async {
     expect(await repo.backupDue(now), isFalse);
     await repo.recordReview(cs('kanji:日', due: now, introduced: DateTime(2026, 11, 20, 9)), Grade.ingat, at: now, durationMs: 1, isFirst: true);

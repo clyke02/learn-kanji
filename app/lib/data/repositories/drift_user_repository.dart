@@ -15,6 +15,9 @@ DateTime startOfDay(DateTime local) => DateTime(local.year, local.month, local.d
 DateTime startOfNextDay(DateTime local) => DateTime(local.year, local.month, local.day + 1);
 
 /// Semua akses tulis/baca ke `user.db`. `content.db` hanya dibaca untuk menyaring kanji yang hilang.
+/// Batas durasi satu jawaban saat menghitung rata-rata: 2 menit.
+const maxCountedDurationMs = 120000;
+
 class DriftUserRepository implements UserRepository {
   DriftUserRepository(this.db);
 
@@ -302,13 +305,14 @@ class DriftUserRepository implements UserRepository {
     );
   }
 
-  /// Rata-rata durasi nyata (detik). Null kalau log masih < 50.
+  /// Rata-rata durasi nyata (detik), tiap jawaban paling lama [maxCountedDurationMs]. Null kalau log masih < 50.
   @override
   Future<({double reviewSec, double newSec})?> avgDurations() async {
     final r = await db.customSelect(
       'SELECT COUNT(*) AS n, '
-      'AVG(CASE WHEN is_first = 0 THEN duration_ms END) AS rev, '
-      'AVG(CASE WHEN is_first = 1 THEN duration_ms END) AS neu FROM review_logs',
+      // Kartu yang ditinggal terbuka (HP dikunci) tidak boleh membengkakkan perkiraan waktu belajar.
+      'AVG(CASE WHEN is_first = 0 THEN MIN(duration_ms, $maxCountedDurationMs) END) AS rev, '
+      'AVG(CASE WHEN is_first = 1 THEN MIN(duration_ms, $maxCountedDurationMs) END) AS neu FROM review_logs',
       readsFrom: {db.reviewLogs},
     ).getSingle();
     if (r.read<int>('n') < _minLogsForAverage) return null;
