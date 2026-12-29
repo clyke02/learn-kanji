@@ -17,8 +17,8 @@ class PracticeScreen extends StatelessWidget {
             Text('Lengkapi kalimat', style: context.labelStyle),
             const SizedBox(height: 4),
             Text(
-              'Pilih kata yang hilang dari kalimat. Sampai 10 soal dari kata yang sudah kamu pelajari. '
-              'Jadwal ulangan tidak berubah.',
+              'Pilih kata yang hilang dari kalimat. Sampai 10 soal, hanya kalimat yang semua kanjinya '
+              'sudah kamu pelajari. Jadwal ulangan tidak berubah.',
               style: context.bodyStyle,
             ),
             const SizedBox(height: 16),

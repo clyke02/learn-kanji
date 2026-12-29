@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:kanji_app/core/state/async_state.dart';
 import 'package:kanji_app/core/utils/clock.dart';
-import 'package:kanji_app/data/db/database.dart';
 import 'package:kanji_app/data/repositories/drift_user_repository.dart';
 import 'package:kanji_app/domain/entities/entities.dart';
 import 'package:kanji_app/domain/repositories/content_repository.dart';

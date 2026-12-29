@@ -27,7 +27,7 @@ class QuizService {
   final Random _random;
 
   Future<List<QuizQuestion>> build() async {
-    final items = (await content.quizItems(quizSize * 2))..shuffle(_random);
+    final items = (await content.quizItems())..shuffle(_random);
     final pool = await content.learnedWritten();
     return [for (final i in items) ?buildQuizQuestion(i, pool, _random)].take(quizSize).toList();
   }

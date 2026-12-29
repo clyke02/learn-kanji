@@ -424,22 +424,27 @@ class DriftContentRepository implements ContentRepository {
       );
 
   @override
-  Future<List<QuizItem>> quizItems(int n) async {
-    // Kata diambil acak lebih banyak dari n karena sebagian tidak punya kalimat berbentuk persis.
+  Future<List<QuizItem>> quizItems() async {
     final rows = await db.customSelect(
-      'WITH w AS (SELECT id FROM content.vocab '
-      "WHERE 'baca:' || id IN (SELECT card_id FROM card_states) ORDER BY random() LIMIT ?) "
       'SELECT v.id, v.written, v.reading, s.ja, COALESCE(s.ind, s.en) AS tr, vs.start, vs.len, s.romaji, '
-      'vs.r_start, vs.r_len FROM w JOIN content.vocab v ON v.id = w.id '
+      'vs.r_start, vs.r_len FROM content.vocab v '
       'JOIN content.vocab_sentence vs ON vs.vocab_id = v.id JOIN content.sentence s ON s.id = vs.sentence_id '
-      'ORDER BY v.id, vs.rank',
-      variables: [Variable.withInt(n * 3)],
+      "WHERE 'baca:' || v.id IN (SELECT card_id FROM card_states) ORDER BY v.id, vs.rank",
       readsFrom: {db.cardStates},
     ).get();
+    final known = {
+      for (final r in await db.customSelect(
+        "SELECT substr(card_id, 7) AS k FROM card_states WHERE card_id LIKE 'kanji:%'",
+        readsFrom: {db.cardStates},
+      ).get())
+        r.read<String>('k'),
+    };
     final out = <String, QuizItem>{};
     for (final r in rows) {
       final id = r.read<String>('id'), written = r.read<String>('written'), s = _sentence(r);
-      if (out.length == n || out.containsKey(id) || s.word != written) continue;
+      if (out.containsKey(id) || s.word != written) continue;
+      // Jawaban tidak boleh terlihat di bagian lain kalimat, dan kanji yang belum dipelajari menghambat.
+      if (s.ja.indexOf(written) != s.ja.lastIndexOf(written) || !kanjiChars(s.ja).every(known.contains)) continue;
       out[id] = QuizItem(vocabId: id, written: written, reading: r.read<String>('reading'), sentence: s);
     }
     return out.values.toList();

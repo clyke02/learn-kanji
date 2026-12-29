@@ -96,7 +96,7 @@ void main() {
 
   testWidgets('tanpa kata dipelajari: pesan kosong', (tester) async {
     await open(tester, seed: false);
-    expect(find.text('Belum cukup kata yang dipelajari untuk latihan.'), findsOneWidget);
+    expect(find.text('Belum ada kalimat yang semua kanjinya sudah kamu pelajari.'), findsOneWidget);
   });
 
   testWidgets('back di tengah latihan langsung kembali tanpa dialog', (tester) async {

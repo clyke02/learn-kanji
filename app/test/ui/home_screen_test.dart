@@ -135,7 +135,7 @@ void main() {
     expect(find.text('Lengkapi kalimat'), findsOneWidget);
     await tester.tap(find.text('Mulai'));
     await settle(tester);
-    expect(find.text('Belum cukup kata yang dipelajari untuk latihan.'), findsOneWidget);
+    expect(find.text('Belum ada kalimat yang semua kanjinya sudah kamu pelajari.'), findsOneWidget);
   });
 
   testWidgets('tab Kamus bisa diketuk dan punya label semantik', (tester) async {

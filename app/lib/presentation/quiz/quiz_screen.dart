@@ -37,7 +37,7 @@ class QuizScreen extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Expanded(child: EmptyView('Belum cukup kata yang dipelajari untuk latihan.')),
+          const Expanded(child: EmptyView('Belum ada kalimat yang semua kanjinya sudah kamu pelajari.')),
           BottomActions(
             children: [FilledButton(onPressed: done, child: const Text('Kembali'))],
           ),

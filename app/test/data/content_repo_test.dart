@@ -21,16 +21,25 @@ void main() {
   });
   tearDown(() => db.close());
 
-  test('bahan latihan: kata berkartu baca dengan kalimat bentuk persis', () async {
-    expect(await repo.quizItems(50), isEmpty);
+  test('bahan latihan: kalimat bentuk persis, kata muncul sekali, semua kanjinya sudah dipelajari', () async {
+    expect(await repo.quizItems(), isEmpty);
     expect(await repo.learnedWritten(), isEmpty);
     final ids = (await seedN5(db, u)).toSet();
-    final items = await repo.quizItems(50);
+    final known = {
+      for (final r in await db.customSelect('SELECT literal FROM content.kanji WHERE level = 5').get())
+        r.read<String>('literal'),
+    };
+    final items = await repo.quizItems();
     expect(items, isNotEmpty);
     expect({for (final i in items) i.vocabId}, hasLength(items.length));
     for (final i in items) {
+      final ja = i.sentence.ja;
       expect(ids, contains(i.vocabId));
       expect(i.sentence.word, i.written);
+      expect(ja.indexOf(i.written), ja.lastIndexOf(i.written), reason: 'jawaban tidak boleh terlihat di kalimat: $ja');
+      for (final ch in ja.split('')) {
+        if (hasKanji(ch)) expect(known, contains(ch), reason: 'kanji belum dipelajari di $ja');
+      }
     }
     expect(await repo.learnedWritten(), contains('学校'));
   });
