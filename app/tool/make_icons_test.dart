@@ -28,7 +28,15 @@ Widget _legacy(Color paper) => SizedBox.square(
       ),
     );
 
-Future<void> _write(WidgetTester tester, Widget icon, String name) async {
+/// Ikon notifikasi (status bar): Android hanya memakai alfanya, jadi 字 putih di latar transparan, 24 dp.
+Widget _notification() => const SizedBox.square(
+      dimension: 24,
+      child: Center(
+        child: Text('字', style: TextStyle(fontFamily: 'KleeOne', fontSize: 21, height: 1, color: Colors.white)),
+      ),
+    );
+
+Future<void> _write(WidgetTester tester, Widget icon, String name, {String folder = 'mipmap'}) async {
   final key = GlobalKey();
   await tester.pumpWidget(MaterialApp(
     theme: buildTheme(Brightness.light),
@@ -42,7 +50,7 @@ Future<void> _write(WidgetTester tester, Widget icon, String name) async {
     await tester.runAsync(() async {
       final image = await boundary.toImage(pixelRatio: ratio);
       final png = await image.toByteData(format: ui.ImageByteFormat.png);
-      File('$_res/mipmap-$d/$name.png')
+      File('$_res/$folder-$d/$name.png')
         ..createSync(recursive: true)
         ..writeAsBytesSync(png!.buffer.asUint8List());
     });
@@ -59,5 +67,6 @@ void main() {
     final paper = buildTheme(Brightness.light).scaffoldBackgroundColor;
     await _write(tester, _foreground(), 'ic_launcher_foreground');
     await _write(tester, _legacy(paper), 'ic_launcher');
+    await _write(tester, _notification(), 'ic_notification', folder: 'drawable');
   });
 }
