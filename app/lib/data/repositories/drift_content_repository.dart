@@ -389,7 +389,7 @@ class DriftContentRepository implements ContentRepository {
       variables: [Variable.withString(id)],
     ).get();
     final sentences = await db.customSelect(
-      'SELECT s.ja, COALESCE(s.ind, s.en) AS tr, vs.start, vs.len, s.romaji, vs.r_start, vs.r_len '
+      'SELECT s.ja, COALESCE(s.ind, s.en) AS tr, vs.start, vs.len, s.romaji, vs.r_start, vs.r_len, s.ruby '
       'FROM content.vocab_sentence vs '
       'JOIN content.sentence s ON s.id = vs.sentence_id WHERE vs.vocab_id = ? ORDER BY vs.rank',
       variables: [Variable.withString(id)],
@@ -411,23 +411,33 @@ class DriftContentRepository implements ContentRepository {
     );
   }
 
-  /// Baris dengan kolom ja, tr, start, len, romaji, r_start, r_len.
-  static ExampleSentence _sentence(QueryRow s) => ExampleSentence(
-        ja: s.read<String>('ja'),
-        translation: s.read<String>('tr'),
-        start: s.read<int>('start'),
-        length: s.read<int>('len'),
-        // romaji hanya kalau bacaan kata itu cocok kamus (r_start terisi)
-        romaji: s.read<int?>('r_start') == null ? null : s.read<String>('romaji'),
-        romajiStart: s.read<int?>('r_start') ?? 0,
-        romajiLength: s.read<int?>('r_len') ?? 0,
-      );
+  /// Baris dengan kolom ja, tr, start, len, romaji, r_start, r_len, ruby.
+  static ExampleSentence _sentence(QueryRow s) {
+    final start = s.read<int>('start'), len = s.read<int>('len');
+    // Romaji dan furigana kata itu hanya kalau bacaannya cocok kamus (r_start terisi): bacaan otomatis bisa salah.
+    final trusted = s.read<int?>('r_start') != null;
+    return ExampleSentence(
+      ja: s.read<String>('ja'),
+      translation: s.read<String>('tr'),
+      start: start,
+      length: len,
+      romaji: trusted ? s.read<String>('romaji') : null,
+      romajiStart: s.read<int?>('r_start') ?? 0,
+      romajiLength: s.read<int?>('r_len') ?? 0,
+      ruby: [
+        for (final g in (s.read<String?>('ruby') ?? '').split(';'))
+          if (g.split(',') case [final a, final n, final text])
+            if (trusted || int.parse(a) + int.parse(n) <= start || int.parse(a) >= start + len)
+              (start: int.parse(a), length: int.parse(n), text: text),
+      ],
+    );
+  }
 
   @override
   Future<List<QuizItem>> quizItems() async {
     final rows = await db.customSelect(
       'SELECT v.id, v.written, v.reading, s.ja, COALESCE(s.ind, s.en) AS tr, vs.start, vs.len, s.romaji, '
-      'vs.r_start, vs.r_len FROM content.vocab v '
+      'vs.r_start, vs.r_len, s.ruby FROM content.vocab v '
       'JOIN content.vocab_sentence vs ON vs.vocab_id = v.id JOIN content.sentence s ON s.id = vs.sentence_id '
       "WHERE 'baca:' || v.id IN (SELECT card_id FROM card_states) ORDER BY v.id, vs.rank",
       readsFrom: {db.cardStates},

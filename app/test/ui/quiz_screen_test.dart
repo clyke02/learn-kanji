@@ -5,6 +5,7 @@ import 'package:kanji_app/presentation/quiz/quiz_screen.dart';
 import 'package:kanji_app/presentation/quiz/widgets/quiz_question_view.dart';
 import 'package:kanji_app/presentation/session/widgets/choice_option.dart';
 import 'package:kanji_app/presentation/shared/widgets/example_sentences.dart';
+import 'package:kanji_app/presentation/shared/widgets/furigana_text.dart';
 
 import '../support/exam_seed.dart';
 import '../support/pump_app.dart';
@@ -42,7 +43,8 @@ void main() {
     await open(tester);
     final q = view(tester).question, s = q.item.sentence;
     expect(find.text('Latihan'), findsOneWidget);
-    expect(find.text('${s.before}＿＿${s.after}'), findsOneWidget);
+    final f = tester.widget<FuriganaText>(find.byType(FuriganaText));
+    expect((f.ja, f.start, f.length, f.blank), (s.ja, s.start, s.length, true));
     expect(find.text(q.item.sentence.translation), findsOneWidget);
     expect(find.byType(ChoiceOption), findsNWidgets(4));
     expect(find.byType(ExampleSentences), findsNothing);
@@ -54,8 +56,7 @@ void main() {
     await answer(tester, right: true);
     expect(find.text('Jawaban benar'), findsOneWidget);
     expect(find.byType(ExampleSentences), findsOneWidget);
-    final s = first.item.sentence;
-    expect(find.text('${s.before}＿＿${s.after}'), findsNothing);
+    expect(find.byWidgetPredicate((w) => w is FuriganaText && w.blank), findsNothing);
     await next(tester);
     expect(view(tester).question, isNot(same(first)));
     expect(find.text('Jawaban benar'), findsNothing);

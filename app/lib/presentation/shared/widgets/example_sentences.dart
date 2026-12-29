@@ -2,8 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/theme.dart';
 import '../../../domain/entities/entities.dart';
+import 'furigana_text.dart';
 
-/// Kalimat contoh: teks Jepang dengan kata itu ditebalkan, romajinya (kalau ada), lalu terjemahannya.
+/// Kalimat contoh: teks Jepang berfurigana dengan kata itu ditebalkan, romajinya (kalau ada), lalu terjemahannya.
 class ExampleSentences extends StatelessWidget {
   const ExampleSentences(this.sentences, {super.key, this.showTitle = true});
 
@@ -15,11 +16,7 @@ class ExampleSentences extends StatelessWidget {
         if (showTitle) Text('Contoh kalimat', style: context.mutedStyle.copyWith(fontSize: 14)),
         for (final (i, s) in sentences.indexed) ...[
           SizedBox(height: i == 0 && !showTitle ? 0 : (i == 0 ? 8 : 12)),
-          Text.rich(TextSpan(style: context.bodyStyle, children: [
-            TextSpan(text: s.before),
-            TextSpan(text: s.word, style: const TextStyle(fontWeight: FontWeight.w600)),
-            TextSpan(text: s.after),
-          ])),
+          FuriganaText(ja: s.ja, ruby: s.ruby, style: context.bodyStyle, start: s.start, length: s.length),
           if (s.romaji != null)
             Text.rich(TextSpan(style: context.mutedStyle.copyWith(fontSize: 14), children: [
               TextSpan(text: s.romajiBefore),

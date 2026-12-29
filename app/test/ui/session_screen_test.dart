@@ -4,6 +4,7 @@ import 'package:kanji_app/data/db/database.dart';
 import 'package:kanji_app/data/repositories/drift_user_repository.dart';
 import 'package:kanji_app/domain/entities/entities.dart';
 import 'package:kanji_app/presentation/session/session_screen.dart';
+import 'package:kanji_app/presentation/shared/widgets/furigana_text.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_reminders.dart';
@@ -162,9 +163,9 @@ void main() {
     });
     await pumpScreen(tester, db, const SessionScreen(), clock: () => now);
     expect(find.text('Kata baru 1 / 1'), findsOneWidget);
-    expect(find.text('ショッピングセンターは一マイル先です。', findRichText: true), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is FuriganaText && w.ja == 'ショッピングセンターは一マイル先です。'), findsOneWidget);
     expect(find.text('The shopping center is a mile further down the road.'), findsOneWidget);
-    expect(find.text('このとおりを一マイル行きなさい。', findRichText: true), findsNothing);
+    expect(find.byWidgetPredicate((w) => w is FuriganaText && w.ja == 'このとおりを一マイル行きなさい。'), findsNothing);
     expect(find.text('Contoh kalimat'), findsNothing);
   });
 }

@@ -33,6 +33,9 @@ class VocabEntry {
 
 typedef Distractor = ({String text, String romaji});
 
+/// Satu kelompok furigana: [text] (hiragana) di atas `ja[start, start + length)` (satuan UTF-16).
+typedef Ruby = ({int start, int length, String text});
+
 /// Kalimat contoh dari Tanaka Corpus; [start] dan [length] menandai kata itu di [ja] (satuan UTF-16).
 /// [romaji] berspasi per kata, null kalau bacaannya tidak bisa dipercaya; [romajiStart]/[romajiLength] menandai kata itu.
 class ExampleSentence {
@@ -44,6 +47,7 @@ class ExampleSentence {
     this.romaji,
     this.romajiStart = 0,
     this.romajiLength = 0,
+    this.ruby = const [],
   });
 
   final String ja;
@@ -53,6 +57,9 @@ class ExampleSentence {
   final int start, length;
   final String? romaji;
   final int romajiStart, romajiLength;
+
+  /// Furigana, urut posisi; kosong kalau kalimat tanpa transkripsi.
+  final List<Ruby> ruby;
 
   String get before => ja.substring(0, start);
   String get word => ja.substring(start, start + length);

@@ -3,6 +3,7 @@ import 'package:kanji_app/data/db/database.dart';
 import 'package:kanji_app/presentation/kanji_detail/kanji_detail_screen.dart';
 import 'package:kanji_app/presentation/vocab_detail/vocab_detail_screen.dart';
 import 'package:kanji_app/presentation/vocab_detail/widgets/vocab_kanji_list.dart';
+import 'package:kanji_app/presentation/shared/widgets/furigana_text.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/pump_app.dart';
@@ -10,7 +11,16 @@ import '../support/test_db.dart';
 
 void main() {
   late AppDatabase db;
+  Finder sentence(String ja) => find.byWidgetPredicate((w) => w is FuriganaText && w.ja == ja);
   Finder list() => find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
+
+  /// Tombol Edit paling bawah: daftar bertahap baru tahu tinggi persisnya setelah digulir sampai habis.
+  Future<void> toEditButton(WidgetTester tester) async {
+    await tester.scrollUntilVisible(find.text('Edit arti dan bacaan'), 200, scrollable: list());
+    await tester.drag(list(), const Offset(0, -1000));
+    await settle(tester);
+  }
+
   final now = DateTime(2026, 12, 5, 10);
   setUp(() async => db = await openTestDb());
   tearDown(() async => db.close());
@@ -34,7 +44,7 @@ void main() {
 
   testWidgets('edit arti kosakata: tersimpan, tanda diedit, Kembalikan menghapus', (tester) async {
     await pumpScreen(tester, db, const VocabDetailScreen('休む|やすむ'), clock: () => now);
-    await tester.scrollUntilVisible(find.text('Edit arti dan bacaan'), 200);
+    await toEditButton(tester);
     await tester.tap(find.text('Edit arti dan bacaan'));
     await settle(tester);
     await tester.enterText(find.byType(TextField).first, 'rehat');
@@ -42,7 +52,7 @@ void main() {
     await settle(tester);
     expect(find.text('rehat', skipOffstage: false), findsOneWidget);
     expect(find.text('diedit', skipOffstage: false), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Edit arti dan bacaan'), 200);
+    await toEditButton(tester);
     await tester.tap(find.text('Edit arti dan bacaan'));
     await settle(tester);
     await tester.tap(find.text('Kembalikan asli'));
@@ -95,7 +105,7 @@ void main() {
   });
 
   Future<void> editMeaning(WidgetTester tester, String text) async {
-    await tester.scrollUntilVisible(find.text('Edit arti dan bacaan'), 200, scrollable: list());
+    await toEditButton(tester);
     await tester.tap(find.text('Edit arti dan bacaan'));
     await settle(tester);
     await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)).first, text);
@@ -132,13 +142,9 @@ void main() {
     await pumpScreen(tester, db, const VocabDetailScreen('休む|やすむ'), clock: () => now);
     await tester.scrollUntilVisible(find.text("Let's take a rest here."), 200, scrollable: list());
     expect(find.text('Contoh kalimat'), findsOneWidget);
-    final rich = tester.widget<RichText>(find.text('ここで休みましょう。', findRichText: true));
-    final bold = <String>[];
-    rich.text.visitChildren((s) {
-      if (s is TextSpan && s.style?.fontWeight == FontWeight.w600) bold.add(s.text ?? '');
-      return true;
-    });
-    expect(bold, ['休みましょう']);
+    final f = tester.widget<FuriganaText>(sentence('ここで休みましょう。'));
+    expect(f.ja.substring(f.start, f.start + f.length), '休みましょう', reason: 'kata yang ditebalkan');
+    expect(f.ruby, contains((start: 3, length: 1, text: 'やす')));
   });
 
   testWidgets('detail 休む: romaji di antara kalimat dan terjemahan, kata ditebalkan', (tester) async {
@@ -152,7 +158,7 @@ void main() {
     });
     expect(bold, ['yasumimashō']);
     final y = tester.getTopLeft(romaji).dy;
-    expect(tester.getTopLeft(find.text('ここで休みましょう。', findRichText: true)).dy, lessThan(y));
+    expect(tester.getTopLeft(sentence('ここで休みましょう。')).dy, lessThan(y));
     expect(tester.getTopLeft(find.text("Let's take a rest here.")).dy, greaterThan(y));
   });
 

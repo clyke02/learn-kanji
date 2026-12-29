@@ -79,6 +79,17 @@ void main() {
     ).get()).single;
     final s = (await repo.vocab(r.read<String>('vocab_id'), user: u))!.sentences[r.read<int>('rank') - 1];
     expect(s.romaji, isNull);
+    // bacaan otomatis kata itu bisa salah: furigana yang menimpa kata ikut disembunyikan
+    expect(s.ruby.where((g) => g.start < s.start + s.length && g.start + g.length > s.start), isEmpty);
+  });
+
+  test('furigana kalimat 休む: kelompok per kanji di posisi UTF-16, bacaan hiragana', () async {
+    final s = (await repo.vocab('休む|やすむ', user: u))!.sentences.first;
+    expect(s.ruby, contains((start: s.start, length: 1, text: 'やす')));
+    for (final g in s.ruby) {
+      expect(g.start + g.length, lessThanOrEqualTo(s.ja.length));
+      expect(g.text, isNotEmpty);
+    }
   });
 
   test('kata tanpa kalimat (～日|～にち): daftar kosong', () async {
