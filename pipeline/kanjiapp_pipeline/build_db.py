@@ -11,7 +11,7 @@ from .distractors import build_distractors, plain_reading
 from .examples import kanji_examples
 from .jmdict import JmWord, merge_jmdict, parse_jmdict
 from .sentences import (VocabRow, load_furigana, load_ind, load_jpn, parse_examples, pick_sentences, romaji_span, romanize,
-                        span_reading)
+                        ruby_groups, span_reading)
 from .strokes import normalize_path, parse_kanjivg
 from .kana import has_kanji, kata_to_hira, to_romaji
 from .kanjidic import KanjiInfo, parse_kanjidic
@@ -46,7 +46,8 @@ CREATE INDEX vocab_rank ON vocab(in_path DESC, learn_order, common DESC, level D
 CREATE TABLE vocab_kanji(vocab_id TEXT NOT NULL REFERENCES vocab, pos INTEGER NOT NULL, literal TEXT NOT NULL,
   PRIMARY KEY(vocab_id, pos));
 CREATE INDEX vocab_kanji_literal ON vocab_kanji(literal);
-CREATE TABLE sentence(id INTEGER PRIMARY KEY, ja TEXT NOT NULL, en TEXT NOT NULL, ind TEXT, romaji TEXT);
+CREATE TABLE sentence(id INTEGER PRIMARY KEY, ja TEXT NOT NULL, en TEXT NOT NULL, ind TEXT, romaji TEXT,
+  ruby TEXT);
 CREATE TABLE vocab_sentence(vocab_id TEXT NOT NULL REFERENCES vocab, rank INTEGER NOT NULL,
   sentence_id INTEGER NOT NULL REFERENCES sentence, start INTEGER NOT NULL, len INTEGER NOT NULL,
   r_start INTEGER, r_len INTEGER, PRIMARY KEY(vocab_id, rank)) WITHOUT ROWID;
@@ -249,8 +250,9 @@ def _write(conn: sqlite3.Connection, d: PipelineData, tr: dict[str, Translation]
     conn.executemany("INSERT INTO vocab_fts VALUES(?,?,?,?,?,?)", (
         (w.id, w.written, kata_to_hira(w.reading), to_romaji(kata_to_hira(w.reading)), "", w.meaning_en)
         for w in d.jm))
-    conn.executemany("INSERT INTO sentence VALUES(?,?,?,?,?)", [
-        (i, *s, r and r[0]) for i, (s, r) in enumerate(zip(d.sentences, d.romaji, strict=True), start=1)])
+    conn.executemany("INSERT INTO sentence VALUES(?,?,?,?,?,?)", [
+        (i, *s, r and r[0], ruby_groups(s[0], f))
+        for i, (s, r, f) in enumerate(zip(d.sentences, d.romaji, d.furigana, strict=True), start=1)])
 
     def span(vid: str, i: int, start: int, n: int) -> tuple[int, int] | tuple[None, None]:
         """Rentang kata di romaji; kosong kalau bacaan kata di furigana tidak cocok dengan kamus (bacaan otomatis salah)."""

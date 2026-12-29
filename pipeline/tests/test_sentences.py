@@ -1,7 +1,7 @@
 import bz2
 import gzip
 
-from kanjiapp_pipeline.sentences import (Example, ExWord, VocabRow, load_furigana, load_ind, load_jpn, parse_examples,
+from kanjiapp_pipeline.sentences import (Example, ExWord, VocabRow, load_furigana, load_ind, load_jpn, parse_examples, ruby_groups,
                                          pick_sentences, romaji_span, romanize, sentence_level, span_reading,
                                          utf16_span)
 
@@ -169,3 +169,20 @@ def test_romanize_no_space_for_empty_piece_or_before_ellipsis():
 def test_span_reading_none_when_reading_belongs_to_previous_char():
     assert span_reading("２月だ。", "[２月|にがつ]だ。", 1, 1) is None  # bacaan 月 menempel di ２
     assert span_reading("今日だ。", "[今日|きょう]だ。", 0, 2) == "きょう"  # grup utuh di dalam rentang
+
+
+def test_ruby_groups_per_kanji_when_split():
+    assert ruby_groups("学校を休んだ。", "[学校|がっ|こう]を[休|やす]んだ。") == "0,1,がっ;1,1,こう;3,1,やす"
+
+
+def test_ruby_groups_whole_group_and_skips():
+    # bacaan tak terpecah: satu kelompok; bacaan kosong dan katakana = tulisannya dilewati
+    assert ruby_groups("今日は１つ。", "[今日|きょう]は[１|]つ。") == "0,2,きょう"
+    assert ruby_groups("パンを食べる", "[パン|ぱん]を[食|た]べる") == "3,1,た"
+
+
+def test_ruby_groups_utf16_offsets_and_none():
+    assert ruby_groups("𠮟る人", "[𠮟|しか]る[人|ひと]") == "0,2,しか;3,1,ひと"
+    assert ruby_groups("休む", None) is None
+    assert ruby_groups("休む", "[休|やす]め") is None  # transkripsi tidak cocok teks
+    assert ruby_groups("です。", "です。") is None

@@ -230,6 +230,28 @@ def span_reading(ja: str, furigana: str | None, start: int, n: int) -> str | Non
     return kata_to_hira("".join(ja[i] if rd[i] is None else rd[i] for i in range(a, z)))
 
 
+def ruby_groups(ja: str, furigana: str | None) -> str | None:
+    """Furigana untuk app: `awal,panjang,bacaan;…` (offset UTF-16 di ja, bacaan hiragana). Per kanji kalau
+    Tatoeba memecah bacaannya, per kelompok kalau tidak. Bacaan kosong atau sama dengan tulisannya dilewati;
+    None kalau tanpa transkripsi yang cocok atau tanpa kelompok."""
+    if furigana is None or _plain(furigana) != ja:
+        return None
+    out, plain_pos, pos = [], 0, 0
+    for m in _FURI.finditer(furigana):
+        plain_pos += m.start() - pos
+        base, rd = m.group(1), m.group(2).split("|")[1:]
+        parts = list(zip(range(len(base)), [1] * len(base), rd)) if len(rd) == len(base) else [(0, len(base), "".join(rd))]
+        for i, n, r in parts:
+            r = kata_to_hira(r)
+            text = base[i:i + n]
+            if r and r != kata_to_hira(text):
+                a = plain_pos + i
+                out.append(f"{_u16(ja, a)},{_u16(ja, a + n) - _u16(ja, a)},{r}")
+        plain_pos += len(base)
+        pos = m.end()
+    return ";".join(out) or None
+
+
 def _u16(s: str, i: int) -> int:
     return len(s[:i].encode("utf-16-le")) // 2
 

@@ -214,6 +214,10 @@ def test_build_example_sentences(tmp_path, fixtures, tr_fixture):
                     "WHERE vs.vocab_id = '休む|やすむ' ORDER BY vs.rank").fetchall()
     assert rom[0] == ("gakkō o yasunda.", 8, 7)
     assert all(r == (None, None, None) for r in rom[1:])  # tanpa transkripsi furigana
+    assert "- Kalimat berfurigana: 1" in r.report_md
+    assert c.execute("SELECT ruby FROM sentence WHERE ja = '学校を休んだ。'").fetchone() == ("0,1,がっ;1,1,こう;3,1,やす",)
+    assert c.execute("SELECT count(*) FROM sentence WHERE ruby IS NULL").fetchone()[0] == c.execute(
+        "SELECT count(*) FROM sentence").fetchone()[0] - 1
 
 
 def test_checks_catch_bad_sentence_rows(tmp_path, fixtures, tr_fixture):
