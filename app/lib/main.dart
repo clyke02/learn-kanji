@@ -18,6 +18,8 @@ Future<void> main() async {
   await start();
 }
 
+var _started = false;
+
 /// Pasang konten, buka DB, daftarkan dependensi, lalu jalankan aplikasi. Dipanggil lagi setelah restore.
 Future<void> start() async {
   await resetApp();
@@ -34,7 +36,9 @@ Future<void> start() async {
     await db.customSelect('SELECT 1 FROM content.kanji LIMIT 1').get();
     registerDependencies(db: db, env: env);
     Get.find<ReminderService>().refresh().ignore();
-    runApp(KanjiApp(key: UniqueKey())); // key baru: pohon widget dibangun ulang dengan controller baru
+    // key baru: pohon widget dibangun ulang dengan controller baru. Intro hanya saat pertama dibuka.
+    runApp(KanjiApp(key: UniqueKey(), intro: !_started));
+    _started = true;
   } catch (_) {
     runApp(MaterialApp(
       theme: buildTheme(Brightness.light),
