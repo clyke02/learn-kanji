@@ -60,6 +60,7 @@ class _ExamView extends StatelessWidget {
       case AsyncData(:final value):
         qs = value;
     }
+    if (c.saveFailed.value) return ErrorView('Hasil ujian gagal disimpan.', onRetry: c.retrySave);
     if (c.result.value case final a?) {
       return ExamResultView(attempt: a, wrong: c.wrong, onDone: () => context.pop<void>());
     }

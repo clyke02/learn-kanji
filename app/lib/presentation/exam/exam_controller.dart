@@ -18,6 +18,9 @@ class ExamController extends GetxController with AsyncLoader {
   final state = Rx<AsyncState<List<ExamQuestion>>>(const AsyncLoading());
   final index = 0.obs;
   final result = Rxn<ExamAttempt>();
+
+  /// Semua soal dijawab tapi hasilnya gagal disimpan.
+  final saveFailed = false.obs;
   final _chosen = <int>[], _ms = <int>[];
   DateTime _shownAt = DateTime(0);
 
@@ -49,13 +52,25 @@ class ExamController extends GetxController with AsyncLoader {
       index.value++;
       return;
     }
+    await _save(qs);
+  }
+
+  /// Simpan lagi jawaban yang sama setelah penyimpanan gagal.
+  Future<void> retrySave() async {
+    final qs = state.value.valueOrNull;
+    if (qs == null || !saveFailed.value) return;
+    await _save(qs);
+  }
+
+  Future<void> _save(List<ExamQuestion> qs) async {
+    saveFailed.value = false;
     try {
       final a = await _exams.submit(level, qs, _chosen, _ms);
       wrong = [for (final (i, q) in qs.indexed) if (_chosen[i] != q.correct) (q: q, chosen: _chosen[i])];
       result.value = a;
       _changes.notify();
-    } catch (e) {
-      state.value = AsyncFailure(e);
+    } catch (_) {
+      saveFailed.value = true; // jawaban tetap di _chosen, jadi bisa dicoba lagi
     }
   }
 }
